@@ -10,8 +10,10 @@ const D = require('./tools/s84-diagnostics.js');
 const TZ = '+05:00';
 let k = 0; const now = () => new Date(Date.UTC(2026, 10, 20, 9, 0, k++)).toISOString();
 const sess = h => CB.createSession({ extraction: X.extract(h.text, { tz: TZ, documentId: h.id }), actor: 'тест', now });
-// уже утверждённые несовместимости этапа 8 (stage7-control-expected.json), к S8-4 не относятся
-const KNOWN = { 'СИН-СЕП-01': ['данные sample_site'], 'СИН-СЕП-03': ['данные immunoglobulin_given', 'метки правил'] };
+// уже утверждённые несовместимости этапа 8 (S8-1, S8-2, S8-5; stage7-control-expected.json), к S8-4 не относятся
+const KNOWN = { 'СИН-СЕП-01': ['данные sample_site'], 'СИН-СЕП-03': ['данные immunoglobulin_given', 'метки правил'],
+  // S8-5 (перечень препаратов без глагола начала не даёт antibiotics_started): RDS-008 и NEC-007 → «применимость не установлена»
+  'СИН-НЭК-03': ['данные antibiotics_started', 'метки правил', 'показанные правила'] };
 
 for (const h of D.EX.histories) {
   test(`${h.id}: путь этапа 7 без явного подтверждения не передаёт ни одного времени записи / unknown`, () => {
