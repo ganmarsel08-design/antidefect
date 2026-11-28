@@ -1,0 +1,180 @@
+# Антидефект, этап 8 — независимые проверки (проект из docs/stage8/ci-jobs-proposal.md).
+# ДОБАВЛЯЕТСЯ рядом с tests.yml: tests.yml и обязательные проверки НЕ меняются до отдельного ОК ревьюера.
+# Все jobs независимы (без needs): красный legacy-слой не прячет остальные. Только синтетические данные.
+name: stage8-split
+
+on:
+  push:
+    branches: ['stage8/**', 'ci/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LEGACY_SHA: 13a21b3b78832385e8a49be5be95c7cb9addfef6
+
+jobs:
+  legacy-baseline:
+    name: legacy-baseline — замороженные тесты этапа 7 на 13a21b3
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Worktree на замороженном коммите
+        run: git worktree add "$RUNNER_TEMP/legacy" "$LEGACY_SHA"
+      - name: Тесты этапа 7 как есть
+        working-directory: ${{ runner.temp }}/legacy
+        run: |
+          set -uo pipefail
+          node --test --test-reporter=tap engine/test/stage7-*.test.js > "$RUNNER_TEMP/l.log" 2>&1; code=$?
+          cat "$RUNNER_TEMP/l.log"
+          { echo "### legacy-baseline (13a21b3)"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' "$RUNNER_TEMP/l.log" | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node "$GITHUB_WORKSPACE/engine/test/tools/ci-strict.js" tap --min-tests 78 --exit-code "$code" < "$RUNNER_TEMP/l.log"
+
+  legacy-control:
+    name: legacy-control — неизменённые тесты этапа 7 на кандидате (ожидаемые отличия)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Контроль (точный список ожидаемых падений, 246 из 249, коды выхода)
+        run: |
+          set -euo pipefail
+          node engine/test/tools/stage7-control.js --self-test 2>&1 | tee c.log
+          node engine/test/tools/stage7-control.js 2>&1 | tee -a c.log
+          { echo "### legacy-control"; tail -5 c.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+  current-js:
+    name: current-js — текущие тесты + эквивалентность stage8eq
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Генератор эквивалентности совпадает с эталоном
+        run: node engine/test/tools/build-stage8eq.js --check
+      - name: Все тесты, кроме трёх замороженных файлов этапа 7 (их выполняет legacy-control)
+        run: |
+          set -uo pipefail
+          # точный состав: все *.test.js, кроме ровно трёх утверждённых замороженных файлов (проверка и список — tools/ci-strict.js)
+          files=$(node engine/test/tools/ci-strict.js files engine/test --list-current) || { echo "::error::состав файлов нарушен"; exit 1; }
+          node --test --test-reporter=tap $files > js.log 2>&1; code=$?
+          cat js.log
+          { echo "### current-js"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' js.log | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node engine/test/tools/ci-strict.js tap --min-tests 557 --exit-code "$code" < js.log
+
+  regression-171:
+    name: regression-171
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: |
+          set -uo pipefail
+          node --test --test-reporter=tap engine/test/regression-171.test.js engine/test/regression-b6b9999.test.js > reg.log 2>&1; code=$?
+          cat reg.log
+          node engine/test/tools/ci-strict.js tap --min-tests 10 --exit-code "$code" < reg.log
+
+  python-build:
+    name: python-build — правила, реестр, детерминированная сборка
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          set -euo pipefail
+          for t in rules/test_rules.py rules/test_build.py registry/test_registry.py; do python -m unittest -v "$t"; done
+          python rules/verify_rules.py rules/pilot-rules.json --registry registry/protocols-registry.json
+          python rules/build/build_rules.py --out "$RUNNER_TEMP/pilot-rules.json"; cmp "$RUNNER_TEMP/pilot-rules.json" rules/pilot-rules.json
+          python rules/build/build_expert_decisions.py --out "$RUNNER_TEMP/expert-decisions.json"; cmp "$RUNNER_TEMP/expert-decisions.json" rules/expert-decisions.json
+          node engine/test/tools/build-stage7-gold.js --check
+          node engine/test/tools/build-expert-data.js --check
+
+  browser-legacy:
+    name: browser-legacy — 51 шаг этапа 7 через контроль
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Playwright 1.65.1 и Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null; npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Контроль UI этапа 7 (точный список шагов и падений)
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/tools/stage7-control.js --ui-only 2>&1 | tee ui.log
+          { echo "### browser-legacy"; tail -6 ui.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+  browser-current:
+    # Сценарии этапа 8 (time-confirm, med-status, tables) появятся с PR #20 и добавятся сюда отдельными обязательными шагами.
+    name: browser-current — карточки правил (+ сценарии этапа 8 из #20)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Playwright 1.65.1 и Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null; npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Карточки правил (сеть страницы запрещена)
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/rules-card.scenario.js 2>&1 | tee ui.log
+          { echo "### browser-current"; grep -E '^карточек:' ui.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          # ровно 8 карточек, 0 ошибок, без дублей/пропусков (сценарий сам сверяет набор имён с фиксированным списком)
+          grep -qxE 'карточек: 8 показаны верно, 0 с ошибками; ERRORS: \[\]' ui.log
+          [ "$(grep -c '^ok ' ui.log)" = 8 ]
+
+  mutations:
+    name: mutations
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - env:
+          # замороженные файлы этапа 7 падают на кандидате по согласованным отличиям; их утверждения выполняют stage8eq-* копии
+          MUTATION_EXCLUDE_FROZEN: '1'
+        run: |
+          set -euo pipefail
+          node engine/test/mutation-check.js 2>&1 | tee mut.log
+          { echo "### mutations"; tail -1 mut.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"

@@ -50,7 +50,9 @@ test('подмена сценария без --self-test (штатный про�
   const r = runRaw(['--ui-only'], { STAGE7_UI_SCRIPT: f }); assert.notEqual(r.status, 0); assert.match(r.out, /в штатном прогоне запрещена/);
 });
 test('подменный сценарий вне временной папки — контроль падает даже в самопроверке', () => {
-  const f = path.join(__dirname, 'tools', 'stage7-control.js');
+  // путь вне временной папки независимо от того, где лежит копия репозитория (мутационная проверка копирует его во временную папку)
+  const f = path.join(path.parse(require('os').tmpdir()).root, 'вне-временной-папки', 'scenario.js');
+  assert.ok(!f.startsWith(path.resolve(require('os').tmpdir()) + path.sep));
   const r = runRaw(['--ui-only', '--self-test'], { STAGE7_UI_SCRIPT: f }); assert.notEqual(r.status, 0); assert.match(r.out, /во временной папке/);
 });
 test('самопроверка помечается как не штатный прогон', () => { const r = run(OK_OUT + 'process.exit(1);\n'); assert.match(r.out, /САМОПРОВЕРКА КОНТРОЛЯ/); });
