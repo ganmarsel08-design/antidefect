@@ -227,3 +227,32 @@ test('отложенное введение и отмена до введени�
   assert.equal(val('Гентамицин 6 мг в/в каждые 36 ч — отменён до введения.', 'gentamicin_dose_mg'), undefined);
   assert.equal(val('Гентамицин 6 мг в/в каждые 36 ч — отменён до введения.', 'gentamicin_interval_h'), undefined);
 });
+
+// S8-5 (решение рецензента к 9cfd670): перечень препаратов без глагола начала/введения не доказывает начало курса.
+const X5 = require('../extract/extract.js');
+const by5 = t => new Map(X5.extract(t, { tz: '+05:00' }).candidates.map(c => [c.field, c]));
+test('S8-5: «Антибактериальная терапия: <препараты>.» — только схема abx_regimen; antibiotics_started отсутствует (не false)', () => {
+  const r = by5('Антибактериальная терапия: ампициллин, гентамицин, метронидазол.');
+  assert.ok(!r.has('antibiotics_started'));
+  assert.deepEqual(r.get('abx_regimen').value, ['ампициллин', 'гентамицин', 'метронидазол']);
+  assert.ok(r.get('abx_regimen').fragments.every(f => /ампициллин/.test(f.text)));
+});
+test('S8-5: «назначен, не введён», план, отрицание, пустая запись — не true', () => {
+  for (const t of ['Антибактериальная терапия: ', 'Антибактериальная терапия: отсутствует.', 'Антибактериальная терапия: планируется завтра.',
+    'Антибактериальная терапия: ампициллин назначен, введение не начато.', 'Антибактериальная терапия: ампициллин, гентамицин — планируется.',
+    'Антибактериальная терапия: при необходимости ампициллин.', 'Антибактериальная терапия: не проводилась.', 'Антибактериальная терапия: отменена.',
+    'Назначен ампициллин, введение не начато.', 'Планируется начать антибактериальную терапию.'])
+    assert.notEqual((by5(t).get('antibiotics_started') || {}).value, true, t);
+});
+test('S8-5: «начата АБТ» и явная введённая первая доза — true', () => {
+  assert.equal(by5('Начата антибактериальная терапия (ампициллин, гентамицин).').get('antibiotics_started').value, true);
+  assert.equal(by5('13.04.2026 11:00 — первая доза антибиотиков: ампициллин, гентамицин.').get('antibiotics_started').value, true);
+  assert.equal(by5('Антибактериальная терапия не назначалась.').get('antibiotics_started').value, false);
+});
+test('S8-5: сквозь историю СИН-НЭК-03 — antibiotics_started не извлекается, схема извлекается', () => {
+  const fs2 = require('fs'), p2 = require('path');
+  const EX2 = JSON.parse(fs2.readFileSync(p2.join(__dirname, 'fixtures/stage7/stage7-extraction-gold.json'), 'utf8'));
+  const r = by5(EX2.histories.find(x => x.id === 'СИН-НЭК-03').text);
+  assert.ok(!r.has('antibiotics_started'));
+  assert.deepEqual(r.get('abx_regimen').value, ['ампициллин', 'гентамицин', 'метронидазол']);
+});
