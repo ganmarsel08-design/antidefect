@@ -105,9 +105,12 @@ if (require.main === module) {
   const files = build();
   const check = process.argv.includes('--check');
   let diff = 0;
-  for (const [p, s] of Object.entries(files)) {
-    if (check) { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { diff++; console.error('отличается:', path.relative(ROOT, p)); } }
-    else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); }
+  // самопроверка стража: --check против копии выходных файлов в другом каталоге (только чтение)
+  const alt = check && process.env.STAGE8EQ_CHECK_ROOT ? path.resolve(process.env.STAGE8EQ_CHECK_ROOT) : null;
+  for (const [p0, s] of Object.entries(files)) {
+    const p = alt ? path.join(alt, path.relative(ROOT, p0)) : p0;
+    if (check) { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { diff++; console.error('отличается:', path.relative(ROOT, p0)); } }
+    else { fs.mkdirSync(path.dirname(p0), { recursive: true }); fs.writeFileSync(p0, s); }
   }
   if (check) { if (diff) process.exit(1); console.log('stage8eq: эталон этапа 8 и копии тестов совпадают с генератором'); }
   else console.log('записано:', Object.keys(files).map(p => path.relative(ROOT, p)).join(', '));

@@ -1,0 +1,178 @@
+{
+ "schema": "stage8eq-manifest-1",
+ "note": "Независимый фиксированный манифест эквивалентности (ревью ChatGPT к 7a9b4fa). Генератор обязан совпадать с ним; страж проверяет копии по нему, а не по генератору. Ожидаемый дифф уровней 2–3 относительно ЗАМОРОЖЕННЫХ файлов этапа 7 записан явно: любое другое отличие (например, мутация правила с регенерацией) — падение.",
+ "originals": {
+  "stage7-extract.test.js": "8931080d74c09df563f9ce1ecdc43e69dead3a819e33a291e247e9ee66a7b150",
+  "stage7-case.test.js": "31f67e7816f5f089df0a5b8470aec42fcfe846babf0d5f8ce8705ab4ba0ecfef",
+  "stage7-review.test.js": "023662220823c10d229c49e0020781b67f685bff0bcc18bc6dc069f906a07258"
+ },
+ "frozen_stage7": {
+  "stage7-extraction-gold.json": "904a3f7d89a975496134f5815261037d45395b29b149d5c98ce421e2abfce75c",
+  "stage7-engine-technical.json": "e6f1f9a8ac01879d121d0356be821e31f86ba5170c4859030fa3beebcc01c731",
+  "stage7-clinical-assessment-template.json": "4de46acb1112a198475964ba801ef8e1d1530d08e693b02fa76c049a31793eb5"
+ },
+ "changes": [
+  {
+   "id": "S8-1",
+   "history": "СИН-СЕП-01",
+   "field": "sample_site"
+  },
+  {
+   "id": "S8-2",
+   "history": "СИН-СЕП-03",
+   "field": "immunoglobulin_given"
+  }
+ ],
+ "transforms": [
+  {
+   "id": "S8-1/2:путь",
+   "file": "stage7-extract.test.js",
+   "from": "'fixtures/stage7",
+   "to": "'fixtures/stage8/eq",
+   "count": 1
+  },
+  {
+   "id": "S8-1/2:путь",
+   "file": "stage7-case.test.js",
+   "from": "'fixtures/stage7",
+   "to": "'fixtures/stage8/eq",
+   "count": 1
+  },
+  {
+   "id": "S8-1/2:путь",
+   "file": "stage7-review.test.js",
+   "from": "'fixtures/stage7",
+   "to": "'fixtures/stage8/eq",
+   "count": 2
+  },
+  {
+   "id": "S8-1/2:счёт",
+   "file": "stage7-extract.test.js",
+   "from": "assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);",
+   "to": "assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 247);",
+   "count": 1
+  },
+  {
+   "id": "S8-1/2:счёт",
+   "file": "stage7-extract.test.js",
+   "from": "assert.equal(EX.counts.approved_v02_values, 246);",
+   "to": "assert.equal(EX.counts.approved_v02_values, 244);",
+   "count": 1
+  },
+  {
+   "id": "S8-1/2:счёт",
+   "file": "stage7-extract.test.js",
+   "from": "assert.equal(ok, 249);\n  assert.equal(absent, 39);",
+   "to": "assert.equal(ok, 247);\n  assert.equal(absent, 41);",
+   "count": 1
+  },
+  {
+   "id": "S8-1/2:счёт",
+   "file": "stage7-review.test.js",
+   "from": "assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);",
+   "to": "assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 247);",
+   "count": 1
+  },
+  {
+   "id": "S8-3",
+   "file": "stage7-extract.test.js",
+   "from": "assert.ok(!r3.has('gentamicin_dose_mg'), 'без «(N мг/кг)» запись назначения не разбирается частично');",
+   "to": "assert.equal(r3.get('gentamicin_dose_mg').value, 7.6, 'S8-3: доза в мг с явной единицей извлекается; доза на кг по массе из другой записи не вычисляется');",
+   "count": 1
+  }
+ ],
+ "expected_diff_vs_stage7": {
+  "stage7-engine-technical.json": [
+   [
+    "-",
+    "/histories/6/input/sample_site",
+    "separate_vein"
+   ],
+   [
+    "~",
+    "/histories/8/all_rules/22/applicability",
+    "применимо",
+    "не_определено"
+   ],
+   [
+    "~",
+    "/histories/8/all_rules/22/label",
+    "неоднозначность",
+    "применимость не установлена"
+   ],
+   [
+    "~",
+    "/histories/8/all_rules/22/observation",
+    "неоднозначность_ожидает_экспертного_решения",
+    "не_оценено_нет_данных"
+   ],
+   [
+    "~",
+    "/histories/8/counts/неоднозначность",
+    2,
+    1
+   ],
+   [
+    "~",
+    "/histories/8/counts/применимость не установлена",
+    1,
+    2
+   ],
+   [
+    "-",
+    "/histories/8/input/immunoglobulin_given",
+    true
+   ],
+   [
+    "~",
+    "/histories/8/shown_by_default/3/applicability",
+    "применимо",
+    "не_определено"
+   ],
+   [
+    "~",
+    "/histories/8/shown_by_default/3/label",
+    "неоднозначность",
+    "применимость не установлена"
+   ],
+   [
+    "~",
+    "/histories/8/shown_by_default/3/missing_data",
+    [],
+    [
+     "immunoglobulin_given"
+    ]
+   ],
+   [
+    "~",
+    "/histories/8/shown_by_default/3/observation",
+    "неоднозначность_ожидает_экспертного_решения",
+    "не_оценено_нет_данных"
+   ]
+  ],
+  "stage7-clinical-assessment-template.json": [
+   [
+    "~",
+    "/histories/8/key_items/3/technical_result",
+    "неоднозначность",
+    "применимость не установлена"
+   ]
+  ]
+ },
+ "values": {
+  "stage7_total": 249,
+  "kept": 247,
+  "negative": [
+   {
+    "id": "S8-1",
+    "history": "СИН-СЕП-01",
+    "field": "sample_site"
+   },
+   {
+    "id": "S8-2",
+    "history": "СИН-СЕП-03",
+    "field": "immunoglobulin_given"
+   }
+  ]
+ }
+}
