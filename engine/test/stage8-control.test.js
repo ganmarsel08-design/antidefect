@@ -8,9 +8,11 @@ const fs = require('fs'); const os = require('os'); const path = require('path')
 const CTRL = path.join(__dirname, 'tools/stage7-control.js');
 const EXP = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage8/stage7-control-expected.json'), 'utf8'));
 const FAIL_STEP = 'DOCX СЕП-03: прочитан полностью, найдено 29 сведений';
-const lineOf = n => (n === FAIL_STEP ? 'FAIL ' : 'ok   ') + n;
+const FAILS = new Set(EXP.expected_failing_ui_steps.map(x => x.step));
+const lineOf = n => (FAILS.has(n) ? 'FAIL ' : 'ok   ') + n;
+const PASSED = EXP.expected_ui.passed, TOTAL = EXP.expected_ui.total;
 function uiScript(steps, passed, total) { return steps.map(n => `console.log(${JSON.stringify(lineOf(n))});`).join('\n') + `\nconsole.log(${JSON.stringify('этап 7, браузер: ' + passed + '/' + total)});\n`; }
-const OK_OUT = uiScript(EXP.expected_ui.steps, 50, 51);
+const OK_OUT = uiScript(EXP.expected_ui.steps, PASSED, TOTAL);
 function run(body) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctl-')); const f = path.join(dir, 'fake-ui.js'); fs.writeFileSync(f, body);
   const r = spawnSync(process.execPath, [CTRL, '--ui-only', '--self-test'], { encoding: 'utf8', env: Object.assign({}, process.env, { STAGE7_UI_SCRIPT: f }) });
@@ -24,21 +26,21 @@ test('нет итоговой строки — контроль падает', (
 test('лишний упавший шаг — контроль падает', () => { const r = run("console.log('FAIL что-то ещё');\n" + OK_OUT + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /неожиданно упал/); });
 test('ожидаемый FAIL с произвольным суффиксом — контроль падает', () => {
   const st = EXP.expected_ui.steps.map(n => n === FAIL_STEP ? n + ' (и ещё что-то)' : n);
-  const r = run(st.map(n => `console.log(${JSON.stringify((n.startsWith(FAIL_STEP) ? 'FAIL ' : 'ok   ') + n)});`).join('\n') + "\nconsole.log('этап 7, браузер: 50/51');\nprocess.exit(1);\n");
+  const r = run(st.map(n => `console.log(${JSON.stringify((n.startsWith(FAIL_STEP) || FAILS.has(n) ? 'FAIL ' : 'ok   ') + n)});`).join('\n') + `\nconsole.log('этап 7, браузер: ${PASSED}/${TOTAL}');\nprocess.exit(1);\n`);
   assert.notEqual(r.status, 0); assert.match(r.out, /неожиданно упал|набор\/порядок/);
 });
-test('повтор ожидаемого FAIL вместо другого шага (сводка 50/51 сохранена) — контроль падает', () => {
-  const st = EXP.expected_ui.steps.slice(); const k = st.findIndex(n => n !== FAIL_STEP); st[k] = FAIL_STEP;
-  const r = run(uiScript(st, 50, 51).replace(JSON.stringify('этап 7, браузер: 50/51'), JSON.stringify('этап 7, браузер: 50/51')) + 'process.exit(1);\n');
+test('повтор ожидаемого FAIL вместо другого шага (сводка сохранена) — контроль падает', () => {
+  const st = EXP.expected_ui.steps.slice(); const k = st.findIndex(n => !FAILS.has(n)); st[k] = FAIL_STEP;
+  const r = run(uiScript(st, PASSED, TOTAL) + 'process.exit(1);\n');
   assert.notEqual(r.status, 0); assert.match(r.out, /повторяющиеся шаги|ровно один раз/);
 });
 test('пропущенный шаг при правильной сводке — контроль падает', () => {
   const st = EXP.expected_ui.steps.filter((n, i) => i !== 3);
-  const r = run(uiScript(st, 50, 51) + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /строк шагов 50|набор\/порядок/);
+  const r = run(uiScript(st, PASSED, TOTAL) + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /строк шагов|набор\/порядок/);
 });
 test('переставленные шаги — контроль падает', () => {
   const st = EXP.expected_ui.steps.slice(); [st[1], st[2]] = [st[2], st[1]];
-  const r = run(uiScript(st, 50, 51) + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /набор\/порядок/);
+  const r = run(uiScript(st, PASSED, TOTAL) + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /набор\/порядок/);
 });
 
 // Штатный прогон: подмена сценария запрещена (ревью ChatGPT к 6a405f5)
