@@ -14,14 +14,48 @@ const EX = JSON.parse(fs.readFileSync(path.join(ROOT, 'engine/test/fixtures/stag
 let bad = [];
 
 const UI_ONLY = process.argv.includes('--ui-only');
-// 1) счёт значений уровня 1 (значение совпало — без проверки фрагментов; честный итог)
+// Подмена браузерного сценария — только в самопроверке контроля (флаг --self-test и файл во временной папке).
+// В штатном прогоне переменная STAGE7_UI_SCRIPT запрещена: контроль падает (ревью ChatGPT к 6a405f5).
+const SELF_TEST = process.argv.includes('--self-test');
+
+// Поэлементное сравнение значения этапа 7 с кандидатом (ревью ChatGPT к 6a405f5: длины timeline недостаточно).
+// Возвращает null при совпадении или строку-причину.
+const norm = s => String(s == null ? '' : s).replace(/[\s.;,:—–-]+/g, ' ').trim().toLowerCase();
+function fragText(f) { return f == null ? '' : (typeof f === 'string' ? f : f.text); }
+function sameFragment(gold, cand, text) {
+  const g = norm(fragText(gold)), c = norm(fragText(cand));
+  if (!c) return false;
+  if (text != null && typeof cand === 'object' && cand && Number.isInteger(cand.start) && text.slice(cand.start, cand.end) !== cand.text) return false;
+  return g.includes(c) || c.includes(g);
+}
+function compareItem(it, c, text) {
+  if (!c) return 'нет кандидата';
+  if (it.timeline) {
+    const ct = c.timeline || [];
+    if (ct.length !== it.timeline.length) return `timeline: длина ${ct.length}, ожидалась ${it.timeline.length}`;
+    for (let i = 0; i < it.timeline.length; i++) {
+      const e = it.timeline[i], k = ct[i];
+      if (JSON.stringify(k.v) !== JSON.stringify(e.v)) return `timeline[${i}]: значение ${JSON.stringify(k.v)}, ожидалось ${JSON.stringify(e.v)}`;
+      if ((k.at || null) !== (e.at || null)) return `timeline[${i}]: время ${k.at || null}, ожидалось ${e.at || null}`;
+      if ('date' in e && (k.date || null) !== (e.date || null)) return `timeline[${i}]: дата ${k.date || null}, ожидалась ${e.date || null}`;
+      if (e.q && !sameFragment(e.q, k.fragment, text)) return `timeline[${i}]: фрагмент «${fragText(k.fragment)}» не соответствует «${e.q}»`;
+    }
+    return null;
+  }
+  if (JSON.stringify(c.value) !== JSON.stringify(it.value)) return `значение ${JSON.stringify(c.value)}, ожидалось ${JSON.stringify(it.value)}`;
+  const cf = (c.fragments && c.fragments.length ? c.fragments : [c.fragment]).filter(Boolean);
+  for (const g of it.fragments || []) if (!cf.some(f => sameFragment(g, f, text))) return `фрагмент «${g}» не найден среди источников кандидата`;
+  return null;
+}
+if (require.main !== module) { module.exports = { compareItem, sameFragment }; return; }
+// 1) счёт значений: значение, поэлементно timeline (значение, время, дата, фрагмент) и фрагменты-источники
 let total = 0, matched = 0; const missing = [];
 for (const h of UI_ONLY ? [] : EX.histories) {
   const got = new Map(X.extract(h.text, { tz: EX.facility_utc_offset_default }).candidates.map(c => [c.field, c]));
   for (const it of h.items) {
     total++; const c = got.get(it.field);
-    const ok = c && (it.timeline ? (c.timeline || []).length === it.timeline.length : JSON.stringify(c.value) === JSON.stringify(it.value));
-    if (ok) matched++; else missing.push(h.id + ' ' + it.field);
+    const why = compareItem(it, c, h.text);
+    if (!why) matched++; else { missing.push(h.id + ' ' + it.field); console.log(`  расхождение ${h.id} ${it.field}: ${why}`); }
   }
 }
 if (!UI_ONLY) console.log(`этап 7 (неизменённый контроль): значения ${matched} из ${total}`);
@@ -70,7 +104,13 @@ for (const rel of UI_ONLY ? [] : files) {
 
 // 3) браузерный сценарий этапа 7 как есть
 if (process.argv.includes('--ui') || process.argv.includes('--ui-only')) {
-  const uiScript = process.env.STAGE7_UI_SCRIPT || path.join(ROOT, 'engine/test/ui/expert.scenario.js'); // подмена — только для теста самого контроля
+  let uiScript = path.join(ROOT, 'engine/test/ui/expert.scenario.js');
+  if (process.env.STAGE7_UI_SCRIPT) {
+    const sub = path.resolve(process.env.STAGE7_UI_SCRIPT);
+    if (!SELF_TEST) bad.push('UI: подмена сценария (STAGE7_UI_SCRIPT) в штатном прогоне запрещена');
+    else if (!sub.startsWith(path.resolve(require('os').tmpdir()) + path.sep)) bad.push('UI: подменный сценарий самопроверки должен лежать во временной папке');
+    else { uiScript = sub; console.log('САМОПРОВЕРКА КОНТРОЛЯ: подменный браузерный сценарий — это не штатный прогон'); }
+  }
   const r = spawnSync(process.execPath, [uiScript], { cwd: ROOT, encoding: 'utf8', env: process.env, timeout: 600000 });
   if (r.error || r.signal) bad.push(`UI: процесс прерван (${r.error ? r.error.message : r.signal})`);
   // код выхода: при ровно ожидаемых падениях — только записанный (ревью ChatGPT к 0c1462d: авария после корректного вывода)

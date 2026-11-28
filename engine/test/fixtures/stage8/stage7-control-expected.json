@@ -55,7 +55,10 @@
     {
       "file": "engine/test/stage7-extract.test.js",
       "name": "итог: 249 из 249 значений, ноль лишних, все намеренно отсутствующие данные не извлечены",
-      "must_include": [],
+      "must_include": [
+        "нет значения sample_site",
+        "stage7-extract.test.js:58"
+      ],
       "ids": [
         "S8-1",
         "S8-2"
@@ -74,7 +77,9 @@
     {
       "file": "engine/test/stage7-case.test.js",
       "name": "сквозной путь СИН-СЕП-01: текст → извлечение → проверка врачом → движок = технический эталон",
-      "must_include": [],
+      "must_include": [
+        "-   sample_site: 'separate_vein'"
+      ],
       "ids": [
         "S8-1"
       ]
@@ -82,7 +87,9 @@
     {
       "file": "engine/test/stage7-case.test.js",
       "name": "сквозной путь СИН-СЕП-03: текст → извлечение → проверка врачом → движок = технический эталон",
-      "must_include": [],
+      "must_include": [
+        "-   immunoglobulin_given: true"
+      ],
       "ids": [
         "S8-2"
       ]
