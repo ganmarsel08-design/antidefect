@@ -32,7 +32,7 @@ jobs:
         working-directory: ${{ runner.temp }}/legacy
         run: |
           set -uo pipefail
-          node --test engine/test/stage7-*.test.js > "$RUNNER_TEMP/l.log" 2>&1; code=$?
+          node --test --test-reporter=tap engine/test/stage7-*.test.js > "$RUNNER_TEMP/l.log" 2>&1; code=$?
           cat "$RUNNER_TEMP/l.log"
           { echo "### legacy-baseline (13a21b3)"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' "$RUNNER_TEMP/l.log" | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
           node "$GITHUB_WORKSPACE/engine/test/tools/ci-strict.js" tap --min-tests 78 --exit-code "$code" < "$RUNNER_TEMP/l.log"
@@ -71,7 +71,7 @@ jobs:
           set -uo pipefail
           # точный состав: все *.test.js, кроме ровно трёх утверждённых замороженных файлов (проверка и список — tools/ci-strict.js)
           files=$(node engine/test/tools/ci-strict.js files engine/test --list-current) || { echo "::error::состав файлов нарушен"; exit 1; }
-          node --test $files > js.log 2>&1; code=$?
+          node --test --test-reporter=tap $files > js.log 2>&1; code=$?
           cat js.log
           { echo "### current-js"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' js.log | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
           node engine/test/tools/ci-strict.js tap --min-tests 557 --exit-code "$code" < js.log
@@ -88,7 +88,7 @@ jobs:
         with: { node-version: '20' }
       - run: |
           set -uo pipefail
-          node --test engine/test/regression-171.test.js engine/test/regression-b6b9999.test.js > reg.log 2>&1; code=$?
+          node --test --test-reporter=tap engine/test/regression-171.test.js engine/test/regression-b6b9999.test.js > reg.log 2>&1; code=$?
           cat reg.log
           node engine/test/tools/ci-strict.js tap --min-tests 10 --exit-code "$code" < reg.log
 

@@ -27,6 +27,36 @@ function checkTap(text, opts = {}) {
   const lines = text.split('\n');
   const skipLine = lines.find(l => /^\s*(not )?ok \d+ .*# (SKIP|TODO)\b/i.test(l));
   if (skipLine) errs.push('строка теста с SKIP/TODO: ' + skipLine.trim().slice(0, 120));
+  // независимая проверка заголовка TAP, плана и фактических исходов листовых тестов (вложенные suites Node учитываются:
+  // исход с type: 'suite' не считается листом; отступ вложенности не важен)
+  if (!/^TAP version 13\s*$/.test(lines[0] || '')) errs.push('нет первой строки «TAP version 13» (усечённый или не TAP-вывод)');
+  const outs = [];
+  lines.forEach((l, i) => {
+    const m = l.match(/^(\s*)(not )?ok (\d+)(?: - |\s|$)/);
+    if (!m) return;
+    let type = null;
+    for (let j = i + 1; j < Math.min(lines.length, i + 40); j++) {
+      if (/^\s*(not )?ok \d+(?: - |\s|$)/.test(lines[j]) || /^\s*# Subtest:/.test(lines[j])) break;
+      const t = lines[j].match(/^\s*type: '(test|suite)'/); if (t) { type = t[1]; break; }
+    }
+    outs.push({ indent: m[1].length, fail: !!m[2], n: Number(m[3]), type, line: l });
+  });
+  const bad = outs.filter(o => o.fail);
+  if (bad.length) errs.push('есть исход «not ok»: ' + bad[0].line.trim().slice(0, 120) + (bad.length > 1 ? ` (и ещё ${bad.length - 1})` : ''));
+  const leaves = outs.filter(o => o.type !== 'suite');
+  if (!leaves.length) errs.push('нет ни одного исхода теста («ok N - …»): итоги выдуманы или лог усечён');
+  if (!errs.length || c.tests !== undefined) {
+    if (c.tests !== undefined && leaves.length !== c.tests) errs.push(`исходов тестов в логе ${leaves.length} ≠ «# tests» ${c.tests}`);
+    const okLeaves = leaves.filter(o => !o.fail).length;
+    if (c.pass !== undefined && okLeaves !== c.pass) errs.push(`ok-исходов в логе ${okLeaves} ≠ «# pass» ${c.pass}`);
+  }
+  // план верхнего уровня 1..N совпадает с числом исходов верхнего уровня; нумерация подряд
+  const topIndent = outs.length ? Math.min(...outs.map(o => o.indent)) : 0;
+  const top = outs.filter(o => o.indent === topIndent);
+  const plans = lines.filter(l => new RegExp('^ {' + topIndent + '}1\\.\\.\\d+\\s*$').test(l));
+  if (plans.length !== 1) errs.push(`план верхнего уровня «1..N» найден ${plans.length} раз(а), нужен один`);
+  else if (Number(plans[0].trim().split('..')[1]) !== top.length) errs.push(`план ${plans[0].trim()} ≠ числу исходов верхнего уровня ${top.length}`);
+  if (top.some((o, i) => o.n !== i + 1)) errs.push('нумерация исходов верхнего уровня не идёт подряд с 1');
   if (opts.exitCode !== undefined && opts.exitCode !== 0) errs.push(`код выхода процесса тестов ${opts.exitCode}, нужен 0`);
   return { ok: errs.length === 0, errs, counters: c };
 }
