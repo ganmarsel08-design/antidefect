@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const { checkCards } = require('../tools/cards-check');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const CASES = JSON.parse(read('engine/test/fixtures/cases-171.json')).cases;
@@ -46,7 +47,10 @@ const SCEN = [
       out.appendChild(s);
     }
   }, [JSON.parse(read('rules/pilot-rules.json')), JSON.parse(read('rules/expert-decisions.json')), SCEN.map(x => x.slice(0, 3))]);
-  let ok = 0, bad = 0;
+  const rendered = await p.$$eval('section[data-case]', els => els.map(e => e.dataset.case));
+  const cc = checkCards(SCEN.map(x => x[0]), rendered);
+  if (!cc.ok) console.log('НАБОР КАРТОЧЕК НЕВЕРЕН:', cc.errs);
+  let ok = 0, bad = cc.ok ? 0 : cc.errs.length;
   for (const [name, , , texts] of SCEN) {
     const txt = await p.locator(`section[data-case="${name}"]`).innerText();
     const miss = texts.filter(t => !txt.includes(t));
