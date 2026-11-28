@@ -72,7 +72,15 @@ const MUTATIONS = [
 ];
 
 function runTests(dir) {
-  const files = fs.readdirSync(path.join(dir, 'engine', 'test')).filter(f => f.endsWith('.test.js') && !(process.env.MUTATION_EXCLUDE && new RegExp(process.env.MUTATION_EXCLUDE).test(f))).map(f => path.join('engine', 'test', f));
+  // исключение — ровно три утверждённых замороженных файла этапа 7 (список и его проверка в tools/ci-strict.js); иных исключений нет
+  let files = fs.readdirSync(path.join(dir, 'engine', 'test')).filter(f => f.endsWith('.test.js'));
+  if (process.env.MUTATION_EXCLUDE_FROZEN === '1') {
+    const { FROZEN, checkFiles } = require('./tools/ci-strict');
+    const r = checkFiles(path.join(dir, 'engine', 'test'));
+    if (!r.ok) { console.error('НЕ СТРОГО (состав файлов): ' + r.errs.join('; ')); process.exit(1); }
+    files = files.filter(f => !FROZEN.includes(f));
+  }
+  files = files.map(f => path.join('engine', 'test', f));
   return spawnSync(process.execPath, ['--test', ...files], { cwd: dir, encoding: 'utf8', env: Object.assign({}, process.env, { NODE_TEST_CONTEXT: undefined }) });
 }
 

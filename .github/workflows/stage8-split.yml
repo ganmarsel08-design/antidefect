@@ -31,10 +31,11 @@ jobs:
       - name: Тесты этапа 7 как есть
         working-directory: ${{ runner.temp }}/legacy
         run: |
-          set -euo pipefail
-          node --test engine/test/stage7-*.test.js 2>&1 | tee "$RUNNER_TEMP/l.log"
-          { echo "### legacy-baseline (13a21b3)"; grep -E '^# (tests|pass|fail|skipped)' "$RUNNER_TEMP/l.log" | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
-          grep -qE '^# fail 0' "$RUNNER_TEMP/l.log"
+          set -uo pipefail
+          node --test engine/test/stage7-*.test.js > "$RUNNER_TEMP/l.log" 2>&1; code=$?
+          cat "$RUNNER_TEMP/l.log"
+          { echo "### legacy-baseline (13a21b3)"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' "$RUNNER_TEMP/l.log" | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node "$GITHUB_WORKSPACE/engine/test/tools/ci-strict.js" tap --min-tests 78 --exit-code "$code" < "$RUNNER_TEMP/l.log"
 
   legacy-control:
     name: legacy-control — неизменённые тесты этапа 7 на кандидате (ожидаемые отличия)
@@ -67,11 +68,13 @@ jobs:
         run: node engine/test/tools/build-stage8eq.js --check
       - name: Все тесты, кроме трёх замороженных файлов этапа 7 (их выполняет legacy-control)
         run: |
-          set -euo pipefail
-          files=$(ls engine/test/*.test.js | grep -vE 'stage7-(extract|case|review)\.test\.js$')
-          node --test $files 2>&1 | tee js.log
-          { echo "### current-js"; grep -E '^# (tests|pass|fail|skipped|cancelled)' js.log | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
-          grep -qE '^# fail 0' js.log && ! grep -qE '^# cancelled [1-9]' js.log
+          set -uo pipefail
+          # точный состав: все *.test.js, кроме ровно трёх утверждённых замороженных файлов (проверка и список — tools/ci-strict.js)
+          files=$(node engine/test/tools/ci-strict.js files engine/test --list-current) || { echo "::error::состав файлов нарушен"; exit 1; }
+          node --test $files > js.log 2>&1; code=$?
+          cat js.log
+          { echo "### current-js"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' js.log | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node engine/test/tools/ci-strict.js tap --min-tests 557 --exit-code "$code" < js.log
 
   regression-171:
     name: regression-171
@@ -84,10 +87,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - run: |
-          set -euo pipefail
-          node --test engine/test/regression-171.test.js engine/test/regression-b6b9999.test.js 2>&1 | tee reg.log
-          if grep -qE '^# skipped [1-9]' reg.log; then echo "::error::регрессия: пропущены тесты"; exit 1; fi
-          grep -qE '^# fail 0' reg.log
+          set -uo pipefail
+          node --test engine/test/regression-171.test.js engine/test/regression-b6b9999.test.js > reg.log 2>&1; code=$?
+          cat reg.log
+          node engine/test/tools/ci-strict.js tap --min-tests 10 --exit-code "$code" < reg.log
 
   python-build:
     name: python-build — правила, реестр, детерминированная сборка
@@ -154,6 +157,9 @@ jobs:
           export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
           node engine/test/ui/rules-card.scenario.js 2>&1 | tee ui.log
           { echo "### browser-current"; grep -E '^карточек:' ui.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          # ровно 8 карточек, 0 ошибок, без дублей/пропусков (сценарий сам сверяет набор имён с фиксированным списком)
+          grep -qxE 'карточек: 8 показаны верно, 0 с ошибками; ERRORS: \[\]' ui.log
+          [ "$(grep -c '^ok ' ui.log)" = 8 ]
 
   mutations:
     name: mutations
@@ -167,7 +173,7 @@ jobs:
         with: { node-version: '20' }
       - env:
           # замороженные файлы этапа 7 падают на кандидате по согласованным отличиям; их утверждения выполняют stage8eq-* копии
-          MUTATION_EXCLUDE: 'stage7-(extract|case|review)\.test\.js$'
+          MUTATION_EXCLUDE_FROZEN: '1'
         run: |
           set -euo pipefail
           node engine/test/mutation-check.js 2>&1 | tee mut.log
