@@ -14,8 +14,8 @@ const { spawnSync } = require('child_process');
 const G = require('./tools/build-stage8eq.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const ORIG = ['stage7-extract.test.js', 'stage7-case.test.js', 'stage7-review.test.js'];
-const MANIFEST_PATH = path.join(__dirname, 'fixtures/stage8/eq/manifest.json');
-const MANIFEST_SHA256 = 'b5522240c739b585ada9ce1ea143a9d9b1418e11a9650b378b02d9055b37f499'; // изменение манифеста требует правки стража — видно в ревью
+const MANIFEST_PATH = process.env.STAGE8EQ_MANIFEST || path.join(__dirname, 'fixtures/stage8/eq/manifest.json'); // подмена — только для теста самого стража
+const MANIFEST_SHA256 = 'f4b71014cb920456e6e669807d8073e701b42e1ba77cc8118c6921251117484a'; // изменение манифеста требует правки стража — видно в ревью
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const M = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 const J = p => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -29,6 +29,21 @@ function diff(x, y, p = '') {
   else if (JSON.stringify(x) !== JSON.stringify(y)) o.push(['~', p, x, y]);
   return o;
 }
+// Уровень 1: дифф по историям, значения сопоставляются по полю — изменение любого сохранённого value/fragments/timeline/absent/text видно
+function goldDiff(a, b) {
+  const pick = (o, skip) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== skip));
+  const o = [...diff(pick(a, 'histories'), pick(b, 'histories'), '')];
+  if (a.histories.length !== b.histories.length) o.push(['история', 'число']);
+  a.histories.forEach((ha, i) => {
+    const hb = b.histories[i] || {}, p = '/histories/' + ha.id;
+    if (hb.id !== ha.id) o.push(['история', p]);
+    o.push(...diff(pick(ha, 'items'), pick(hb, 'items'), p));
+    const ib = Object.fromEntries((hb.items || []).map(x => [x.field, x]));
+    o.push(...diff(Object.fromEntries(ha.items.map(x => [x.field, x])), ib, p + '/items'));
+    if (JSON.stringify(ha.items.filter(x => x.field in ib).map(x => x.field)) !== JSON.stringify((hb.items || []).map(x => x.field))) o.push(['порядок', p]);
+  });
+  return o;
+}
 // Применение преобразований строго по манифесту (независимая реализация, не код генератора)
 function applyManifest(f, src) {
   let s = src;
@@ -37,7 +52,7 @@ function applyManifest(f, src) {
     if (n !== t.count) throw new Error(`${f}: ${t.id} — вхождений ${n}, по манифесту ${t.count}`);
     s = s.split(t.from).join(t.to);
   }
-  return `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3).\n` + s;
+  return `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5).\n` + s;
 }
 
 test('манифест не изменён (хэш), оригиналы и замороженные файлы этапа 7 совпадают с записанными хэшами', () => {
@@ -55,13 +70,18 @@ test('копии тестов = оригинал этапа 7 + преобраз
   for (const f of ORIG) assert.equal(fs.readFileSync(path.join(__dirname, f.replace('stage7-', 'stage8eq-')), 'utf8'), applyManifest(f, fs.readFileSync(path.join(__dirname, f), 'utf8')), f);
 });
 
-test('уровни 2–3 этапа 8 отличаются от ЗАМОРОЖЕННЫХ файлов этапа 7 ровно записанным диффом (79 исходов, оценки пусты)', () => {
-  for (const [f, exp] of Object.entries(M.expected_diff_vs_stage7)) assert.deepEqual(diff(J(path.join(__dirname, 'fixtures/stage7', f)), J(path.join(__dirname, 'fixtures/stage8/eq', f))), exp, f);
+test('все три файла эталона этапа 8 отличаются от ЗАМОРОЖЕННЫХ файлов этапа 7 ровно записанным диффом; ключевых исходов 78, оценки пусты', () => {
+  const ex = 'stage7-extraction-gold.json';
+  assert.deepEqual(goldDiff(J(path.join(__dirname, 'fixtures/stage7', ex)), J(path.join(__dirname, 'fixtures/stage8/eq', ex))), M.expected_diff_vs_stage7[ex], ex);
+  for (const f of ['stage7-engine-technical.json', 'stage7-clinical-assessment-template.json']) assert.deepEqual(diff(J(path.join(__dirname, 'fixtures/stage7', f)), J(path.join(__dirname, 'fixtures/stage8/eq', f))), M.expected_diff_vs_stage7[f], f);
   const k = J(path.join(__dirname, 'fixtures/stage8/eq/stage7-clinical-assessment-template.json')).histories.flatMap(h => h.key_items);
-  assert.equal(k.length, 79); assert.ok(k.every(x => x.doctor_assessment === null && x.doctor_comment === null && x.assessed_by === null && x.assessed_at === null));
+  assert.equal(k.length, M.values.key_items); assert.ok(k.every(x => x.doctor_assessment === null && x.doctor_comment === null && x.assessed_by === null && x.assessed_at === null));
+  // в уровне 1 — только удаления значений из CHANGES и их перенос в absent; ни одно сохранённое значение не меняется
+  const d1 = M.expected_diff_vs_stage7[ex].filter(e => /\/items\//.test(e[1]));
+  assert.deepEqual(d1.map(e => e[0] + e[1]), M.changes.map(c => '-/histories/' + c.history + '/items/' + c.field).sort((a, b) => d1.map(e => e[0] + e[1]).indexOf(a) - d1.map(e => e[0] + e[1]).indexOf(b)));
 });
 
-test('249 позиций этапа 7 = 247 сохранённых + 2 явно отрицательных с ID (не извлекаются кандидатом)', () => {
+test('249 позиций этапа 7 = 246 сохранённых + 3 явно отрицательных с ID (не извлекаются кандидатом)', () => {
   const a = J(path.join(__dirname, 'fixtures/stage7/stage7-extraction-gold.json')), b = J(path.join(__dirname, 'fixtures/stage8/eq/stage7-extraction-gold.json'));
   const n = x => x.histories.reduce((s, h) => s + h.items.length, 0);
   assert.equal(n(a), M.values.stage7_total); assert.equal(n(b), M.values.kept);
@@ -84,8 +104,8 @@ function checkAgainst(mutate) {
 }
 test('--check: неиспорченная копия — код 0', () => { assert.equal(checkAgainst().status, 0); });
 const COPY_MUT = [
-  ['оператор equal → ok(true)', s => s.replace('assert.equal(ok, 247);', 'assert.ok(true);')],
-  ['аргумент 247 → 246', s => s.replace('assert.equal(ok, 247);', 'assert.equal(ok, 246);')],
+  ['оператор equal → ok(true)', s => s.replace('assert.equal(ok, 246);', 'assert.ok(true);')],
+  ['аргумент 246 → 245', s => s.replace('assert.equal(ok, 246);', 'assert.equal(ok, 245);')],
   ['удаление теста', s => s.replace(/\ntest\('каждый кандидат[\s\S]*?\n\}\);\n/, '\n')],
   ['deepEqual(errors, []) → ok(true)', s => s.replace('assert.deepEqual(errors, []);', 'assert.ok(true);')],
 ];
@@ -116,6 +136,27 @@ test('мутация генератора: TRANSFORMS.push с разрешённ
     assert.notDeepEqual(JSON.parse(JSON.stringify(G.TRANSFORMS)), M.transforms, 'расхождение с манифестом');
     assert.notEqual(forged, applyManifest('stage7-extract.test.js', s), 'копия по поддельному генератору не равна копии по манифесту');
   } finally { G.TRANSFORMS.pop(); }
+});
+for (const [name, mut] of [
+  ['изменено value сохранённого значения', o => { o.histories[0].items[0].value = !o.histories[0].items[0].value; }],
+  ['изменена цитата сохранённого значения', o => { o.histories[1].items[2].fragments = [o.histories[1].items[2].fragments[0].slice(1)]; }],
+  ['изменён timeline сохранённого значения', o => { const it = o.histories.flatMap(h => h.items).find(i => i.timeline); it.timeline[0].at = null; }],
+  ['удалена запись «не извлекается»', o => { o.histories[2].absent.pop(); }],
+  ['изменён текст истории', o => { o.histories[3].text += ' '; }],
+]) {
+  test(`мутация уровня 1 с регенерацией: ${name} — дифф с замороженным этапом 7 расходится с манифестом и --check ненулевой`, () => {
+    const rel = 'engine/test/fixtures/stage8/eq/stage7-extraction-gold.json';
+    const o = J(path.join(ROOT, rel)); mut(o);
+    assert.notDeepEqual(goldDiff(J(path.join(__dirname, 'fixtures/stage7/stage7-extraction-gold.json')), o), M.expected_diff_vs_stage7['stage7-extraction-gold.json']);
+    const r = checkAgainst(dir => fs.writeFileSync(path.join(dir, rel), JSON.stringify(o, null, 1) + '\n'));
+    assert.notEqual(r.status, 0); assert.match(r.stderr, /stage7-extraction-gold\.json/);
+  });
+}
+test('полный страж как процесс: на испорченном манифесте завершается ненулевым кодом', { skip: !!process.env.STAGE8EQ_MANIFEST }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eqg-'));
+  const tmpMan = path.join(dir, 'manifest.json'); const m = J(MANIFEST_PATH); m.transforms[0].to += ' '; fs.writeFileSync(tmpMan, JSON.stringify(m, null, 1) + '\n');
+  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', __filename], { encoding: 'utf8', env: (() => { const e = Object.assign({}, process.env, { STAGE8EQ_MANIFEST: tmpMan }); delete e.NODE_TEST_CONTEXT; return e; })() });
+  assert.equal(r.status, 1, r.stdout.slice(-500)); assert.match(r.stdout, /not ok \d+ - манифест не изменён/);
 });
 test('мутация генератора: изменено to у S8-3 — страж ловит', () => {
   const t = G.TRANSFORMS.find(x => x.id === 'S8-3'), old = t.to; t.to = 'assert.ok(true);';

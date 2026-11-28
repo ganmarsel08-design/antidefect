@@ -1969,7 +1969,6 @@
       "nec_stage": "1б",
       "gi_passage_restored": false,
       "pn_type": "partial",
-      "antibiotics_started": true,
       "abx_regimen": [
        "ампициллин",
        "гентамицин",
@@ -1988,21 +1987,11 @@
       "CF-003"
      ],
      "counts": {
-      "недостаточно данных": 2,
-      "применимость не установлена": 1,
-      "неоднозначность": 4
+      "недостаточно данных": 1,
+      "применимость не установлена": 2,
+      "неоднозначность": 3
      },
      "shown_by_default": [
-      {
-       "rule_id": "RDS-008",
-       "applicability": "применимо",
-       "observation": "не_оценено_нет_данных",
-       "label": "недостаточно данных",
-       "parts": [],
-       "missing_data": [
-        "blood_culture_before_antibiotics_resolved"
-       ]
-      },
       {
        "rule_id": "NEC-001",
        "applicability": "применимо",
@@ -2070,11 +2059,13 @@
       },
       {
        "rule_id": "NEC-007",
-       "applicability": "применимо",
-       "observation": "неоднозначность_ожидает_экспертного_решения",
-       "label": "неоднозначность",
+       "applicability": "не_определено",
+       "observation": "не_оценено_нет_данных",
+       "label": "применимость не установлена",
        "parts": [],
-       "missing_data": []
+       "missing_data": [
+        "antibiotics_started"
+       ]
       },
       {
        "rule_id": "NEC-009",
@@ -2086,7 +2077,7 @@
       }
      ],
      "hidden_cross_protocol_undetermined": {
-      "count": 19,
+      "count": 20,
       "rules": [
        "RDS-001",
        "RDS-002",
@@ -2095,6 +2086,7 @@
        "RDS-005",
        "RDS-006",
        "RDS-007",
+       "RDS-008",
        "RDS-009",
        "RDS-010",
        "SEP-001",
@@ -2155,9 +2147,9 @@
       },
       {
        "rule_id": "RDS-008",
-       "applicability": "применимо",
+       "applicability": "не_определено",
        "observation": "не_оценено_нет_данных",
-       "label": "недостаточно данных"
+       "label": "применимость не установлена"
       },
       {
        "rule_id": "RDS-009",
@@ -2209,9 +2201,9 @@
       },
       {
        "rule_id": "NEC-007",
-       "applicability": "применимо",
-       "observation": "неоднозначность_ожидает_экспертного_решения",
-       "label": "неоднозначность"
+       "applicability": "не_определено",
+       "observation": "не_оценено_нет_данных",
+       "label": "применимость не установлена"
       },
       {
        "rule_id": "NEC-008",
@@ -2306,7 +2298,6 @@
       "nec_stage": "1б",
       "gi_passage_restored": true,
       "pn_type": "partial",
-      "antibiotics_started": true,
       "abx_regimen": [
        "ампициллин",
        "гентамицин",
@@ -2323,21 +2314,11 @@
      "final_conclusion": null,
      "active_conflicts": [],
      "counts": {
-      "недостаточно данных": 2,
-      "применимость не установлена": 1,
-      "неоднозначность": 3
+      "недостаточно данных": 1,
+      "применимость не установлена": 2,
+      "неоднозначность": 2
      },
      "shown_by_default": [
-      {
-       "rule_id": "RDS-008",
-       "applicability": "применимо",
-       "observation": "не_оценено_нет_данных",
-       "label": "недостаточно данных",
-       "parts": [],
-       "missing_data": [
-        "blood_culture_before_antibiotics_resolved"
-       ]
-      },
       {
        "rule_id": "NEC-001",
        "applicability": "применимо",
@@ -2384,11 +2365,13 @@
       },
       {
        "rule_id": "NEC-007",
-       "applicability": "применимо",
-       "observation": "неоднозначность_ожидает_экспертного_решения",
-       "label": "неоднозначность",
+       "applicability": "не_определено",
+       "observation": "не_оценено_нет_данных",
+       "label": "применимость не установлена",
        "parts": [],
-       "missing_data": []
+       "missing_data": [
+        "antibiotics_started"
+       ]
       },
       {
        "rule_id": "NEC-009",
@@ -2400,7 +2383,7 @@
       }
      ],
      "hidden_cross_protocol_undetermined": {
-      "count": 19,
+      "count": 20,
       "rules": [
        "RDS-001",
        "RDS-002",
@@ -2409,6 +2392,7 @@
        "RDS-005",
        "RDS-006",
        "RDS-007",
+       "RDS-008",
        "RDS-009",
        "RDS-010",
        "SEP-001",
@@ -2469,9 +2453,9 @@
       },
       {
        "rule_id": "RDS-008",
-       "applicability": "применимо",
+       "applicability": "не_определено",
        "observation": "не_оценено_нет_данных",
-       "label": "недостаточно данных"
+       "label": "применимость не установлена"
       },
       {
        "rule_id": "RDS-009",
@@ -2523,9 +2507,9 @@
       },
       {
        "rule_id": "NEC-007",
-       "applicability": "применимо",
-       "observation": "неоднозначность_ожидает_экспертного_решения",
-       "label": "неоднозначность"
+       "applicability": "не_определено",
+       "observation": "не_оценено_нет_данных",
+       "label": "применимость не установлена"
       },
       {
        "rule_id": "NEC-008",

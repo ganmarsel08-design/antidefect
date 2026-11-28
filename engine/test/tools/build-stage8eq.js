@@ -21,23 +21,25 @@ const TESTDIR = path.join(ROOT, 'engine/test');
 const CHANGES = [
   { id: 'S8-1', history: 'СИН-СЕП-01', field: 'sample_site', why: 'S8-1: «из периферической вены» не доказывает забор из отдельной вены (контракт 0.8)' },
   { id: 'S8-2', history: 'СИН-СЕП-03', field: 'immunoglobulin_given', why: 'S8-2: «назначен» не доказывает введение иммуноглобулина (контракт 0.8)' },
+  { id: 'S8-5', history: 'СИН-НЭК-03', field: 'antibiotics_started', why: 'S8-5: перечень препаратов без глагола начала/введения не доказывает начало курса; извлекается только abx_regimen (контракт 0.8)' },
 ];
 
 const P7 = "'fixtures/stage7", P8 = "'fixtures/stage8/eq";
 const TRANSFORMS = [
-  { id: 'S8-1/2:путь', file: 'stage7-extract.test.js', from: P7, to: P8, count: 1 },
-  { id: 'S8-1/2:путь', file: 'stage7-case.test.js', from: P7, to: P8, count: 1 },
-  { id: 'S8-1/2:путь', file: 'stage7-review.test.js', from: P7, to: P8, count: 2 },
-  { id: 'S8-1/2:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);', to: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 247);', count: 1 },
-  { id: 'S8-1/2:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(EX.counts.approved_v02_values, 246);', to: 'assert.equal(EX.counts.approved_v02_values, 244);', count: 1 },
-  { id: 'S8-1/2:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(ok, 249);\n  assert.equal(absent, 39);', to: 'assert.equal(ok, 247);\n  assert.equal(absent, 41);', count: 1 },
-  { id: 'S8-1/2:счёт', file: 'stage7-review.test.js', from: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);', to: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 247);', count: 1 },
+  { id: 'S8:путь', file: 'stage7-extract.test.js', from: P7, to: P8, count: 1 },
+  { id: 'S8:путь', file: 'stage7-case.test.js', from: P7, to: P8, count: 1 },
+  { id: 'S8:путь', file: 'stage7-review.test.js', from: P7, to: P8, count: 2 },
+  { id: 'S8:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);', to: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 246);', count: 1 },
+  { id: 'S8:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(EX.counts.approved_v02_values, 246);', to: 'assert.equal(EX.counts.approved_v02_values, 243);', count: 1 },
+  { id: 'S8:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(ok, 249);\n  assert.equal(absent, 39);', to: 'assert.equal(ok, 246);\n  assert.equal(absent, 42);', count: 1 },
+  { id: 'S8:счёт', file: 'stage7-review.test.js', from: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);', to: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 246);', count: 1 },
+  { id: 'S8:счёт', file: 'stage7-review.test.js', from: 'assert.equal(k.length, 79);', to: 'assert.equal(k.length, 78);', count: 1 }, // S8-5: в СИН-НЭК-03 RDS-008 уходит из показываемых (79 → 78 ключевых исходов)
   { id: 'S8-3', file: 'stage7-extract.test.js',
     from: "assert.ok(!r3.has('gentamicin_dose_mg'), 'без «(N мг/кг)» запись назначения не разбирается частично');",
     to: "assert.equal(r3.get('gentamicin_dose_mg').value, 7.6, 'S8-3: доза в мг с явной единицей извлекается; доза на кг по массе из другой записи не вычисляется');", count: 1 },
 ];
-const ALLOWED_IDS = new Set(['S8-1/2:путь', 'S8-1/2:счёт', 'S8-3']);
-const HEADER = f => `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3).\n`;
+const ALLOWED_IDS = new Set(['S8:путь', 'S8:счёт', 'S8-3']);
+const HEADER = f => `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5).\n`;
 
 function stage8Gold() {
   const EX = JSON.parse(fs.readFileSync(path.join(S7, 'stage7-extraction-gold.json'), 'utf8'));

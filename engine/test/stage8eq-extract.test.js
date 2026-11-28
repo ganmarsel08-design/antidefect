@@ -1,4 +1,4 @@
-// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/stage7-extract.test.js — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3).
+// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/stage7-extract.test.js — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5).
 // Этап 7 — извлечение (engine/extract/extract.js). Только синтетические данные.
 'use strict';
 const test = require('node:test');
@@ -40,8 +40,8 @@ function compare(h, text) {
 
 test('эталон уровня 1: 9 историй, 249 значений (246 утверждённых + 3 поправки), журнал поправок', () => {
   assert.equal(EX.histories.length, 9);
-  assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 247);
-  assert.equal(EX.counts.approved_v02_values, 244);
+  assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 246);
+  assert.equal(EX.counts.approved_v02_values, 243);
   assert.equal(EX.corrections.length, 6);
   for (const h of EX.histories) for (const it of h.items) for (const q of (it.timeline ? it.timeline.map(t => t.q) : it.fragments)) assert.ok(h.text.includes(q), `${h.id} ${it.field}: фрагмента нет в тексте`);
 });
@@ -57,8 +57,8 @@ for (const h of EX.histories) {
 test('итог: 249 из 249 значений, ноль лишних, все намеренно отсутствующие данные не извлечены', () => {
   let ok = 0, absent = 0;
   for (const h of EX.histories) { const c = compare(h, h.text); assert.deepEqual(c.errors, []); ok += c.ok; absent += h.absent.length; }
-  assert.equal(ok, 247);
-  assert.equal(absent, 41);
+  assert.equal(ok, 246);
+  assert.equal(absent, 42);
 });
 
 test('каждый кандидат: статус «не подтверждено», группа, признак критичности', () => {

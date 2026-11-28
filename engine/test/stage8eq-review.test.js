@@ -1,4 +1,4 @@
-// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/stage7-review.test.js — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3).
+// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/stage7-review.test.js — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5).
 // Этап 7 — регрессия по четырём замечаниям независимого аудита PR №8 (20.11). Только синтетические данные.
 // 1) устаревший результат не выгружается; 2) лимиты DOCX — до распаковки, фактический объём под контролем;
 // 3) «все сведения решены» и «документ прочитан полностью» — разные состояния; 4) обоснования и комментарии в выгрузке.
@@ -172,9 +172,9 @@ test('4. повторяющийся фрагмент: привязка неод�
 });
 
 test('итоговые инварианты: 249 эталонных значений, 79 пустых оценок, 30 правил, 7 конфликтов', () => {
-  assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 247);
+  assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 246);
   const C = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage8/eq/stage7-clinical-assessment-template.json'), 'utf8'));
   const k = C.histories.flatMap(h => h.key_items);
-  assert.equal(k.length, 79); assert.ok(k.every(x => x.doctor_assessment === null));
+  assert.equal(k.length, 78); assert.ok(k.every(x => x.doctor_assessment === null));
   assert.equal(env.db.rules.length, 30); assert.equal(env.db.protocol_conflicts.length, 7);
 });
