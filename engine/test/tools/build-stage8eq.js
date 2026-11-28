@@ -1,0 +1,114 @@
+// Антидефект — этап 8. Механическая эквивалентность тестов этапа 7 (ревью ChatGPT к a0b2681, docs/stage8/ci-jobs-proposal.md).
+//
+// 1) Эталон этапа 8 уровня 1 = эталон этапа 7 + ТОЛЬКО перечисленные изменения CHANGES (S8-1, S8-2): значение переносится
+//    в «не извлекается» с причиной. Уровни 2–3 строятся НЕИЗМЕНЁННЫМ генератором этапа 7 (build-stage7-gold.js),
+//    которому подменяется только каталог эталона (через vm-обёртку fs), — та же логика, что у этапа 7.
+// 2) Копии stage7-extract/case/review.test.js → stage8eq-*.test.js с ТОЛЬКО перечисленными преобразованиями TRANSFORMS.
+//    Каждое преобразование: ID, файл, точный исходный фрагмент, точная замена, ожидаемое число вхождений.
+//    Любое отличие числа вхождений — ошибка генератора; другие изменения невозможны.
+//    S8-4 здесь НЕ трогается: никакого автоподтверждения времени (ревью к a0b2681, п. 2).
+// Запуск: node engine/test/tools/build-stage8eq.js [--check]
+// Только синтетические данные.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
+const S7 = path.join(ROOT, 'engine/test/fixtures/stage7');
+const EQ = path.join(ROOT, 'engine/test/fixtures/stage8/eq');
+const TESTDIR = path.join(ROOT, 'engine/test');
+
+const CHANGES = [
+  { id: 'S8-1', history: 'СИН-СЕП-01', field: 'sample_site', why: 'S8-1: «из периферической вены» не доказывает забор из отдельной вены (контракт 0.8)' },
+  { id: 'S8-2', history: 'СИН-СЕП-03', field: 'immunoglobulin_given', why: 'S8-2: «назначен» не доказывает введение иммуноглобулина (контракт 0.8)' },
+];
+
+const P7 = "'fixtures/stage7", P8 = "'fixtures/stage8/eq";
+const TRANSFORMS = [
+  { id: 'S8-1/2:путь', file: 'stage7-extract.test.js', from: P7, to: P8, count: 1 },
+  { id: 'S8-1/2:путь', file: 'stage7-case.test.js', from: P7, to: P8, count: 1 },
+  { id: 'S8-1/2:путь', file: 'stage7-review.test.js', from: P7, to: P8, count: 2 },
+  { id: 'S8-1/2:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);', to: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 247);', count: 1 },
+  { id: 'S8-1/2:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(EX.counts.approved_v02_values, 246);', to: 'assert.equal(EX.counts.approved_v02_values, 244);', count: 1 },
+  { id: 'S8-1/2:счёт', file: 'stage7-extract.test.js', from: 'assert.equal(ok, 249);\n  assert.equal(absent, 39);', to: 'assert.equal(ok, 247);\n  assert.equal(absent, 41);', count: 1 },
+  { id: 'S8-1/2:счёт', file: 'stage7-review.test.js', from: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);', to: 'assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 247);', count: 1 },
+  { id: 'S8-3', file: 'stage7-extract.test.js',
+    from: "assert.ok(!r3.has('gentamicin_dose_mg'), 'без «(N мг/кг)» запись назначения не разбирается частично');",
+    to: "assert.equal(r3.get('gentamicin_dose_mg').value, 7.6, 'S8-3: доза в мг с явной единицей извлекается; доза на кг по массе из другой записи не вычисляется');", count: 1 },
+];
+const ALLOWED_IDS = new Set(['S8-1/2:путь', 'S8-1/2:счёт', 'S8-3']);
+const HEADER = f => `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3).\n`;
+
+function stage8Gold() {
+  const EX = JSON.parse(fs.readFileSync(path.join(S7, 'stage7-extraction-gold.json'), 'utf8'));
+  const out = JSON.parse(JSON.stringify(EX));
+  out.schema = EX.schema + '+stage8eq';
+  out.note = 'Эталон этапа 8 для проверки эквивалентности: эталон этапа 7 без изменений, кроме stage8_changes. Не редактировать вручную.';
+  out.stage8_changes = [];
+  let removedApproved = 0;
+  for (const c of CHANGES) {
+    const h = out.histories.find(x => x.id === c.history); if (!h) throw new Error('нет истории ' + c.history);
+    const i = h.items.findIndex(x => x.field === c.field); if (i < 0) throw new Error('нет значения ' + c.history + ' ' + c.field);
+    const [it] = h.items.splice(i, 1);
+    if (h.absent.some(a => a.f === c.field)) throw new Error('уже в «не извлекается»: ' + c.field);
+    h.absent.push({ f: c.field, why: c.why });
+    if (!EX.corrections.some(k => k.history === c.history && k.field === c.field)) removedApproved++;
+    out.stage8_changes.push({ id: c.id, history: c.history, field: c.field, stage7_value: it.value, stage7_fragments: it.fragments, change: 'перенесено в «не извлекается»', why: c.why });
+  }
+  out.counts = { values: EX.counts.values - CHANGES.length, approved_v02_values: EX.counts.approved_v02_values - removedApproved };
+  return out;
+}
+
+// Уровни 2–3: неизменённый build-stage7-gold.js, у которого подменён только каталог эталона.
+function stage8Levels23(gold) {
+  const src = fs.readFileSync(path.join(ROOT, 'engine/test/tools/build-stage7-gold.js'), 'utf8');
+  const written = {};
+  const goldText = JSON.stringify(gold);
+  const fsShim = {
+    readFileSync: (p, enc) => { if (path.resolve(p) === path.join(S7, 'stage7-extraction-gold.json')) return goldText; return fs.readFileSync(p, enc); },
+    writeFileSync: (p, s) => { written[path.basename(p)] = s; },
+    existsSync: () => false,
+  };
+  const req = m => (m === 'fs' ? fsShim : require(m.startsWith('.') ? path.join(ROOT, 'engine/test/tools', m) : m));
+  const ctx = { require: req, __dirname: path.join(ROOT, 'engine/test/tools'), __filename: path.join(ROOT, 'engine/test/tools/build-stage7-gold.js'),
+    process: { argv: ['node', 'build-stage7-gold.js'], exit: c => { throw new Error('build-stage7-gold: exit ' + c); } }, console: { log() {}, error() {} }, JSON, Object, String, Array, Set, Map };
+  vm.runInNewContext(src, ctx, { filename: 'build-stage7-gold.js' });
+  return written;
+}
+
+function transformFile(f) {
+  let s = fs.readFileSync(path.join(TESTDIR, f), 'utf8');
+  for (const t of TRANSFORMS.filter(x => x.file === f)) {
+    if (!ALLOWED_IDS.has(t.id)) throw new Error('недопустимое преобразование ' + t.id);
+    const n = s.split(t.from).length - 1;
+    if (n !== t.count) throw new Error(`${f}: «${t.id}» найдено ${n} вхождений, ожидалось ${t.count}`);
+    s = s.split(t.from).join(t.to);
+  }
+  return HEADER(f) + s;
+}
+
+function build() {
+  const gold = stage8Gold();
+  const l23 = stage8Levels23(gold);
+  const files = {
+    [path.join(EQ, 'stage7-extraction-gold.json')]: JSON.stringify(gold, null, 1) + '\n',
+    [path.join(EQ, 'stage7-engine-technical.json')]: l23['stage7-engine-technical.json'],
+    [path.join(EQ, 'stage7-clinical-assessment-template.json')]: l23['stage7-clinical-assessment-template.json'],
+  };
+  for (const f of ['stage7-extract.test.js', 'stage7-case.test.js', 'stage7-review.test.js']) files[path.join(TESTDIR, f.replace('stage7-', 'stage8eq-'))] = transformFile(f);
+  for (const [p, s] of Object.entries(files)) if (typeof s !== 'string') throw new Error('не построено: ' + p);
+  return files;
+}
+module.exports = { build, TRANSFORMS, CHANGES, transformFile, stage8Gold };
+
+if (require.main === module) {
+  const files = build();
+  const check = process.argv.includes('--check');
+  let diff = 0;
+  for (const [p, s] of Object.entries(files)) {
+    if (check) { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { diff++; console.error('отличается:', path.relative(ROOT, p)); } }
+    else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); }
+  }
+  if (check) { if (diff) process.exit(1); console.log('stage8eq: эталон этапа 8 и копии тестов совпадают с генератором'); }
+  else console.log('записано:', Object.keys(files).map(p => path.relative(ROOT, p)).join(', '));
+}
