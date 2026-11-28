@@ -1,0 +1,65 @@
+# Gemini: разовая проверка подключения (smoke test). Этап 1 из issue #10.
+#
+# Что делает: отправляет в Gemini API ОДИН фиксированный синтетический запрос и
+# печатает ответ. Ничего больше.
+# Чего НЕ делает (и не должен): не клонирует репозиторий, не читает файлы проекта,
+# не пишет в GitHub (ни комментариев, ни статусов, ни коммитов), не запускается
+# автоматически (ни по push, ни по pull_request, ни по комментариям).
+# Бесплатный Gemini API может использовать отправленные данные для улучшения
+# продуктов: сюда нельзя передавать данные пациентов, закрытый эталон, материалы
+# слепого набора, ключи и непубличные материалы.
+name: gemini-smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Идентификатор модели Gemini API"
+        required: false
+        default: "gemini-3.8-flash"
+        type: string
+
+# Минимальные права: токен репозитория не получает никаких разрешений.
+permissions: {}
+
+concurrency:
+  group: gemini-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Синтетический запрос к Gemini (без checkout)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          set -euo pipefail
+          # Не печатаем секрет и не включаем трассировку команд.
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "::error::Секрет GEMINI_API_KEY не задан"; exit 1
+          fi
+          case "$MODEL" in
+            *[!A-Za-z0-9._-]*|"") echo "::error::Недопустимое имя модели"; exit 1;;
+          esac
+          # Фиксированный синтетический запрос: без данных проекта и пациентов.
+          PROMPT='Это проверка подключения. Ответь ровно одной строкой на русском: «связь есть». Не добавляй ничего другого.'
+          BODY=$(jq -n --arg p "$PROMPT" \
+            '{contents:[{parts:[{text:$p}]}],generationConfig:{temperature:0,maxOutputTokens:64}}')
+          CODE=$(curl -sS --max-time 60 -o /tmp/resp.json -w '%{http_code}' \
+            -H "Content-Type: application/json" \
+            -H "x-goog-api-key: ${GEMINI_API_KEY}" \
+            -d "$BODY" \
+            "https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent")
+          echo "HTTP ${CODE}"
+          if [ "$CODE" != "200" ]; then
+            # Тело ошибки печатаем только в виде кода и сообщения API, без заголовков.
+            jq -r '.error | "Ошибка API: \(.status // "?"): \(.message // "?")"' /tmp/resp.json || true
+            exit 1
+          fi
+          echo "Модель: ${MODEL}"
+          echo -n "Ответ: "
+          jq -r '.candidates[0].content.parts[0].text // "(пусто)"' /tmp/resp.json | head -c 300
+          echo
