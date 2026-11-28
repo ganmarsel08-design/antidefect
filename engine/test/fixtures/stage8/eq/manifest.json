@@ -1,0 +1,1121 @@
+{
+ "schema": "stage8eq-manifest-2",
+ "note": "Независимый фиксированный манифест эквивалентности (ревью ChatGPT к 7a9b4fa и e3fa5cc). Генератор обязан совпадать с ним; страж проверяет копии по нему, а не по генератору. Ожидаемый дифф ВСЕХ трёх файлов эталона этапа 8 относительно ЗАМОРОЖЕННЫХ файлов этапа 7 записан явно (уровень 1 — поимённо по полям, включая value, fragments, timeline, absent и текст): любое другое отличие — падение.",
+ "originals": {
+  "stage7-extract.test.js": "8931080d74c09df563f9ce1ecdc43e69dead3a819e33a291e247e9ee66a7b150",
+  "stage7-case.test.js": "31f67e7816f5f089df0a5b8470aec42fcfe846babf0d5f8ce8705ab4ba0ecfef",
+  "stage7-review.test.js": "023662220823c10d229c49e0020781b67f685bff0bcc18bc6dc069f906a07258"
+ },
+ "frozen_stage7": {
+  "stage7-extraction-gold.json": "904a3f7d89a975496134f5815261037d45395b29b149d5c98ce421e2abfce75c",
+  "stage7-engine-technical.json": "e6f1f9a8ac01879d121d0356be821e31f86ba5170c4859030fa3beebcc01c731",
+  "stage7-clinical-assessment-template.json": "4de46acb1112a198475964ba801ef8e1d1530d08e693b02fa76c049a31793eb5"
+ },
+ "changes": [
+  {
+   "id": "S8-1",
+   "history": "СИН-СЕП-01",
+   "field": "sample_site"
+  },
+  {
+   "id": "S8-2",
+   "history": "СИН-СЕП-03",
+   "field": "immunoglobulin_given"
+  },
+  {
+   "id": "S8-5",
+   "history": "СИН-НЭК-03",
+   "field": "antibiotics_started"
+  }
+ ],
+ "transforms": [
+  {
+   "id": "S8:путь",
+   "file": "stage7-extract.test.js",
+   "from": "'fixtures/stage7",
+   "to": "'fixtures/stage8/eq",
+   "count": 1
+  },
+  {
+   "id": "S8:путь",
+   "file": "stage7-case.test.js",
+   "from": "'fixtures/stage7",
+   "to": "'fixtures/stage8/eq",
+   "count": 1
+  },
+  {
+   "id": "S8:путь",
+   "file": "stage7-review.test.js",
+   "from": "'fixtures/stage7",
+   "to": "'fixtures/stage8/eq",
+   "count": 2
+  },
+  {
+   "id": "S8:счёт",
+   "file": "stage7-extract.test.js",
+   "from": "assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);",
+   "to": "assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 246);",
+   "count": 1
+  },
+  {
+   "id": "S8:счёт",
+   "file": "stage7-extract.test.js",
+   "from": "assert.equal(EX.counts.approved_v02_values, 246);",
+   "to": "assert.equal(EX.counts.approved_v02_values, 243);",
+   "count": 1
+  },
+  {
+   "id": "S8:счёт",
+   "file": "stage7-extract.test.js",
+   "from": "assert.equal(ok, 249);\n  assert.equal(absent, 39);",
+   "to": "assert.equal(ok, 246);\n  assert.equal(absent, 42);",
+   "count": 1
+  },
+  {
+   "id": "S8:счёт",
+   "file": "stage7-review.test.js",
+   "from": "assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 249);",
+   "to": "assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 246);",
+   "count": 1
+  },
+  {
+   "id": "S8:счёт",
+   "file": "stage7-review.test.js",
+   "from": "assert.equal(k.length, 79);",
+   "to": "assert.equal(k.length, 78);",
+   "count": 1
+  },
+  {
+   "id": "S8-3",
+   "file": "stage7-extract.test.js",
+   "from": "assert.ok(!r3.has('gentamicin_dose_mg'), 'без «(N мг/кг)» запись назначения не разбирается частично');",
+   "to": "assert.equal(r3.get('gentamicin_dose_mg').value, 7.6, 'S8-3: доза в мг с явной единицей извлекается; доза на кг по массе из другой записи не вычисляется');",
+   "count": 1
+  }
+ ],
+ "expected_diff_vs_stage7": {
+  "stage7-extraction-gold.json": [
+   [
+    "~",
+    "/counts/approved_v02_values",
+    246,
+    243
+   ],
+   [
+    "~",
+    "/counts/values",
+    249,
+    246
+   ],
+   [
+    "~",
+    "/note",
+    "Уровень 1. Что должно быть извлечено из текста и из какого фрагмента. Только синтетические данные. Не содержит результатов правил. Версия 0.3: поправки к утверждённому эталону 0.2 перечислены в corrections.",
+    "Эталон этапа 8 для проверки эквивалентности: эталон этапа 7 без изменений, кроме stage8_changes. Не редактировать вручную."
+   ],
+   [
+    "~",
+    "/schema",
+    "stage7-extraction-gold-0.3",
+    "stage7-extraction-gold-0.3+stage8eq"
+   ],
+   [
+    "+",
+    "/stage8_changes",
+    [
+     {
+      "id": "S8-1",
+      "history": "СИН-СЕП-01",
+      "field": "sample_site",
+      "stage7_value": "separate_vein",
+      "stage7_fragments": [
+       "из периферической вены"
+      ],
+      "change": "перенесено в «не извлекается»",
+      "why": "S8-1: «из периферической вены» не доказывает забор из отдельной вены (контракт 0.8)"
+     },
+     {
+      "id": "S8-2",
+      "history": "СИН-СЕП-03",
+      "field": "immunoglobulin_given",
+      "stage7_value": true,
+      "stage7_fragments": [
+       "иммуноглобулин назначен индивидуально"
+      ],
+      "change": "перенесено в «не извлекается»",
+      "why": "S8-2: «назначен» не доказывает введение иммуноглобулина (контракт 0.8)"
+     },
+     {
+      "id": "S8-5",
+      "history": "СИН-НЭК-03",
+      "field": "antibiotics_started",
+      "stage7_value": true,
+      "stage7_fragments": [
+       "Антибактериальная терапия: ампициллин, гентамицин, метронидазол"
+      ],
+      "change": "перенесено в «не извлекается»",
+      "why": "S8-5: перечень препаратов без глагола начала/введения не доказывает начало курса; извлекается только abx_regimen (контракт 0.8)"
+     }
+    ]
+   ],
+   [
+    "~",
+    "/histories/СИН-НЭК-03/absent",
+    [
+     {
+      "f": "nec_suspected_at",
+      "why": "есть только дата 08.06.2026, времени нет — время не придумывается (в т. ч. не ставится 00:00)"
+     },
+     {
+      "f": "nec_onset_at",
+      "why": "только дата, без времени"
+     },
+     {
+      "f": "ng_tube_placed",
+      "why": "о зонде записи нет"
+     },
+     {
+      "f": "ng_tube_present_at_suspicion",
+      "why": "о зонде записи нет"
+     },
+     {
+      "f": "uvc_present",
+      "why": "о пупочных катетерах записи нет"
+     },
+     {
+      "f": "uac_present",
+      "why": "о пупочных катетерах записи нет"
+     },
+     {
+      "f": "pn_started_at",
+      "why": "время начала ПП не указано"
+     },
+     {
+      "f": "abx_course_started_at",
+      "why": "время первой дозы не указано"
+     }
+    ],
+    [
+     {
+      "f": "nec_suspected_at",
+      "why": "есть только дата 08.06.2026, времени нет — время не придумывается (в т. ч. не ставится 00:00)"
+     },
+     {
+      "f": "nec_onset_at",
+      "why": "только дата, без времени"
+     },
+     {
+      "f": "ng_tube_placed",
+      "why": "о зонде записи нет"
+     },
+     {
+      "f": "ng_tube_present_at_suspicion",
+      "why": "о зонде записи нет"
+     },
+     {
+      "f": "uvc_present",
+      "why": "о пупочных катетерах записи нет"
+     },
+     {
+      "f": "uac_present",
+      "why": "о пупочных катетерах записи нет"
+     },
+     {
+      "f": "pn_started_at",
+      "why": "время начала ПП не указано"
+     },
+     {
+      "f": "abx_course_started_at",
+      "why": "время первой дозы не указано"
+     },
+     {
+      "f": "antibiotics_started",
+      "why": "S8-5: перечень препаратов без глагола начала/введения не доказывает начало курса; извлекается только abx_regimen (контракт 0.8)"
+     }
+    ]
+   ],
+   [
+    "-",
+    "/histories/СИН-НЭК-03/items/antibiotics_started",
+    {
+     "field": "antibiotics_started",
+     "label": "Начата антибактериальная терапия",
+     "group": "Инфекция и антибактериальная терапия",
+     "critical": false,
+     "value": true,
+     "fragments": [
+      "Антибактериальная терапия: ампициллин, гентамицин, метронидазол"
+     ]
+    }
+   ],
+   [
+    "~",
+    "/histories/СИН-СЕП-01/absent",
+    [
+     {
+      "f": "very_severe_condition",
+      "why": "оценка тяжести не записана"
+     }
+    ],
+    [
+     {
+      "f": "very_severe_condition",
+      "why": "оценка тяжести не записана"
+     },
+     {
+      "f": "sample_site",
+      "why": "S8-1: «из периферической вены» не доказывает забор из отдельной вены (контракт 0.8)"
+     }
+    ]
+   ],
+   [
+    "-",
+    "/histories/СИН-СЕП-01/items/sample_site",
+    {
+     "field": "sample_site",
+     "label": "Место забора: separate_vein / umbilical_vein / infusion_catheter / other (показывается; Q20)",
+     "group": "Инфекция и антибактериальная терапия",
+     "critical": false,
+     "value": "separate_vein",
+     "fragments": [
+      "из периферической вены"
+     ]
+    }
+   ],
+   [
+    "~",
+    "/histories/СИН-СЕП-03/absent",
+    [
+     {
+      "f": "sepsis_indication_identified_at",
+      "why": "«утром» — точного времени нет"
+     },
+     {
+      "f": "blood_culture_drawn_at",
+      "why": "время забора не указано"
+     },
+     {
+      "f": "benzylpenicillin_dose_mg",
+      "why": "доза записана в ЕД; пересчёт ЕД → мг не делается"
+     },
+     {
+      "f": "benzylpenicillin_dose_mg_kg",
+      "why": "доза записана в ЕД/кг; пересчёт не делается"
+     },
+     {
+      "f": "crp_samples",
+      "why": "«на следующие сутки» — нет времени забора"
+     },
+     {
+      "f": "blood_culture_result",
+      "why": "«в работе»"
+     },
+     {
+      "f": "very_ill",
+      "why": "не записано"
+     },
+     {
+      "f": "gram_negative_culture",
+      "why": "посев в работе"
+     }
+    ],
+    [
+     {
+      "f": "sepsis_indication_identified_at",
+      "why": "«утром» — точного времени нет"
+     },
+     {
+      "f": "blood_culture_drawn_at",
+      "why": "время забора не указано"
+     },
+     {
+      "f": "benzylpenicillin_dose_mg",
+      "why": "доза записана в ЕД; пересчёт ЕД → мг не делается"
+     },
+     {
+      "f": "benzylpenicillin_dose_mg_kg",
+      "why": "доза записана в ЕД/кг; пересчёт не делается"
+     },
+     {
+      "f": "crp_samples",
+      "why": "«на следующие сутки» — нет времени забора"
+     },
+     {
+      "f": "blood_culture_result",
+      "why": "«в работе»"
+     },
+     {
+      "f": "very_ill",
+      "why": "не записано"
+     },
+     {
+      "f": "gram_negative_culture",
+      "why": "посев в работе"
+     },
+     {
+      "f": "immunoglobulin_given",
+      "why": "S8-2: «назначен» не доказывает введение иммуноглобулина (контракт 0.8)"
+     }
+    ]
+   ],
+   [
+    "-",
+    "/histories/СИН-СЕП-03/items/immunoglobulin_given",
+    {
+     "field": "immunoglobulin_given",
+     "label": "Введён иммуноглобулин",
+     "group": "Инфекция и антибактериальная терапия",
+     "critical": false,
+     "value": true,
+     "fragments": [
+      "иммуноглобулин назначен индивидуально"
+     ]
+    }
+   ]
+  ],
+  "stage7-engine-technical.json": [
+   [
+    "~",
+    "/histories/5/variants/A/all_rules/7/applicability",
+    "применимо",
+    "не_определено"
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/all_rules/7/label",
+    "недостаточно данных",
+    "применимость не установлена"
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/all_rules/16/applicability",
+    "применимо",
+    "не_определено"
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/all_rules/16/label",
+    "неоднозначность",
+    "применимость не установлена"
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/all_rules/16/observation",
+    "неоднозначность_ожидает_экспертного_решения",
+    "не_оценено_нет_данных"
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/counts/недостаточно данных",
+    2,
+    1
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/counts/неоднозначность",
+    4,
+    3
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/counts/применимость не установлена",
+    1,
+    2
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/hidden_cross_protocol_undetermined/count",
+    19,
+    20
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/hidden_cross_protocol_undetermined/rules",
+    [
+     "RDS-001",
+     "RDS-002",
+     "RDS-003",
+     "RDS-004",
+     "RDS-005",
+     "RDS-006",
+     "RDS-007",
+     "RDS-009",
+     "RDS-010",
+     "SEP-001",
+     "SEP-002",
+     "SEP-003",
+     "SEP-004",
+     "SEP-005",
+     "SEP-006",
+     "SEP-007",
+     "SEP-008",
+     "SEP-009",
+     "SEP-010"
+    ],
+    [
+     "RDS-001",
+     "RDS-002",
+     "RDS-003",
+     "RDS-004",
+     "RDS-005",
+     "RDS-006",
+     "RDS-007",
+     "RDS-008",
+     "RDS-009",
+     "RDS-010",
+     "SEP-001",
+     "SEP-002",
+     "SEP-003",
+     "SEP-004",
+     "SEP-005",
+     "SEP-006",
+     "SEP-007",
+     "SEP-008",
+     "SEP-009",
+     "SEP-010"
+    ]
+   ],
+   [
+    "-",
+    "/histories/5/variants/A/input/antibiotics_started",
+    true
+   ],
+   [
+    "~",
+    "/histories/5/variants/A/shown_by_default",
+    [
+     {
+      "rule_id": "RDS-008",
+      "applicability": "применимо",
+      "observation": "не_оценено_нет_данных",
+      "label": "недостаточно данных",
+      "parts": [],
+      "missing_data": [
+       "blood_culture_before_antibiotics_resolved"
+      ]
+     },
+     {
+      "rule_id": "NEC-001",
+      "applicability": "применимо",
+      "observation": "не_оценено_нет_данных",
+      "label": "недостаточно данных",
+      "parts": [
+       {
+        "part_id": "feeding",
+        "applicability": "применимо",
+        "observation": "совпадает_с_буквальным_прочтением",
+        "label": "соответствие"
+       },
+       {
+        "part_id": "ng_tube",
+        "applicability": "применимо",
+        "observation": "не_оценено_нет_данных",
+        "label": "недостаточно данных"
+       }
+      ],
+      "missing_data": [
+       "ng_tube_functioning_at_suspicion",
+       "ng_tube_placed",
+       "ng_tube_present_at_suspicion"
+      ]
+     },
+     {
+      "rule_id": "NEC-002",
+      "applicability": "не_определено",
+      "observation": "не_оценено_нет_данных",
+      "label": "применимость не установлена",
+      "parts": [],
+      "missing_data": [
+       "uac_present",
+       "uvc_present"
+      ]
+     },
+     {
+      "rule_id": "NEC-003",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [
+       {
+        "part_id": "stop",
+        "applicability": "применимо",
+        "observation": "совпадает_с_буквальным_прочтением",
+        "label": "соответствие"
+       },
+       {
+        "part_id": "resume",
+        "applicability": "применимо",
+        "observation": "неоднозначность_ожидает_экспертного_решения",
+        "label": "неоднозначность"
+       }
+      ],
+      "missing_data": []
+     },
+     {
+      "rule_id": "NEC-005",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     },
+     {
+      "rule_id": "NEC-007",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     },
+     {
+      "rule_id": "NEC-009",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     }
+    ],
+    [
+     {
+      "rule_id": "NEC-001",
+      "applicability": "применимо",
+      "observation": "не_оценено_нет_данных",
+      "label": "недостаточно данных",
+      "parts": [
+       {
+        "part_id": "feeding",
+        "applicability": "применимо",
+        "observation": "совпадает_с_буквальным_прочтением",
+        "label": "соответствие"
+       },
+       {
+        "part_id": "ng_tube",
+        "applicability": "применимо",
+        "observation": "не_оценено_нет_данных",
+        "label": "недостаточно данных"
+       }
+      ],
+      "missing_data": [
+       "ng_tube_functioning_at_suspicion",
+       "ng_tube_placed",
+       "ng_tube_present_at_suspicion"
+      ]
+     },
+     {
+      "rule_id": "NEC-002",
+      "applicability": "не_определено",
+      "observation": "не_оценено_нет_данных",
+      "label": "применимость не установлена",
+      "parts": [],
+      "missing_data": [
+       "uac_present",
+       "uvc_present"
+      ]
+     },
+     {
+      "rule_id": "NEC-003",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [
+       {
+        "part_id": "stop",
+        "applicability": "применимо",
+        "observation": "совпадает_с_буквальным_прочтением",
+        "label": "соответствие"
+       },
+       {
+        "part_id": "resume",
+        "applicability": "применимо",
+        "observation": "неоднозначность_ожидает_экспертного_решения",
+        "label": "неоднозначность"
+       }
+      ],
+      "missing_data": []
+     },
+     {
+      "rule_id": "NEC-005",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     },
+     {
+      "rule_id": "NEC-007",
+      "applicability": "не_определено",
+      "observation": "не_оценено_нет_данных",
+      "label": "применимость не установлена",
+      "parts": [],
+      "missing_data": [
+       "antibiotics_started"
+      ]
+     },
+     {
+      "rule_id": "NEC-009",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     }
+    ]
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/all_rules/7/applicability",
+    "применимо",
+    "не_определено"
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/all_rules/7/label",
+    "недостаточно данных",
+    "применимость не установлена"
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/all_rules/16/applicability",
+    "применимо",
+    "не_определено"
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/all_rules/16/label",
+    "неоднозначность",
+    "применимость не установлена"
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/all_rules/16/observation",
+    "неоднозначность_ожидает_экспертного_решения",
+    "не_оценено_нет_данных"
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/counts/недостаточно данных",
+    2,
+    1
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/counts/неоднозначность",
+    3,
+    2
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/counts/применимость не установлена",
+    1,
+    2
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/hidden_cross_protocol_undetermined/count",
+    19,
+    20
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/hidden_cross_protocol_undetermined/rules",
+    [
+     "RDS-001",
+     "RDS-002",
+     "RDS-003",
+     "RDS-004",
+     "RDS-005",
+     "RDS-006",
+     "RDS-007",
+     "RDS-009",
+     "RDS-010",
+     "SEP-001",
+     "SEP-002",
+     "SEP-003",
+     "SEP-004",
+     "SEP-005",
+     "SEP-006",
+     "SEP-007",
+     "SEP-008",
+     "SEP-009",
+     "SEP-010"
+    ],
+    [
+     "RDS-001",
+     "RDS-002",
+     "RDS-003",
+     "RDS-004",
+     "RDS-005",
+     "RDS-006",
+     "RDS-007",
+     "RDS-008",
+     "RDS-009",
+     "RDS-010",
+     "SEP-001",
+     "SEP-002",
+     "SEP-003",
+     "SEP-004",
+     "SEP-005",
+     "SEP-006",
+     "SEP-007",
+     "SEP-008",
+     "SEP-009",
+     "SEP-010"
+    ]
+   ],
+   [
+    "-",
+    "/histories/5/variants/B/input/antibiotics_started",
+    true
+   ],
+   [
+    "~",
+    "/histories/5/variants/B/shown_by_default",
+    [
+     {
+      "rule_id": "RDS-008",
+      "applicability": "применимо",
+      "observation": "не_оценено_нет_данных",
+      "label": "недостаточно данных",
+      "parts": [],
+      "missing_data": [
+       "blood_culture_before_antibiotics_resolved"
+      ]
+     },
+     {
+      "rule_id": "NEC-001",
+      "applicability": "применимо",
+      "observation": "не_оценено_нет_данных",
+      "label": "недостаточно данных",
+      "parts": [
+       {
+        "part_id": "feeding",
+        "applicability": "применимо",
+        "observation": "совпадает_с_буквальным_прочтением",
+        "label": "соответствие"
+       },
+       {
+        "part_id": "ng_tube",
+        "applicability": "применимо",
+        "observation": "не_оценено_нет_данных",
+        "label": "недостаточно данных"
+       }
+      ],
+      "missing_data": [
+       "ng_tube_functioning_at_suspicion",
+       "ng_tube_placed",
+       "ng_tube_present_at_suspicion"
+      ]
+     },
+     {
+      "rule_id": "NEC-002",
+      "applicability": "не_определено",
+      "observation": "не_оценено_нет_данных",
+      "label": "применимость не установлена",
+      "parts": [],
+      "missing_data": [
+       "uac_present",
+       "uvc_present"
+      ]
+     },
+     {
+      "rule_id": "NEC-005",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     },
+     {
+      "rule_id": "NEC-007",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     },
+     {
+      "rule_id": "NEC-009",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     }
+    ],
+    [
+     {
+      "rule_id": "NEC-001",
+      "applicability": "применимо",
+      "observation": "не_оценено_нет_данных",
+      "label": "недостаточно данных",
+      "parts": [
+       {
+        "part_id": "feeding",
+        "applicability": "применимо",
+        "observation": "совпадает_с_буквальным_прочтением",
+        "label": "соответствие"
+       },
+       {
+        "part_id": "ng_tube",
+        "applicability": "применимо",
+        "observation": "не_оценено_нет_данных",
+        "label": "недостаточно данных"
+       }
+      ],
+      "missing_data": [
+       "ng_tube_functioning_at_suspicion",
+       "ng_tube_placed",
+       "ng_tube_present_at_suspicion"
+      ]
+     },
+     {
+      "rule_id": "NEC-002",
+      "applicability": "не_определено",
+      "observation": "не_оценено_нет_данных",
+      "label": "применимость не установлена",
+      "parts": [],
+      "missing_data": [
+       "uac_present",
+       "uvc_present"
+      ]
+     },
+     {
+      "rule_id": "NEC-005",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     },
+     {
+      "rule_id": "NEC-007",
+      "applicability": "не_определено",
+      "observation": "не_оценено_нет_данных",
+      "label": "применимость не установлена",
+      "parts": [],
+      "missing_data": [
+       "antibiotics_started"
+      ]
+     },
+     {
+      "rule_id": "NEC-009",
+      "applicability": "применимо",
+      "observation": "неоднозначность_ожидает_экспертного_решения",
+      "label": "неоднозначность",
+      "parts": [],
+      "missing_data": []
+     }
+    ]
+   ],
+   [
+    "-",
+    "/histories/6/input/sample_site",
+    "separate_vein"
+   ],
+   [
+    "~",
+    "/histories/8/all_rules/22/applicability",
+    "применимо",
+    "не_определено"
+   ],
+   [
+    "~",
+    "/histories/8/all_rules/22/label",
+    "неоднозначность",
+    "применимость не установлена"
+   ],
+   [
+    "~",
+    "/histories/8/all_rules/22/observation",
+    "неоднозначность_ожидает_экспертного_решения",
+    "не_оценено_нет_данных"
+   ],
+   [
+    "~",
+    "/histories/8/counts/неоднозначность",
+    2,
+    1
+   ],
+   [
+    "~",
+    "/histories/8/counts/применимость не установлена",
+    1,
+    2
+   ],
+   [
+    "-",
+    "/histories/8/input/immunoglobulin_given",
+    true
+   ],
+   [
+    "~",
+    "/histories/8/shown_by_default/3/applicability",
+    "применимо",
+    "не_определено"
+   ],
+   [
+    "~",
+    "/histories/8/shown_by_default/3/label",
+    "неоднозначность",
+    "применимость не установлена"
+   ],
+   [
+    "~",
+    "/histories/8/shown_by_default/3/missing_data",
+    [],
+    [
+     "immunoglobulin_given"
+    ]
+   ],
+   [
+    "~",
+    "/histories/8/shown_by_default/3/observation",
+    "неоднозначность_ожидает_экспертного_решения",
+    "не_оценено_нет_данных"
+   ]
+  ],
+  "stage7-clinical-assessment-template.json": [
+   [
+    "~",
+    "/histories/5/key_items",
+    [
+     {
+      "rule_id": "RDS-008",
+      "technical_result": "A: недостаточно данных; B: недостаточно данных",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-001",
+      "technical_result": "A: недостаточно данных; B: недостаточно данных",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-002",
+      "technical_result": "A: применимость не установлена; B: применимость не установлена",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-003",
+      "technical_result": "A: неоднозначность; B: неприменимо",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-005",
+      "technical_result": "A: неоднозначность; B: неоднозначность",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-007",
+      "technical_result": "A: неоднозначность; B: неоднозначность",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-009",
+      "technical_result": "A: неоднозначность; B: неоднозначность",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     }
+    ],
+    [
+     {
+      "rule_id": "NEC-001",
+      "technical_result": "A: недостаточно данных; B: недостаточно данных",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-002",
+      "technical_result": "A: применимость не установлена; B: применимость не установлена",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-003",
+      "technical_result": "A: неоднозначность; B: неприменимо",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-005",
+      "technical_result": "A: неоднозначность; B: неоднозначность",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-007",
+      "technical_result": "A: применимость не установлена; B: применимость не установлена",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     },
+     {
+      "rule_id": "NEC-009",
+      "technical_result": "A: неоднозначность; B: неоднозначность",
+      "doctor_assessment": null,
+      "doctor_comment": null,
+      "assessed_by": null,
+      "assessed_at": null
+     }
+    ]
+   ],
+   [
+    "~",
+    "/histories/8/key_items/3/technical_result",
+    "неоднозначность",
+    "применимость не установлена"
+   ]
+  ]
+ },
+ "values": {
+  "stage7_total": 249,
+  "kept": 246,
+  "key_items": 78,
+  "negative": [
+   {
+    "id": "S8-1",
+    "history": "СИН-СЕП-01",
+    "field": "sample_site"
+   },
+   {
+    "id": "S8-2",
+    "history": "СИН-СЕП-03",
+    "field": "immunoglobulin_given"
+   },
+   {
+    "id": "S8-5",
+    "history": "СИН-НЭК-03",
+    "field": "antibiotics_started"
+   }
+  ]
+ }
+}
