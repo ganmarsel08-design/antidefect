@@ -165,7 +165,10 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - run: |
+      - env:
+          # замороженные файлы этапа 7 падают на кандидате по согласованным отличиям; их утверждения выполняют stage8eq-* копии
+          MUTATION_EXCLUDE: 'stage7-(extract|case|review)\.test\.js$'
+        run: |
           set -euo pipefail
           node engine/test/mutation-check.js 2>&1 | tee mut.log
           { echo "### mutations"; tail -1 mut.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"

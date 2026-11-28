@@ -72,7 +72,7 @@ const MUTATIONS = [
 ];
 
 function runTests(dir) {
-  const files = fs.readdirSync(path.join(dir, 'engine', 'test')).filter(f => f.endsWith('.test.js')).map(f => path.join('engine', 'test', f));
+  const files = fs.readdirSync(path.join(dir, 'engine', 'test')).filter(f => f.endsWith('.test.js') && !(process.env.MUTATION_EXCLUDE && new RegExp(process.env.MUTATION_EXCLUDE).test(f))).map(f => path.join('engine', 'test', f));
   return spawnSync(process.execPath, ['--test', ...files], { cwd: dir, encoding: 'utf8', env: Object.assign({}, process.env, { NODE_TEST_CONTEXT: undefined }) });
 }
 
