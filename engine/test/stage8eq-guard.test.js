@@ -15,7 +15,7 @@ const G = require('./tools/build-stage8eq.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const ORIG = ['stage7-extract.test.js', 'stage7-case.test.js', 'stage7-review.test.js'];
 const MANIFEST_PATH = process.env.STAGE8EQ_MANIFEST || path.join(__dirname, 'fixtures/stage8/eq/manifest.json'); // подмена — только для теста самого стража
-const MANIFEST_SHA256 = 'f4b71014cb920456e6e669807d8073e701b42e1ba77cc8118c6921251117484a'; // изменение манифеста требует правки стража — видно в ревью
+const MANIFEST_SHA256 = 'ccdc8a661b6859d57afae46f51e97a7bcb61651c1947fb544604f0b0ae8fda30'; // изменение манифеста требует правки стража — видно в ревью
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const M = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 const J = p => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -47,12 +47,21 @@ function goldDiff(a, b) {
 // Применение преобразований строго по манифесту (независимая реализация, не код генератора)
 function applyManifest(f, src) {
   let s = src;
+  { // замены S8-4 по строкам оригинала (с конца): sha256 текста, границы блока, содержимое — из манифеста
+    const L = s.split('\n');
+    for (const r of M.s84_replacements.filter(x => x.file === f).sort((a, b) => b.start_line - a.start_line)) {
+      const text = L.slice(r.start_line - 1, r.end_line).join('\n');
+      if (sha(text) !== r.sha256) throw new Error(`${f}: строки ${r.start_line}–${r.end_line} не совпадают с записанным sha256`);
+      L.splice(r.start_line - 1, r.end_line - r.start_line + 1, r.replacement);
+    }
+    s = L.join('\n');
+  }
   for (const t of M.transforms.filter(x => x.file === f)) {
     const n = s.split(t.from).length - 1;
     if (n !== t.count) throw new Error(`${f}: ${t.id} — вхождений ${n}, по манифесту ${t.count}`);
     s = s.split(t.from).join(t.to);
   }
-  return `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5).\n` + s;
+  return `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5) и замены S8-4.\n` + s;
 }
 
 test('манифест не изменён (хэш), оригиналы и замороженные файлы этапа 7 совпадают с записанными хэшами', () => {
@@ -64,6 +73,7 @@ test('манифест не изменён (хэш), оригиналы и за�
 test('генератор совпадает с манифестом: те же преобразования и изменения, ничего лишнего', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(G.TRANSFORMS)), M.transforms);
   assert.deepEqual(G.CHANGES.map(c => ({ id: c.id, history: c.history, field: c.field })), M.changes);
+  assert.deepEqual(JSON.parse(JSON.stringify(G.S84_REPLACEMENTS)), M.s84_replacements);
 });
 
 test('копии тестов = оригинал этапа 7 + преобразования манифеста (независимое применение), побайтно', () => {
@@ -201,4 +211,48 @@ test('S8-3: отрицательные случаи — без единицы и
   const r = by('20.09.2026 18:20 — масса 1,90 кг.\n21.09.2026 09:00 — назначено: гентамицин 7,6 мг в/в.');
   assert.equal(r.get('gentamicin_dose_mg').value, 7.6);
   assert.ok(!r.has('gentamicin_initial_dose_mg_kg'), 'доза на кг по чужой массе не вычисляется');
+});
+
+// Замены S8-4: из копий удалены ровно 18 тестов карты — и ничего другого
+const MAP84 = J(path.join(__dirname, 'fixtures/stage8/s84/test-map.json'));
+const orig = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+const cop = f => fs.readFileSync(path.join(__dirname, f.replace('stage7-', 'stage8eq-')), 'utf8');
+test('замены S8-4: блоки покрывают ровно 18 строк карты, по одному разу, остальное не затронуто', () => {
+  const rows = M.s84_replacements.flatMap(r => r.rows).sort((a, b) => a - b);
+  assert.deepEqual(rows, MAP84.rows.map(r => r.n));
+  assert.equal(rows.length, 18);
+  assert.deepEqual(M.s84_replacements.map(r => r.file).filter((f, i, a) => a.indexOf(f) === i).sort(), ['stage7-case.test.js', 'stage7-review.test.js']);
+  for (const r of M.s84_replacements) {
+    const L = orig(r.file).split('\n'), blk = L.slice(r.start_line - 1, r.end_line);
+    assert.equal(sha(blk.join('\n')), r.sha256);
+    const loop = blk[0].startsWith('for (const h of EX.histories) {');
+    assert.ok(loop || blk[0].startsWith("test('"), 'начало блока: ' + r.start_line);
+    assert.equal(blk[blk.length - 1], loop ? '}' : '});', 'конец блока: ' + r.end_line);
+    // внутри блока нет других верхнеуровневых конструкций
+    assert.ok(blk.slice(1, -1).every(l => l === '' || /^\s/.test(l) || l.startsWith('//')), 'вложенность блока ' + r.start_line);
+    // блок содержит названия всех своих строк карты
+    for (const n of r.rows) { const row = MAP84.rows.find(x => x.n === n); assert.ok(blk.join('\n').includes(loop ? 'сквозной путь ' : row.src[1]), `строка ${n} не в блоке`); }
+    assert.equal(r.rows.length > 1, loop);
+    if (loop) assert.equal(r.rows.length, J(path.join(__dirname, 'fixtures/stage7/stage7-extraction-gold.json')).histories.length, 'цикл по историям = число строк карты');
+    // заменяющая строка — только комментарий установленного вида без слов о времени
+    assert.equal(r.replacement, `// S8-4: строки карты ${r.rows.join(', ')} заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)`);
+  }
+});
+test('замены S8-4: в копиях нет удалённых тестов, остальные тесты оригинала на месте, число test( уменьшилось ровно на число блоков', () => {
+  for (const f of ['stage7-case.test.js', 'stage7-review.test.js']) {
+    const o = orig(f), c = cop(f), rs = M.s84_replacements.filter(r => r.file === f);
+    const topTests = s => s.split('\n').filter(l => /^test\(/.test(l) || /^  test\(`/.test(l)).length;
+    assert.equal(topTests(c), topTests(o) - rs.length, f);
+    for (const row of MAP84.rows.filter(r => r.src[0] === f.replace('stage7-', 'stage8eq-'))) assert.ok(!c.includes(row.src[1].startsWith('сквозной') ? 'test(`сквозной путь' : "test('" + row.src[1]), 'остался тест строки ' + row.n);
+    for (const r of rs) assert.ok(c.includes(r.replacement));
+  }
+});
+test('мутация: лишний удалённый блок или возвращённый тест — независимое применение расходится с копией', () => {
+  const f = 'stage7-case.test.js', c = cop(f);
+  const back = c.replace(M.s84_replacements.find(r => r.file === f && r.rows[0] === 1).replacement, orig(f).split('\n').slice(44, 65).join('\n'));
+  assert.notEqual(back, applyManifest(f, orig(f)));
+  const extra = c.replace(/\ntest\('скрытие правил[\s\S]*?\n\}\);\n/, '\n'); // уже заменён строкой 12: такой блок в копии уже удалён, поэтому мутируем другой — НЭК-03 отсутствует
+  assert.equal(extra, c);
+  const dropped = c.replace(/\ntest\('значение, внесённое врачом вручную[\s\S]*?\n\}\);\n/, '\n');
+  assert.notEqual(dropped, c); assert.notEqual(dropped, applyManifest(f, orig(f)));
 });

@@ -1,4 +1,4 @@
-// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/stage7-review.test.js — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5).
+// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/stage7-review.test.js — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5) и замены S8-4.
 // Этап 7 — регрессия по четырём замечаниям независимого аудита PR №8 (20.11). Только синтетические данные.
 // 1) устаревший результат не выгружается; 2) лимиты DOCX — до распаковки, фактический объём под контролем;
 // 3) «все сведения решены» и «документ прочитан полностью» — разные состояния; 4) обоснования и комментарии в выгрузке.
@@ -26,24 +26,7 @@ function reviewAll(s) {
 const sessionOf = (text, warnings) => CB.createSession({ extraction: X.extract(text, { tz: '+05:00', documentId: 'тест', warnings }), actor: 'эксперт-тест' });
 
 // ── 1. устаревший результат
-test('1. выгрузка: полная проверка → расчёт → изменение дозы → запрет → пересчёт → разрешено с новым результатом', () => {
-  const s = sessionOf(H('СИН-РДС-01').text); reviewAll(s);
-  let b = CB.build(s);
-  assert.deepEqual(RP.exportState(b, null, false, CB.fingerprint).reasons, ['проверка правил не выполнялась']);
-  let view = V.view(env, b, ['РДС']); let fp = CB.fingerprint(b);
-  assert.equal(RP.exportState(b, fp, true, CB.fingerprint).allowed, true);
-  assert.equal(view.rules.find(r => r.rule_id === 'RDS-009').label, 'соответствие');
-  CB.edit(s, s.items.find(i => i.candidate.field === 'surfactant_initial_dose_mg_kg').candidate.id, 100);
-  b = CB.build(s);
-  const e = RP.exportState(b, fp, true, CB.fingerprint);
-  assert.equal(e.allowed, false);
-  assert.match(e.reasons.join(), /изменены после последнего расчёта/);
-  view = V.view(env, b, ['РДС']); fp = CB.fingerprint(b);
-  assert.equal(RP.exportState(b, fp, true, CB.fingerprint).allowed, true);
-  const html = RP.buildReport({ view, built: b, journal: s.journal, documentId: 'тест', tz: '+05:00', text: H('СИН-РДС-01').text, comments: {}, justifications: {}, generatedAt: 'т' });
-  assert.equal(view.rules.find(r => r.rule_id === 'RDS-009').label, 'неоднозначность');
-  assert.match(html, /<td>RDS-009<\/td><td>неоднозначность<\/td>/);
-});
+// S8-4: строки карты 15 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)
 
 test('1. выгрузка запрещена, пока не по всем сведениям есть решение', () => {
   const s = sessionOf(H('СИН-РДС-01').text);
@@ -118,58 +101,12 @@ test('2. общий лимит распакованного объёма соб�
 });
 
 // ── 3. два состояния
-test('3. «все сведения решены» и «документ прочитан полностью» — разные признаки', () => {
-  const s = sessionOf(H('СИН-СЕП-01').text, ['не прочитано: надпись (текстовое поле) — 1 шт.']); reviewAll(s);
-  const b = CB.build(s);
-  assert.equal(b.completeness.complete, true);
-  assert.equal(b.completeness.source_complete, false);
-  assert.deepEqual(RP.auditState(b), { review_complete: true, source_complete: false, full: false });
-  const view = V.view(env, b, ['Сепсис']);
-  const html = RP.buildReport({ view, built: b, journal: s.journal, documentId: 'тест', tz: '+05:00', text: H('СИН-СЕП-01').text, sourceWarnings: b.completeness.source_warnings, comments: {}, justifications: {}, generatedAt: 'т' });
-  assert.match(html, /ИСХОДНЫЙ ДОКУМЕНТ ПРОЧИТАН НЕ ПОЛНОСТЬЮ: не прочитано: надпись/);
-  assert.match(html, /исходный документ прочитан НЕ полностью/);
-  assert.doesNotMatch(html, /исходный документ прочитан полностью/);
-  const s2 = sessionOf(H('СИН-СЕП-01').text); reviewAll(s2);
-  assert.equal(RP.auditState(CB.build(s2)).full, true);
-});
+// S8-4: строки карты 16 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)
 
 // ── 4. обоснования и комментарии в выгрузке
-test('4. выгрузка содержит комментарий, обоснование, привязанный фрагмент; ручное обоснование помечено', () => {
-  const text = H('СИН-РДС-02').text;
-  const s = sessionOf(text); reviewAll(s);
-  const b = CB.build(s), view = V.view(env, b, ['РДС']);
-  const fr = RP.bindFragment(text, 'смеситель в родзале № 2 неисправен');
-  assert.ok(fr && RP.fragmentValid(text, fr));
-  assert.equal(RP.bindFragment(text, 'такой фразы в истории нет'), null);
-  const html = RP.buildReport({ view, built: b, journal: s.journal, documentId: 'тест', tz: '+05:00', text, generatedAt: 'т',
-    comments: { 'RDS-004': { text: 'Комментарий <b>эксперта</b>', by: 'эксперт', at: '2026-11-20T10:00' } },
-    justifications: {
-      'RDS-004': { text: 'Неисправность оборудования', fragment: fr, by: 'эксперт', at: '2026-11-20T10:01' },
-      'RDS-006': { text: 'Со слов дежурного врача', fragment: null, by: 'эксперт', at: '2026-11-20T10:02' },
-      'RDS-005': { text: 'Подделанный фрагмент', fragment: { text: 'нет такого', start: 0, end: 10 }, by: 'эксперт', at: 'т' },
-    } });
-  assert.match(html, /Комментарий &lt;b&gt;эксперта&lt;\/b&gt;/, 'комментарий экранирован');
-  assert.match(html, new RegExp(`Неисправность оборудования.*Фрагмент истории \\(позиция ${fr.start}\\): «смеситель в родзале № 2 неисправен»`, 's'));
-  assert.match(html, /Со слов дежурного врача.*обоснование введено вручную и не связано с документом/s);
-  assert.match(html, /Подделанный фрагмент.*указанный фрагмент не найден в документе/s);
-  assert.match(html, /не меняют результат проверки правил и не считаются клинически подтверждёнными/);
-  assert.match(html, /<td>RDS-004<\/td><td>предварительное отличие<\/td>/, 'обоснование не меняет результат движка');
-});
+// S8-4: строки карты 17 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)
 
-test('4. повторяющийся фрагмент: привязка неоднозначна и не выдаётся за установленный источник', () => {
-  const text = H('СИН-НЭК-01').text;
-  const fr = RP.bindFragment(text, 'рентгенография в горизонтальном положении');
-  assert.equal(fr.occurrences, 3); assert.equal(fr.ambiguous, true);
-  const one = RP.bindFragment(text, 'ПВК удалён 13.04.2026 11:30');
-  assert.equal(one.ambiguous, false);
-  const s = sessionOf(text); reviewAll(s);
-  const b = CB.build(s), view = V.view(env, b, ['НЭК']);
-  const html = RP.buildReport({ view, built: b, journal: [], documentId: 'тест', tz: '+05:00', text, generatedAt: 'т', comments: {},
-    justifications: { 'NEC-006': { text: 'Контроль выполнен', fragment: fr, by: 'эксперт', at: 'т' }, 'NEC-002': { text: 'Удалён сразу', fragment: one, by: 'эксперт', at: 'т' } } });
-  assert.match(html, /Контроль выполнен.*встречается в документе 3 раз — место в истории однозначно не установлено; источник не считается достоверно привязанным/s);
-  assert.doesNotMatch(html, new RegExp(`Фрагмент истории \\(позиция ${fr.start}\\): «рентгенография`));
-  assert.match(html, new RegExp(`Удалён сразу.*Фрагмент истории \\(позиция ${one.start}\\): «ПВК удалён 13.04.2026 11:30»`, 's'));
-});
+// S8-4: строки карты 18 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)
 
 test('итоговые инварианты: 249 эталонных значений, 79 пустых оценок, 30 правил, 7 конфликтов', () => {
   assert.equal(EX.histories.reduce((a, h) => a + h.items.length, 0), 246);

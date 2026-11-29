@@ -1,5 +1,6 @@
-// Этап 8, S8-4: проверка карты соответствия 18 тестов копий stage8eq-case/review → S8-4-тестам (fixtures/stage8/s84/test-map.json).
-// Источник каждой строки обязан существовать в копии этапа 8 И падать при контракте 0.8 (проверяется запуском копии в дочернем процессе);
+// Этап 8, S8-4: проверка карты соответствия 18 тестов этапа 7 (case/review) → S8-4-тестам (fixtures/stage8/s84/test-map.json).
+// Источник каждой строки обязан существовать в ЗАМОРОЖЕННОМ оригинале этапа 7 И падать при контракте 0.8 (запуск оригинала в дочернем процессе),
+// а в копии stage8eq — отсутствовать (заменён, см. манифест эквивалентности);
 // каждая цель обязана существовать в S8-4-файле; для сквозных путей — ровно по одному ряду на каждую из 9 историй.
 'use strict';
 const test = require('node:test');
@@ -15,9 +16,11 @@ test('карта: ровно 18 строк, номера подряд, у каж
   MAP.rows.forEach((r, i) => { assert.equal(r.n, i + 1); assert.equal(r.src.length, 2); assert.ok(r.dst.length >= 1); });
 });
 
-test('карта: каждый источник есть в копии этапа 8, каждая цель есть в S8-4-файле', () => {
+const orig = f => f.replace('stage8eq', 'stage7');
+test('карта: каждый источник есть в замороженном оригинале этапа 7 и заменён в копии stage8eq, каждая цель есть в S8-4-файле', () => {
   for (const r of MAP.rows) {
-    assert.ok(src(r.src[0]).includes(r.src[1]) || r.src[1].startsWith('сквозной путь'), 'источник ' + r.n);
+    assert.ok(src(orig(r.src[0])).includes(r.src[1]) || r.src[1].startsWith('сквозной путь'), 'источник ' + r.n);
+    assert.ok(!src(r.src[0]).includes("test('" + r.src[1]) && !src(r.src[0]).includes('test(`сквозной путь'), 'в копии остался тест строки ' + r.n);
     for (const [f, t] of r.dst) assert.ok(src(f).includes(t), `цель ${r.n}: ${f} / ${t}`);
   }
 });
@@ -30,19 +33,24 @@ test('карта: сквозные пути — по одному ряду на 
   assert.ok(src('stage8-s84-expert.test.js').includes('движок = технический эталон (кроме утверждённых S8-1/2/5)'));
 });
 
-test('карта: источники — ровно те 18 тестов копий, которые падают при контракте 0.8 (запуск копий)', () => {
+test('карта: источники — ровно те 18 тестов оригиналов этапа 7, которые падают при контракте 0.8 (запуск оригиналов); копии stage8eq зелёные', () => {
   const failing = [];
-  for (const f of ['stage8eq-case.test.js', 'stage8eq-review.test.js']) {
+  for (const f of ['stage7-case.test.js', 'stage7-review.test.js']) {
     const env = Object.assign({}, process.env); delete env.NODE_TEST_CONTEXT;
     const out = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(__dirname, f)], { env, encoding: 'utf8', timeout: 120000 }).stdout;
     for (const m of out.matchAll(/^not ok \d+ - (.+)$/gm)) failing.push([f, m[1]]);
   }
   assert.equal(failing.length, 18, 'падают ровно 18');
   for (const [f, title] of failing) {
-    const row = MAP.rows.find(r => r.src[0] === f && title.includes(r.src[1]));
+    const row = MAP.rows.find(r => orig(r.src[0]) === f && title.includes(r.src[1]));
     assert.ok(row, 'падающий тест без строки карты: ' + title);
   }
   assert.equal(new Set(failing.map(([f, t]) => f + t)).size, 18);
+  for (const f of ['stage8eq-case.test.js', 'stage8eq-review.test.js']) {
+    const env = Object.assign({}, process.env); delete env.NODE_TEST_CONTEXT;
+    const r = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(__dirname, f)], { env, encoding: 'utf8', timeout: 120000 });
+    assert.equal(r.status, 0, f + ' должна проходить целиком'); assert.ok(!/^not ok/m.test(r.stdout), f);
+  }
 });
 
 test('карта ↔ контроль этапа 7: 18 ожидаемых падений stage7-case/review записаны с номером строки карты, названия согласованы', () => {

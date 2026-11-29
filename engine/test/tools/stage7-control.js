@@ -156,28 +156,46 @@ if (process.argv.includes('--ui') || process.argv.includes('--ui-only')) {
     else { uiScript = sub; console.log('САМОПРОВЕРКА КОНТРОЛЯ: подменный браузерный сценарий — это не штатный прогон'); }
   }
   const r = spawnSync(process.execPath, [uiScript], { cwd: ROOT, encoding: 'utf8', env: process.env, timeout: 600000 });
-  if (r.error || r.signal) bad.push(`UI: процесс прерван (${r.error ? r.error.message : r.signal})`);
-  // код выхода: при ровно ожидаемых падениях — только записанный (ревью ChatGPT к 0c1462d: авария после корректного вывода)
-  else if (r.status !== EXP.expected_ui.exit_status) bad.push(`UI: код выхода ${r.status}, ожидался ${EXP.expected_ui.exit_status}`);
   const out = (r.stdout || '') + (r.stderr || '');
-  const sm = /этап 7, браузер: (\d+)\/(\d+)/.exec(out);
-  if (!sm) bad.push('UI: нет итоговой строки «этап 7, браузер: N/M» — прогон неполный');
-  else if (+sm[1] !== EXP.expected_ui.passed || +sm[2] !== EXP.expected_ui.total) bad.push(`UI: ${sm[1]}/${sm[2]}, ожидалось ${EXP.expected_ui.passed}/${EXP.expected_ui.total}`); console.log(out.split('\n').filter(l => /браузер:/.test(l)).join('\n'));
-  // Точный набор, порядок и кратность шагов (ревью ChatGPT к 1b6cbb7): сводка N/M сама по себе не доказывает M уникальных шагов.
+  const AB = EXP.expected_ui.aborted;
   const stepLines = out.split('\n').filter(l => /^(ok {3}|FAIL )/.test(l)).map(l => ({ ok: l.startsWith('ok'), name: l.slice(5).replace(/\s+$/, '') }));
-  const names = stepLines.map(x => x.name), expSteps = EXP.expected_ui.steps || [];
+  const names = stepLines.map(x => x.name);
   const dup = names.filter((n, i) => names.indexOf(n) !== i);
   if (dup.length) bad.push(`UI: повторяющиеся шаги: ${JSON.stringify([...new Set(dup)])}`);
-  if (sm && stepLines.length !== +sm[2]) bad.push(`UI: строк шагов ${stepLines.length}, а в сводке ${sm[2]}`);
-  if (sm && stepLines.filter(x => x.ok).length !== +sm[1]) bad.push(`UI: успешных строк ${stepLines.filter(x => x.ok).length}, а в сводке ${sm[1]}`);
-  if (!expSteps.length) bad.push('UI: точный список шагов не записан в ожидаемом');
-  else if (JSON.stringify(names) !== JSON.stringify(expSteps)) {
-    const miss = expSteps.filter(n => !names.includes(n)), extra = names.filter(n => !expSteps.includes(n));
-    bad.push(`UI: набор/порядок шагов отличается от записанного (нет: ${JSON.stringify(miss)}; лишние: ${JSON.stringify(extra)})`);
+  const sm = /этап 7, браузер: (\d+)\/(\d+)/.exec(out);
+  if (r.error || r.signal) bad.push(`UI: процесс прерван (${r.error ? r.error.message : r.signal})`);
+  else if (r.status !== (AB ? AB.exit_status : EXP.expected_ui.exit_status)) bad.push(`UI: код выхода ${r.status}, ожидался ${AB ? AB.exit_status : EXP.expected_ui.exit_status}`);
+  if (AB) {
+    // Записанный «ожидаемый обрыв»: ровно эти шаги, ровно эти падения, ошибка ожидания скачивания, итоговой строки НЕТ.
+    // Если сценарий вдруг дойдёт до конца или оборвётся в другом месте — контроль падает и ожидаемое надо пересмотреть осознанно.
+    if (sm) bad.push('UI: сценарий дошёл до итоговой строки, а записан обрыв — пересмотрите ожидаемое');
+    if (!new RegExp('name: \'' + AB.error_name + '\'').test(out)) bad.push(`UI: нет ошибки ${AB.error_name}`);
+    if (!out.includes(AB.error_text)) bad.push(`UI: в ошибке нет «${AB.error_text}»`);
+    if (!new RegExp(AB.error_site.replace(/[.]/g, '\\.') + '\\b').test(out)) bad.push(`UI: обрыв не в ${AB.error_site}`);
+    if (JSON.stringify(names) !== JSON.stringify(AB.steps)) {
+      const miss = AB.steps.filter(n => !names.includes(n)), extra = names.filter(n => !AB.steps.includes(n));
+      bad.push(`UI: набор/порядок шагов отличается от записанного обрыва (нет: ${JSON.stringify(miss)}; лишние: ${JSON.stringify(extra)})`);
+    }
+    const fails = stepLines.filter(x => !x.ok).map(x => x.name);
+    for (const f of fails) { const e = AB.failing.find(x => x.step === f); if (!e) bad.push(`UI: неожиданно упал шаг «${f}»`); else console.log(`  ожидаемая несовместимость ${e.ids.join(', ')}: ${f}`); }
+    for (const e of AB.failing) { const k = fails.filter(f => f === e.step).length; if (k !== 1) bad.push(`UI: шаг «${e.step}» должен упасть ровно один раз, упал ${k}`); }
+    console.log(`  ожидаемый обрыв UI этапа 7: ${stepLines.length} шагов, из них упало ${fails.length}, ${AB.error_name} на ${AB.error_site}`);
+  } else {
+    if (!sm) bad.push('UI: нет итоговой строки «этап 7, браузер: N/M» — прогон неполный');
+    else if (+sm[1] !== EXP.expected_ui.passed || +sm[2] !== EXP.expected_ui.total) bad.push(`UI: ${sm[1]}/${sm[2]}, ожидалось ${EXP.expected_ui.passed}/${EXP.expected_ui.total}`); console.log(out.split('\n').filter(l => /браузер:/.test(l)).join('\n'));
+    // Точный набор, порядок и кратность шагов (ревью ChatGPT к 1b6cbb7): сводка N/M сама по себе не доказывает M уникальных шагов.
+    const expSteps = EXP.expected_ui.steps || [];
+    if (sm && stepLines.length !== +sm[2]) bad.push(`UI: строк шагов ${stepLines.length}, а в сводке ${sm[2]}`);
+    if (sm && stepLines.filter(x => x.ok).length !== +sm[1]) bad.push(`UI: успешных строк ${stepLines.filter(x => x.ok).length}, а в сводке ${sm[1]}`);
+    if (!expSteps.length) bad.push('UI: точный список шагов не записан в ожидаемом');
+    else if (JSON.stringify(names) !== JSON.stringify(expSteps)) {
+      const miss = expSteps.filter(n => !names.includes(n)), extra = names.filter(n => !expSteps.includes(n));
+      bad.push(`UI: набор/порядок шагов отличается от записанного (нет: ${JSON.stringify(miss)}; лишние: ${JSON.stringify(extra)})`);
+    }
+    const fails = stepLines.filter(x => !x.ok).map(x => x.name);
+    for (const f of fails) { const e = EXP.expected_failing_ui_steps.find(s => f === s.step); if (!e) bad.push(`UI: неожиданно упал шаг «${f}»`); else console.log(`  ожидаемая несовместимость ${e.ids.join(', ')}: ${f}`); }
+    for (const e of EXP.expected_failing_ui_steps) { const k = fails.filter(f => f === e.step).length; if (k !== 1) bad.push(`UI: шаг «${e.step}» должен упасть ровно один раз, упал ${k}`); }
   }
-  const fails = stepLines.filter(x => !x.ok).map(x => x.name);
-  for (const f of fails) { const e = EXP.expected_failing_ui_steps.find(s => f === s.step); if (!e) bad.push(`UI: неожиданно упал шаг «${f}»`); else console.log(`  ожидаемая несовместимость ${e.ids.join(', ')}: ${f}`); }
-  for (const e of EXP.expected_failing_ui_steps) { const k = fails.filter(f => f === e.step).length; if (k !== 1) bad.push(`UI: шаг «${e.step}» должен упасть ровно один раз, упал ${k}`); }
 }
 
 if (bad.length) { console.error('КОНТРОЛЬ ЭТАПА 7 НЕ ПРОЙДЕН:\n- ' + bad.join('\n- ')); process.exit(1); }
