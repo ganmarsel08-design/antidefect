@@ -1,5 +1,6 @@
 // Предложение схемы stage8-vent-observation-0.1 (ЧЕРНОВИК, docs/stage8/fio2-vent-schema-proposal.md). Не подключено к движку и словарю.
-// Два слоя: validateRaw — сырое наблюдение как извлечено (время НЕ подтверждено); validateConfirmed — наблюдение, время которого
+// Три уровня: validateStructure (= validateRaw) — только структура, НЕ доказывает соответствие значений источнику; validateEvidence — каждое значение связано со своей цитатой (offset внутри источника) и совпадает с ней;
+// validateConfirmed — evidence + поэлементное подтверждение времени. Два слоя времени: validateRaw — сырое наблюдение как извлечено (время НЕ подтверждено); validateConfirmed — наблюдение, время которого
 // врач подтвердил поэлементно (цитата события + основание) и которое можно использовать как время события.
 'use strict';
 const MODES = ['CPAP', 'NIPPV', 'SIMV', 'HFOV', 'spontaneous_O2', 'other'];
@@ -14,8 +15,8 @@ function validIso(s) {
   return mo >= 1 && mo <= 12 && d >= 1 && d <= dim && h <= 23 && mi <= 59 && se <= 59 && oh <= 14 && om <= 59 && !(oh === 14 && om > 0);
 }
 const isInt = n => typeof n === 'number' && Number.isInteger(n) && n >= 0;
-/** Сырое наблюдение. text обязателен: без текста цитату проверить нельзя — отказ. */
-function validateRaw(o, text) {
+/** Структура сырого наблюдения (НЕ доказывает соответствие значений источнику — это validateEvidence). text обязателен: без текста цитату проверить нельзя — отказ. */
+function validateStructure(o, text) {
   const e = [];
   if (typeof text !== 'string' || !text) return ['text: нужен полный текст истории для проверки цитаты'];
   if (!o || typeof o !== 'object') return ['не объект'];
@@ -36,23 +37,77 @@ function validateRaw(o, text) {
   if (o.time_confirmation !== undefined) e.push('в сыром наблюдении нет time_confirmation — подтверждение времени только в подтверждённом слое');
   return e;
 }
+
+/** Извлечение значения параметра из его цитаты. Возвращает число/строку или undefined. Правила узкие и явные. */
+const RX = {
+  pip_cmh2o: /\bPIP\s*(\d+(?:[.,]\d+)?)/i,
+  peep_cmh2o: /\bPEEP\s*(\d+(?:[.,]\d+)?)/i,
+  rate_per_min: /(?:(?<![А-Яа-яЁё])ЧДД?|(?<![А-Яа-яЁё])частота|\bRR)\s*(\d+(?:[.,]\d+)?)/i,
+};
+function valueFrom(param, frag) {
+  if (param === 'fio2_fraction') { const m = /FiO2\s*(\d+(?:[.,]\d+)?\s*(?:%|доля)?)/i.exec(frag) || /(\d+(?:[.,]\d+)?\s*%)/.exec(frag); if (!m) return undefined; const r = parseFio2(/FiO2/i.test(m[0]) ? m[0] : m[1]); return r.fraction; }
+  if (param === 'mode') { const t = /\b(CPAP|NIPPV|SIMV|HFOV)\b/i.exec(frag); return t ? t[1].toUpperCase() : undefined; }
+  const m = RX[param] && RX[param].exec(frag); return m ? parseFloat(m[1].replace(',', '.')) : undefined;
+}
+const PARAMS = ['fio2_fraction', 'mode', 'pip_cmh2o', 'peep_cmh2o', 'rate_per_min'];
+/** Доказательная проверка: для КАЖДОГО указанного параметра нужна своя цитата evidence[param] = {start, fragment}:
+ *  offset точный (text.slice), цитата лежит внутри source, значение, разобранное из цитаты, РАВНО значению параметра.
+ *  Составной источник допустим: у каждого значения своя цитата внутри него. mode: other — mode_raw должен входить в цитату. */
+function validateEvidence(o, text) {
+  const e = validateStructure(o, text);
+  if (e.length) return e;
+  const ev = o.evidence;
+  if (!ev || typeof ev !== 'object') return ['evidence: у каждого значения нужна своя цитата'];
+  const present = PARAMS.filter(k => o[k] !== undefined);
+  for (const k of Object.keys(ev)) if (!present.includes(k)) e.push('evidence.' + k + ': цитата для параметра, которого нет');
+  const s0 = o.source.start, s1 = s0 + o.source.fragment.length;
+  for (const k of present) {
+    const x = ev[k];
+    if (!x || typeof x.fragment !== 'string' || !x.fragment) { e.push('evidence.' + k + ': нет цитаты'); continue; }
+    if (!isInt(x.start) || text.slice(x.start, x.start + x.fragment.length) !== x.fragment) { e.push('evidence.' + k + ': offset не указывает на цитату'); continue; }
+    if (x.start < s0 || x.start + x.fragment.length > s1) { e.push('evidence.' + k + ': цитата вне источника наблюдения'); continue; }
+    if (k === 'mode' && o.mode === 'other') { if (!x.fragment.includes(o.mode_raw)) e.push('evidence.mode: mode_raw нет в цитате'); continue; }
+    const v = valueFrom(k, x.fragment);
+    if (v === undefined) e.push('evidence.' + k + ': в цитате нет значения этого параметра');
+    else if (v !== o[k]) e.push('evidence.' + k + ': значение ' + o[k] + ' не совпадает с цитатой (' + v + ')');
+  }
+  return e;
+}
+
 /** Подтверждённое наблюдение: сырое + поэлементное подтверждение времени события (цитата события в тексте, относится к фрагменту источника, и основание). */
-function validateConfirmed(o, text) {
-  const raw = Object.assign({}, o); const tc = raw.time_confirmation; delete raw.time_confirmation;
-  const e = validateRaw(raw, text);
+const DT = /(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}):(\d{2})/g;
+const wall = iso => iso.slice(0, 16);   // 'YYYY-MM-DDTHH:MM' — настенное время записи без смещения
+const quoteWall = q => [...q.matchAll(DT)].map(m => `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}`);
+/** Подтверждённое наблюдение = evidence + поэлементное подтверждение времени события.
+ *  opts.tz — смещение организации (обязательно). Время наблюдения должно СОВПАДАТЬ с единственным временем в цитате события
+ *  (дата, время, смещение, сутки); иное — только через явное экспертное исправление time_correction {original, reason, by} с provenance.
+ *  record_time/unknown не становятся event_time молча: time_confirmation.from_basis обязан равняться заявленному time_basis. */
+function validateConfirmed(o, text, opts) {
+  const raw = Object.assign({}, o); const tc = raw.time_confirmation; delete raw.time_confirmation; delete raw.time_correction;
+  const e = validateEvidence(raw, text);
   if (e.length === 1 && e[0].startsWith('text:')) return e;
+  if (!opts || !/^[+-]\d{2}:\d{2}$/.test(opts.tz || '')) e.push('opts.tz: нужен часовой пояс организации');
+  else if (validIso(o.observed_at) && !o.observed_at.endsWith(opts.tz)) e.push('observed_at: смещение ' + o.observed_at.slice(-6) + ' не равно поясу организации ' + opts.tz);
   if (!tc || typeof tc !== 'object') { e.push('time_confirmation: время события не подтверждено поэлементно'); return e; }
   if (tc.time_is_event !== true) e.push('time_confirmation.time_is_event: нужно явное true');
-  if (typeof tc.event_quote !== 'string' || !tc.event_quote.trim()) e.push('time_confirmation.event_quote: нужна цитата события');
-  else if (!text.includes(tc.event_quote)) e.push('time_confirmation.event_quote: цитаты нет в тексте');
-  else if (isInt(o.source && o.source.start)) {
-    // цитата события должна быть в той же строке истории, что и фрагмент источника (строка — между переводами строки)
+  if (tc.from_basis !== o.time_basis) e.push('time_confirmation.from_basis: должно совпадать с заявленным time_basis (' + o.time_basis + ') — переход в event_time явный');
+  if (typeof tc.basis_reason !== 'string' || !tc.basis_reason.trim()) e.push('time_confirmation.basis_reason: нужно основание');
+  if (typeof tc.event_quote !== 'string' || !tc.event_quote.trim()) { e.push('time_confirmation.event_quote: нужна цитата события'); return e; }
+  if (!text.includes(tc.event_quote)) { e.push('time_confirmation.event_quote: цитаты нет в тексте'); return e; }
+  if (isInt(o.source && o.source.start)) {
     const a = text.lastIndexOf('\n', o.source.start) + 1, b0 = text.indexOf('\n', o.source.start), line = text.slice(a, b0 < 0 ? text.length : b0);
     if (!line.includes(tc.event_quote)) e.push('time_confirmation.event_quote: цитата не относится к строке фрагмента источника');
   }
-  if (typeof tc.basis_reason !== 'string' || !tc.basis_reason.trim()) e.push('time_confirmation.basis_reason: нужно основание');
+  const qt = quoteWall(tc.event_quote);
+  if (qt.length !== 1) e.push('time_confirmation.event_quote: в цитате должно быть ровно одно время события (найдено ' + qt.length + ')');
+  else if (validIso(o.observed_at) && wall(o.observed_at) !== qt[0]) {
+    const c = o.time_correction;
+    if (!c || typeof c !== 'object' || c.original !== qt[0] || typeof c.reason !== 'string' || !c.reason.trim() || typeof c.by !== 'string' || !c.by.trim())
+      e.push('observed_at: ' + wall(o.observed_at) + ' не совпадает со временем в цитате ' + qt[0] + ' — нужно явное экспертное исправление time_correction {original, reason, by}');
+  } else if (o.time_correction !== undefined) e.push('time_correction: исправление не нужно — время совпадает с цитатой');
   return e;
 }
+
 /** Приведение FiO2 из текста. Без округления: 30,5 % → 0,305. Без явной единицы — предупреждение, не значение. */
 const clean = x => Number(x.toPrecision(12));   // только убирает артефакт двоичной дроби (0,30000000000000004), значение не меняет
 function parseFio2(raw) {
@@ -69,4 +124,4 @@ function normalizeMode(raw) {
   const r = String(raw).trim(); const hit = MODES.find(x => x !== 'other' && x.toLowerCase() === r.toLowerCase());
   return hit ? { mode: hit } : { mode: 'other', mode_raw: r };
 }
-module.exports = { validateRaw, validateConfirmed, validIso, parseFio2, normalizeMode, MODES };
+module.exports = { validateStructure, validateRaw: validateStructure, validateEvidence, validateConfirmed, validIso, parseFio2, normalizeMode, MODES };

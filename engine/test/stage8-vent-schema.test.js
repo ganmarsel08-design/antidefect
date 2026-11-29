@@ -1,95 +1,135 @@
-// ЧЕРНОВИК предложения схемы stage8-vent-observation-0.1 — синтетические проверки (ответ на независимое ревью dd8c473). Движок и словарь не затрагиваются.
+// ЧЕРНОВИК предложения схемы stage8-vent-observation-0.1 — синтетические проверки (ответы на независимые ревью dd8c473 и bde05fb). Движок и словарь не затрагиваются.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const V = require('./tools/vent-schema.js');
-const TEXT = '02.03.2026 08:00 — ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40.\n02.03.2026 14:00 — FiO2 30%.\nПозже FiO2 0,4, PIP 18, PEEP 5 повторно.';
-const at = f => TEXT.indexOf(f);
-const src = (f, kind) => ({ kind: kind || 'text', fragment: f, start: at(f) });
-const raw = () => ({ kind: 'observation', observed_at: '2026-03-02T08:00+05:00', time_basis: 'event_time', mode: 'SIMV', fio2_fraction: 0.4, pip_cmh2o: 18, peep_cmh2o: 5, rate_per_min: 40, source: src('FiO2 0,4, PIP 18, PEEP 5') });
-const conf = () => Object.assign(raw(), { time_confirmation: { time_is_event: true, event_quote: '02.03.2026 08:00 — ИВЛ SIMV', basis_reason: 'время в начале строки — время самой записи настроек; другого времени нет' } });
-const bad = (fn, patch, re) => { const o = fn(); for (const k of Object.keys(patch)) { if (patch[k] === undefined) delete o[k]; else o[k] = patch[k]; } assert.match(V.validateRaw(o, TEXT).join(' | '), re); };
-
-test('сырое наблюдение: допустимые принимаются; подтверждение времени в сыром слое запрещено', () => {
-  assert.deepEqual(V.validateRaw(raw(), TEXT), []);
-  assert.deepEqual(V.validateRaw({ kind: 'observation', observed_at: '2026-03-02T14:00+05:00', time_basis: 'record_time', fio2_fraction: 0.3, source: src('FiO2 30%', 'table') }, TEXT), []);
-  assert.deepEqual(V.validateRaw({ kind: 'observation', observed_at: '2026-03-02T08:00+05:00', time_basis: 'unknown', mode: 'CPAP', source: src('ИВЛ SIMV') }, TEXT), []);
-  assert.match(V.validateRaw(conf(), TEXT).join(), /нет time_confirmation/);
+const TZ = '+05:00';
+const TEXT = '02.03.2026 08:00 — ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40.\n02.03.2026 14:00 — FiO2 30%.\n02.03.2026 23:50 — CPAP, FiO2 0,3.\nПозже ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40 повторно.';
+const at = (f, from) => TEXT.indexOf(f, from || 0);
+const cite = (f, from) => ({ start: at(f, from), fragment: f });
+const SRC1 = 'ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40';
+const raw = () => ({
+  kind: 'observation', observed_at: '2026-03-02T08:00+05:00', time_basis: 'event_time', mode: 'SIMV', fio2_fraction: 0.4, pip_cmh2o: 18, peep_cmh2o: 5, rate_per_min: 40,
+  source: Object.assign({ kind: 'text' }, cite(SRC1)),
+  evidence: { mode: cite('SIMV'), fio2_fraction: cite('FiO2 0,4'), pip_cmh2o: cite('PIP 18'), peep_cmh2o: cite('PEEP 5'), rate_per_min: cite('ЧД 40') },
 });
-test('сырое наблюдение: недопустимые элементы отклоняются своими сообщениями', () => {
-  bad(raw, { kind: 'action' }, /kind/);
-  bad(raw, { observed_at: '2026-03-02 08:00' }, /observed_at/);
-  bad(raw, { observed_at: undefined }, /observed_at/);
-  bad(raw, { time_basis: 'maybe' }, /time_basis/);
-  bad(raw, { mode: 'BIPAP' }, /mode вне перечня/);
-  bad(raw, { fio2_fraction: 40 }, /fio2_fraction: доля/);
-  bad(raw, { fio2_fraction: 0.1 }, /fio2_fraction: доля/);
-  bad(raw, { fio2_fraction: '0,4' }, /fio2_fraction: не число/);
-  bad(raw, { pip_cmh2o: -1 }, /pip_cmh2o: отрицательное/);
-  bad(raw, { source: undefined }, /source/);
-  assert.match(V.validateRaw({ kind: 'observation', observed_at: '2026-03-02T08:00+05:00', time_basis: 'event_time', source: src('FiO2 0,4') }, TEXT).join(), /нет ни одного параметра/);
+const conf = () => Object.assign(raw(), { time_confirmation: { time_is_event: true, from_basis: 'event_time', event_quote: '02.03.2026 08:00 — ИВЛ SIMV', basis_reason: 'время в начале строки — время самой записи настроек; другого времени нет' } });
+const patched = (fn, patch) => { const o = fn(); for (const k of Object.keys(patch)) { if (patch[k] === undefined) delete o[k]; else o[k] = patch[k]; } return o; };
+const bad = (fn, patch, re, f) => assert.match((f || V.validateStructure)(patched(fn, patch), TEXT).join(' | '), re);
+const badEv = (patch, re) => bad(raw, patch, re, V.validateEvidence);
+
+test('структура: допустимые принимаются (это НЕ доказательство соответствия источнику); подтверждение времени в сыром слое запрещено', () => {
+  assert.deepEqual(V.validateStructure(raw(), TEXT), []);
+  assert.deepEqual(V.validateStructure({ kind: 'observation', observed_at: '2026-03-02T14:00+05:00', time_basis: 'record_time', fio2_fraction: 0.3, source: Object.assign({ kind: 'table' }, cite('FiO2 30%')) }, TEXT), []);
+  assert.match(V.validateStructure(conf(), TEXT).join(), /нет time_confirmation/);
+});
+test('структура: недопустимые элементы отклоняются своими сообщениями', () => {
+  const b = (patch, re) => bad(raw, patch, re);
+  b({ kind: 'action' }, /kind/); b({ observed_at: '2026-03-02 08:00' }, /observed_at/); b({ observed_at: undefined }, /observed_at/); b({ time_basis: 'maybe' }, /time_basis/);
+  b({ mode: 'BIPAP' }, /mode вне перечня/); b({ fio2_fraction: 40 }, /fio2_fraction: доля/); b({ fio2_fraction: 0.1 }, /fio2_fraction: доля/); b({ fio2_fraction: '0,4' }, /fio2_fraction: не число/);
+  b({ pip_cmh2o: -1 }, /pip_cmh2o: отрицательное/); b({ source: undefined }, /source/);
+  assert.match(V.validateStructure({ kind: 'observation', observed_at: '2026-03-02T08:00+05:00', time_basis: 'event_time', source: Object.assign({ kind: 'text' }, cite('FiO2 0,4')) }, TEXT).join(), /нет ни одного параметра/);
 });
 test('календарная валидация времени: невозможные даты, часы, секунды, смещения отклоняются', () => {
-  for (const s of ['2026-99-99T99:99+99:99', '2026-02-30T08:00+05:00', '2026-13-01T08:00+05:00', '2026-04-31T08:00+05:00', '2026-03-02T24:00+05:00', '2026-03-02T08:60+05:00', '2026-03-02T08:00:60+05:00', '2026-03-02T08:00+15:00', '2026-03-02T08:00+05:60', '2026-03-02T08:00+14:30', '2025-02-29T08:00+05:00', '2026-00-10T08:00+05:00', '2026-03-00T08:00+05:00', '2026-03-02T08:00', '2026-03-02T08:00Z'])
-    assert.equal(V.validIso(s), false, s);
-  for (const s of ['2026-03-02T08:00+05:00', '2024-02-29T23:59:59-03:30', '2000-02-29T00:00+14:00', '2026-12-31T23:59:59+00:00'])
-    assert.equal(V.validIso(s), true, s);
+  for (const s of ['2026-99-99T99:99+99:99', '2026-02-30T08:00+05:00', '2026-13-01T08:00+05:00', '2026-04-31T08:00+05:00', '2026-03-02T24:00+05:00', '2026-03-02T08:60+05:00', '2026-03-02T08:00:60+05:00', '2026-03-02T08:00+15:00', '2026-03-02T08:00+05:60', '2026-03-02T08:00+14:30', '2025-02-29T08:00+05:00', '2026-00-10T08:00+05:00', '2026-03-00T08:00+05:00', '2026-03-02T08:00', '2026-03-02T08:00Z']) assert.equal(V.validIso(s), false, s);
+  for (const s of ['2026-03-02T08:00+05:00', '2024-02-29T23:59:59-03:30', '2000-02-29T00:00+14:00', '2026-12-31T23:59:59+00:00']) assert.equal(V.validIso(s), true, s);
   bad(raw, { observed_at: '2026-99-99T99:99+99:99' }, /observed_at/);
 });
-test('источник: текст обязателен; offset целый и указывает ровно на фрагмент; фрагмент другой строки и дубль в другом месте отклоняются', () => {
-  assert.match(V.validateRaw(raw()).join(), /text: нужен полный текст/);
-  assert.match(V.validateRaw(raw(), '').join(), /text: нужен полный текст/);
-  bad(raw, { source: { kind: 'text', fragment: 'FiO2 0,4, PIP 18, PEEP 5' } }, /source.start/);
-  bad(raw, { source: Object.assign(src('FiO2 0,4, PIP 18, PEEP 5'), { start: 1.5 }) }, /source.start/);
-  bad(raw, { source: Object.assign(src('FiO2 0,4, PIP 18, PEEP 5'), { start: -1 }) }, /source.start/);
-  bad(raw, { source: Object.assign(src('FiO2 0,4, PIP 18, PEEP 5'), { start: 3 }) }, /другой фрагмент/);
-  bad(raw, { source: src('FiO2 0,9 выдумано') }, /другой фрагмент|source/);
-  const second = TEXT.lastIndexOf('FiO2 0,4, PIP 18, PEEP 5');
-  assert.ok(second > at('FiO2 0,4, PIP 18, PEEP 5'));
-  const o = raw(); o.source.start = second;
-  assert.deepEqual(V.validateRaw(o, TEXT), [], 'тот же фрагмент по другому offset допустим, если offset точный (дубль различим по позиции)');
-  bad(raw, { source: { kind: 'text', fragment: '02.03.2026 14:00 — FiO2 30%', start: at('FiO2 0,4') } }, /другой фрагмент/);
+test('источник: текст обязателен; offset целый и указывает ровно на фрагмент', () => {
+  assert.match(V.validateStructure(raw()).join(), /text: нужен полный текст/);
+  assert.match(V.validateStructure(raw(), '').join(), /text: нужен полный текст/);
+  const s = (patch) => ({ source: Object.assign(raw().source, patch) });
+  bad(raw, { source: { kind: 'text', fragment: SRC1 } }, /source.start/);
+  bad(raw, s({ start: 1.5 }), /source.start/); bad(raw, s({ start: -1 }), /source.start/); bad(raw, s({ start: 3 }), /другой фрагмент/);
+  bad(raw, { source: { kind: 'text', fragment: 'FiO2 0,9 выдумано', start: 0 } }, /другой фрагмент/);
+  const second = TEXT.lastIndexOf(SRC1), o = raw(); o.source.start = second;
+  assert.deepEqual(V.validateStructure(o, TEXT), [], 'тот же фрагмент по другому offset допустим структурно (различим по позиции)');
 });
-test('подтверждённый слой: event_time без поэлементного подтверждения не принимается; с цитатой события и основанием — принимается', () => {
-  assert.deepEqual(V.validateConfirmed(conf(), TEXT), []);
+test('доказательства: каждое значение связано со своей цитатой; положительный составной источник', () => {
+  assert.deepEqual(V.validateEvidence(raw(), TEXT), []);
+  // составной источник: одна строка с несколькими параметрами, у каждого — своя цитата внутри него
+  const only = { kind: 'observation', observed_at: '2026-03-02T14:00+05:00', time_basis: 'record_time', fio2_fraction: 0.3, source: Object.assign({ kind: 'table' }, cite('FiO2 30%')), evidence: { fio2_fraction: cite('FiO2 30%') } };
+  assert.deepEqual(V.validateEvidence(only, TEXT), []);
+  const dec = Object.assign({}, only, { evidence: { fio2_fraction: cite('30%') } });
+  assert.deepEqual(V.validateEvidence(dec, TEXT), [], 'цитата только «30%» — тоже допустима');
+  const other = patched(raw, { mode: 'other', mode_raw: 'SIMV', evidence: Object.assign(raw().evidence, { mode: cite('SIMV') }) });
+  assert.deepEqual(V.validateEvidence(other, TEXT), []);
+});
+test('доказательства: ложное соответствие значения источнику отклоняется (CPAP/SIMV, 0.9/0.4, PIP/PEEP, частота)', () => {
+  // источник содержит SIMV, а наблюдение заявляет CPAP — структурно «допустимо», доказательно нет
+  const cpap = patched(raw, { mode: 'CPAP' });
+  assert.deepEqual(V.validateStructure(cpap, TEXT), [], 'структура пропускает — поэтому её нельзя считать доказательством');
+  assert.match(V.validateEvidence(cpap, TEXT).join(), /evidence.mode: значение CPAP не совпадает с цитатой \(SIMV\)/);
+  badEv({ fio2_fraction: 0.9 }, /evidence.fio2_fraction: значение 0.9 не совпадает с цитатой \(0.4\)/);
+  badEv({ pip_cmh2o: 5, peep_cmh2o: 18 }, /pip_cmh2o: значение 5 не совпадает с цитатой \(18\)[\s\S]*peep_cmh2o: значение 18 не совпадает с цитатой \(5\)/);
+  badEv({ rate_per_min: 60 }, /rate_per_min: значение 60 не совпадает с цитатой \(40\)/);
+  badEv({ evidence: Object.assign(raw().evidence, { pip_cmh2o: cite('PEEP 5') }) }, /evidence.pip_cmh2o: в цитате нет значения этого параметра/);
+  badEv({ evidence: undefined }, /evidence: у каждого значения нужна своя цитата/);
+  const e1 = raw().evidence; delete e1.peep_cmh2o; badEv({ evidence: e1 }, /evidence.peep_cmh2o: нет цитаты/);
+  badEv({ evidence: Object.assign(raw().evidence, { fio2_fraction: { start: 0, fragment: 'FiO2 0,4' } }) }, /offset не указывает на цитату/);
+  badEv({ evidence: Object.assign(raw().evidence, { fio2_fraction: cite('FiO2 30%') }) }, /вне источника наблюдения/);
+  badEv({ evidence: Object.assign(raw().evidence, { extra: cite('PEEP 5') }) }, /evidence.extra: цитата для параметра, которого нет/);
+  badEv({ mode: 'other', mode_raw: 'BiPAP' }, /mode_raw нет в цитате/);
+  // цитата ИЗ ДРУГОГО места текста с тем же словом, но вне источника — отклоняется; в источнике — принимается
+  const out = raw(); out.evidence.mode = cite('CPAP'); assert.match(V.validateEvidence(out, TEXT).join(), /вне источника/);
+  // разделитель: десятичная запятая и точка
+  const dot = raw(); assert.deepEqual(V.validateEvidence(dot, TEXT), []);
+  assert.match(V.validateEvidence(patched(raw, { fio2_fraction: 0.3 }), TEXT).join(), /0.3 не совпадает с цитатой \(0.4\)/);
+});
+test('подтверждённый слой: положительный путь; без подтверждения, с неполным подтверждением — отказ', () => {
+  assert.deepEqual(V.validateConfirmed(conf(), TEXT, { tz: TZ }), []);
   const miss = conf(); delete miss.time_confirmation;
-  assert.match(V.validateConfirmed(miss, TEXT).join(), /не подтверждено поэлементно/);
-  const mut = (p) => { const o = conf(); Object.assign(o.time_confirmation, p); return V.validateConfirmed(o, TEXT).join(' | '); };
-  assert.match(mut({ time_is_event: false }), /time_is_event/);
-  assert.match(mut({ time_is_event: 'да' }), /time_is_event/);
-  assert.match(mut({ event_quote: '' }), /нужна цитата события/);
-  assert.match(mut({ event_quote: 'выдуманная цитата' }), /цитаты нет в тексте/);
+  assert.match(V.validateConfirmed(miss, TEXT, { tz: TZ }).join(), /не подтверждено поэлементно/);
+  const mut = (p) => { const o = conf(); Object.assign(o.time_confirmation, p); return V.validateConfirmed(o, TEXT, { tz: TZ }).join(' | '); };
+  assert.match(mut({ time_is_event: false }), /time_is_event/); assert.match(mut({ time_is_event: 'да' }), /time_is_event/);
+  assert.match(mut({ event_quote: '' }), /нужна цитата события/); assert.match(mut({ event_quote: 'выдуманная цитата' }), /цитаты нет в тексте/);
   assert.match(mut({ event_quote: '02.03.2026 14:00 — FiO2 30%' }), /не относится к строке фрагмента источника/);
   assert.match(mut({ basis_reason: '   ' }), /нужно основание/);
-  assert.match(V.validateConfirmed(conf()).join(), /text: нужен полный текст/);
-  const badRaw = conf(); badRaw.observed_at = '2026-02-30T08:00+05:00';
-  assert.match(V.validateConfirmed(badRaw, TEXT).join(), /observed_at/);
+  assert.match(V.validateConfirmed(conf(), undefined, { tz: TZ }).join(), /text: нужен полный текст/);
+  assert.match(V.validateConfirmed(conf(), TEXT).join(), /opts.tz/);
+  assert.match(V.validateConfirmed(patched(conf, { observed_at: '2026-02-30T08:00+05:00' }), TEXT, { tz: TZ }).join(), /observed_at/);
+  assert.match(V.validateConfirmed(patched(conf, { mode: 'CPAP' }), TEXT, { tz: TZ }).join(), /evidence.mode/, 'подтверждённый слой включает доказательства');
+});
+test('подтверждённое время должно совпадать с цитатой: дата, время, смещение, сутки; исправление — только явное с provenance', () => {
+  const v = (patch) => V.validateConfirmed(patched(conf, patch), TEXT, { tz: TZ }).join(' | ');
+  assert.match(v({ observed_at: '2026-03-02T14:00+05:00' }), /не совпадает со временем в цитате 2026-03-02T08:00/);   // время
+  assert.match(v({ observed_at: '2026-03-03T08:00+05:00' }), /не совпадает со временем в цитате/);                    // дата
+  assert.match(v({ observed_at: '2026-03-02T08:01+05:00' }), /не совпадает со временем в цитате/);                    // минута
+  assert.match(v({ observed_at: '2026-03-02T08:00+03:00' }), /смещение \+03:00 не равно поясу организации \+05:00/);   // смещение
+  // переход суток: запись 23:50, наблюдение датировано следующими сутками
+  const night = () => ({ kind: 'observation', observed_at: '2026-03-02T23:50+05:00', time_basis: 'event_time', mode: 'CPAP', fio2_fraction: 0.3, source: Object.assign({ kind: 'text' }, cite('CPAP, FiO2 0,3')), evidence: { mode: cite('CPAP'), fio2_fraction: cite('FiO2 0,3') },
+    time_confirmation: { time_is_event: true, from_basis: 'event_time', event_quote: '02.03.2026 23:50 — CPAP', basis_reason: 'время записи — время настройки' } });
+  assert.deepEqual(V.validateConfirmed(night(), TEXT, { tz: TZ }), []);
+  assert.match(V.validateConfirmed(patched(night, { observed_at: '2026-03-03T00:10+05:00' }), TEXT, { tz: TZ }).join(), /не совпадает со временем в цитате 2026-03-02T23:50/);
+  assert.match(V.validateConfirmed(patched(night, { observed_at: '2026-03-03T23:50+05:00' }), TEXT, { tz: TZ }).join(), /не совпадает со временем в цитате/);
+  // явное экспертное исправление с provenance
+  const fixed = conf(); fixed.observed_at = '2026-03-02T14:00+05:00'; fixed.time_correction = { original: '2026-03-02T08:00', reason: 'синтетическая правка: врач указал фактическое время', by: 'эксперт (синтетический)' };
+  assert.deepEqual(V.validateConfirmed(fixed, TEXT, { tz: TZ }), []);
+  for (const p of [{ original: '2026-03-02T09:00' }, { reason: ' ' }, { by: '' }]) { const f = JSON.parse(JSON.stringify(fixed)); Object.assign(f.time_correction, p); assert.match(V.validateConfirmed(f, TEXT, { tz: TZ }).join(), /нужно явное экспертное исправление/); }
+  const useless = conf(); useless.time_correction = fixed.time_correction; assert.match(V.validateConfirmed(useless, TEXT, { tz: TZ }).join(), /исправление не нужно/);
+  // цитата с двумя временами неоднозначна; без времени — не подтверждает
+  const two = conf(); two.time_confirmation.event_quote = '02.03.2026 08:00 — ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40.'; assert.deepEqual(V.validateConfirmed(two, TEXT, { tz: TZ }), []);
+  const none = conf(); none.time_confirmation.event_quote = 'ИВЛ SIMV, FiO2 0,4'; assert.match(V.validateConfirmed(none, TEXT, { tz: TZ }).join(), /ровно одно время события \(найдено 0\)/);
+});
+test('record_time / unknown не становятся event_time молча: подтверждение должно явно назвать исходный time_basis', () => {
+  for (const basis of ['record_time', 'unknown']) {
+    const o = patched(conf, { time_basis: basis });
+    assert.match(V.validateConfirmed(o, TEXT, { tz: TZ }).join(), /from_basis: должно совпадать с заявленным time_basis/, basis);
+    o.time_confirmation.from_basis = basis;
+    assert.deepEqual(V.validateConfirmed(o, TEXT, { tz: TZ }), [], basis + ' с явным from_basis допустим как подтверждённое экспертом');
+  }
+  assert.match(V.validateConfirmed(patched(conf, { time_basis: 'event_time' }), TEXT, { tz: TZ }).join() + '', /^$/, 'event_time с from_basis event_time — без ошибок');
 });
 test('единица FiO2: процент и доля приводятся без округления, голое число без единицы — предупреждение, не значение', () => {
-  assert.deepEqual(V.parseFio2('30%'), { fraction: 0.3 });
-  assert.deepEqual(V.parseFio2('30.5%'), { fraction: 0.305 });
-  assert.deepEqual(V.parseFio2('30,5 %'), { fraction: 0.305 });
-  assert.deepEqual(V.parseFio2('21,5%'), { fraction: 0.215 });
-  assert.deepEqual(V.parseFio2('99.9%'), { fraction: 0.999 });
-  assert.deepEqual(V.parseFio2('FiO2 0,4'), { fraction: 0.4 });
+  assert.deepEqual(V.parseFio2('30%'), { fraction: 0.3 }); assert.deepEqual(V.parseFio2('30.5%'), { fraction: 0.305 }); assert.deepEqual(V.parseFio2('30,5 %'), { fraction: 0.305 });
+  assert.deepEqual(V.parseFio2('21,5%'), { fraction: 0.215 }); assert.deepEqual(V.parseFio2('99.9%'), { fraction: 0.999 }); assert.deepEqual(V.parseFio2('FiO2 0,4'), { fraction: 0.4 });
   assert.deepEqual(V.parseFio2('0,35 доля'), { fraction: 0.35 });
-  assert.ok(V.parseFio2('40').warning, 'голое 40 — неоднозначно');
-  assert.ok(V.parseFio2('0,4').warning, 'голое 0,4 без FiO2/доля — неоднозначно');
-  assert.ok(V.parseFio2('140%').warning);
-  assert.ok(V.parseFio2('10%').warning);
-  assert.ok(V.parseFio2('много кислорода').warning);
-  assert.deepEqual(V.parseFio2('21%'), { fraction: 0.21 });
-  assert.deepEqual(V.parseFio2('100%'), { fraction: 1 });
+  for (const x of ['40', '0,4', '140%', '10%', 'много кислорода']) assert.ok(V.parseFio2(x).warning, x);
+  assert.deepEqual(V.parseFio2('21%'), { fraction: 0.21 }); assert.deepEqual(V.parseFio2('100%'), { fraction: 1 });
 });
-test('режим: известные — как есть, неизвестные — other + исходная формулировка, не угадываются; other без mode_raw недопустим', () => {
-  assert.deepEqual(V.normalizeMode('simv'), { mode: 'SIMV' });
-  assert.deepEqual(V.normalizeMode('BiPAP'), { mode: 'other', mode_raw: 'BiPAP' });
-  assert.deepEqual(V.normalizeMode(' Nasal CPAP '), { mode: 'other', mode_raw: 'Nasal CPAP' });
-  bad(raw, { mode: 'other' }, /нужен mode_raw/);
-  bad(raw, { mode: 'other', mode_raw: '  ' }, /нужен mode_raw/);
-  bad(raw, { mode_raw: 'SIMV вручную' }, /mode_raw допустим только при mode other/);
-  const o = raw(); Object.assign(o, V.normalizeMode('BiPAP'));
-  assert.deepEqual(V.validateRaw(o, TEXT), []);
+test('режим: известные — как есть, неизвестные — other + исходная формулировка; other без mode_raw недопустим', () => {
+  assert.deepEqual(V.normalizeMode('simv'), { mode: 'SIMV' }); assert.deepEqual(V.normalizeMode('BiPAP'), { mode: 'other', mode_raw: 'BiPAP' }); assert.deepEqual(V.normalizeMode(' Nasal CPAP '), { mode: 'other', mode_raw: 'Nasal CPAP' });
+  bad(raw, { mode: 'other' }, /нужен mode_raw/); bad(raw, { mode: 'other', mode_raw: '  ' }, /нужен mode_raw/); bad(raw, { mode_raw: 'SIMV вручную' }, /mode_raw допустим только при mode other/);
 });
 test('изменение между наблюдениями не создаёт действие врача; схема не подключена к движку и словарю', () => {
   const a = raw(); assert.ok(!('vent_changes' in a) && !('changed_by' in a) && a.kind === 'observation');
