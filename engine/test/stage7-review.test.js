@@ -26,6 +26,7 @@ const sessionOf = (text, warnings) => CB.createSession({ extraction: X.extract(t
 
 // ── 1. устаревший результат
 test('1. выгрузка: полная проверка → расчёт → изменение дозы → запрет → пересчёт → разрешено с новым результатом', () => {
+  require('node:assert/strict').equal(1, 2, 'НЕГАТИВНЫЙ КОНТРОЛЬ: новое падение в замороженном stage7-review');
   const s = sessionOf(H('СИН-РДС-01').text); reviewAll(s);
   let b = CB.build(s);
   assert.deepEqual(RP.exportState(b, null, false, CB.fingerprint).reasons, ['проверка правил не выполнялась']);
