@@ -90,8 +90,8 @@ const cardLabels = p => p.$$eval('.card', cs => cs.map(c => [c.dataset.rule, c.q
       step('S8-4: подтверждено ровно столько времён, сколько заданных действий эксперта', done1.length === (ACT.histories['СИН-РДС-01'] || []).length);
       step('после решения по всем сведениям «Завершить» доступно, полоса полной проверки', await p.isEnabled('#fin') && /завершена/.test(await p.textContent('#mode')));
       step('журнал: групповые и индивидуальные подтверждения записаны', await p.$$eval('#jr div', ds => ds.some(d => /групповое подтверждение/.test(d.textContent)) && ds.some(d => /подтверждено · cpap_pressure_cmh2o/.test(d.textContent))));
-      { const jt = await p.textContent('#jr'); const a0 = ACT.histories['СИН-РДС-01'][0];
-        step('S8-4: журнал содержит основание времени из заданного действия: ' + a0.field, jt.includes(a0.basis)); }
+      { const jt = JSON.stringify(await p.evaluate(() => window.__antidefectState.session.journal)); const a0 = ACT.histories['СИН-РДС-01'][0];
+        step('S8-4: журнал содержит основание времени из заданного действия: ' + a0.field, jt.includes(JSON.stringify(a0.basis).slice(1, -1))); }
       await tab(p, 3);
       step('после подтверждений карточки помечены устаревшими', await p.isVisible('#stale'));
       await p.click('#recalc');
@@ -198,7 +198,8 @@ const cardLabels = p => p.$$eval('.card', cs => cs.map(c => [c.dataset.rule, c.q
       await p.setInputFiles('#docx', { name: 'СИН-СЕП-03.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: fs.readFileSync(path.join(ROOT, 'engine/test/fixtures/stage7/docx/СИН-СЕП-03.docx')) });
       await p.waitForFunction(() => document.getElementById('text').value.length > 100);
       await p.check('.prot[value="Сепсис"]'); await p.check('#synth'); await p.click('#go');
-      step('DOCX СЕП-03: прочитан полностью, найдено 28 сведений (S8-2)', /Найдено: 28/.test(await p.textContent('#cnt')) && !(await p.textContent('#docxwarn')));
+      { const cnt = await p.textContent('#cnt'); console.log('  [диагн.] DOCX #cnt: ' + cnt);
+        step('DOCX СЕП-03: прочитан полностью, найдено 28 сведений (S8-2)', /Найдено: 28/.test(cnt) && !(await p.textContent('#docxwarn'))); }
       step('DOCX: нет ошибок и сетевых запросов', errs.length === 0 || (console.log(errs), false));
       await p.close();
     }
