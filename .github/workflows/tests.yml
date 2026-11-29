@@ -1,11 +1,16 @@
 # Антидефект — автоматическая проверка (только синтетические данные).
+# Миграция этапа 8 (ревью #13, 28.11): имена обязательных jobs сохранены. Все шаги fail-closed: без continue-on-error, `|| true`,
+# исключения неизвестных падений и удаления утверждений. Неизменённый legacy-набор этапа 7 выполняется на закреплённом SHA 13a21b3;
+# на кандидате — точный контроль расхождений (stage7-control.js), полный stage8eq с независимым стражем, остальные тесты, регрессия,
+# Python/сборка, браузер (legacy-контроль и карточки), мутации, оценщик. Шаги job `tests` идут с `if: always()`, чтобы красный шаг
+# не прятал остальные; итог job — красный, если упал любой шаг. browser и mutation больше не зависят от `tests` (`needs` убран):
+# красный слой не превращает их в skipped.
 # Сверка цитат с оригинальными PDF протоколов здесь НЕ выполняется: PDF в репозитории нет и не загружаются.
-# Соответствующие тесты пропускаются (skip) и в отчёте явно отмечаются как невыполненные.
 name: tests
 
 on:
   push:
-    branches: [feature/stage5-rules-pilot, feature/stage7-ui-pilot, blind1/evaluator-1.4, 'fix/**']
+    branches: [feature/stage5-rules-pilot, feature/stage7-ui-pilot, blind1/evaluator-1.4, 'fix/**', 'ci/**']
   pull_request:
     branches: [feature/stage4-registry]
   workflow_dispatch:
@@ -13,11 +18,14 @@ on:
 permissions:
   contents: read
 
+env:
+  LEGACY_SHA: 13a21b3b78832385e8a49be5be95c7cb9addfef6
+
 jobs:
   tests:
     name: JS, Python, сборка, регрессия 171
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -39,26 +47,52 @@ jobs:
           python --version
           git log --oneline -1
 
-      - name: JS — полный набор (engine/test/*.test.js)
+      - name: legacy-baseline — неизменённые тесты этапа 7 на закреплённом SHA 13a21b3
+        if: always()
         run: |
-          set -euo pipefail
-          node --test engine/test/*.test.js 2>&1 | tee js.log
-          {
-            echo "### JS: node --test engine/test/*.test.js"
-            grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' js.log | sed 's/^# /- /'
-          } >> "$GITHUB_STEP_SUMMARY"
+          set -uo pipefail
+          git worktree add "$RUNNER_TEMP/legacy" "$LEGACY_SHA"
+          cd "$RUNNER_TEMP/legacy"
+          node --test --test-reporter=tap engine/test/stage7-*.test.js > "$RUNNER_TEMP/l.log" 2>&1; code=$?
+          cat "$RUNNER_TEMP/l.log"
+          { echo "### legacy-baseline (13a21b3)"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' "$RUNNER_TEMP/l.log" | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node "$GITHUB_WORKSPACE/engine/test/tools/ci-strict.js" tap --min-tests 78 --exit-code "$code" < "$RUNNER_TEMP/l.log"
 
-      - name: Регрессия 171 случая (отдельный запуск с отчётом)
+      - name: 'legacy-control — те же тесты этапа 7 на кандидате, ровно записанные расхождения (S8-1/2/3/5), 246 из 249'
+        if: always()
         run: |
           set -euo pipefail
-          node --test engine/test/regression-171.test.js engine/test/regression-b6b9999.test.js 2>&1 | tee reg.log
-          if grep -qE '^# skipped [1-9]' reg.log; then echo "::error::регрессия: пропущены тесты (нет истории git?)"; exit 1; fi
-          {
-            echo "### Регрессия 171 случая (против 2eeb6ae и против снимка b6b9999, включая воспроизведение снимка кодом b6b9999)"
-            grep -E '^# (tests|pass|fail|skipped)' reg.log | sed 's/^# /- /'
-          } >> "$GITHUB_STEP_SUMMARY"
+          node engine/test/tools/stage7-control.js --self-test 2>&1 | tee c.log
+          node engine/test/tools/stage7-control.js 2>&1 | tee -a c.log
+          { echo "### legacy-control"; tail -5 c.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: stage8eq — генератор и независимый манифест совпадают с эталоном этапа 8
+        if: always()
+        run: |
+          set -euo pipefail
+          node engine/test/tools/build-stage8eq.js --check
+
+      - name: current-js — все тесты, кроме трёх замороженных файлов этапа 7 (строгий TAP, точный состав)
+        if: always()
+        run: |
+          set -uo pipefail
+          files=$(node engine/test/tools/ci-strict.js files engine/test --list-current) || { echo "::error::состав файлов нарушен"; exit 1; }
+          node --test --test-reporter=tap $files > js.log 2>&1; code=$?
+          cat js.log
+          { echo "### current-js"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' js.log | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node engine/test/tools/ci-strict.js tap --min-tests 557 --exit-code "$code" < js.log
+
+      - name: Регрессия 171 случая (строгий TAP)
+        if: always()
+        run: |
+          set -uo pipefail
+          node --test --test-reporter=tap engine/test/regression-171.test.js engine/test/regression-b6b9999.test.js > reg.log 2>&1; code=$?
+          cat reg.log
+          { echo "### Регрессия 171 случая"; grep -E '^# (tests|pass|fail|skipped)' reg.log | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node engine/test/tools/ci-strict.js tap --min-tests 10 --exit-code "$code" < reg.log
 
       - name: Python — правила, сборка, реестр
+        if: always()
         run: |
           set -euo pipefail
           : > py.log
@@ -75,6 +109,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Проверка базы правил (без PDF) и детерминированность сборки JSON
+        if: always()
         run: |
           set -euo pipefail
           python rules/verify_rules.py rules/pilot-rules.json --registry registry/protocols-registry.json
@@ -88,17 +123,12 @@ jobs:
             echo "- verify_rules.py: структура, реестр, хэши цитат — без ошибок"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Этап 7 — эталоны, данные страницы, извлечение, DOCX, сборка случая
+      - name: Этап 7 — эталоны и данные страницы воспроизводятся
+        if: always()
         run: |
           set -euo pipefail
           node engine/test/tools/build-stage7-gold.js --check
           node engine/test/tools/build-expert-data.js --check
-          node --test engine/test/stage7-*.test.js 2>&1 | tee s7.log
-          {
-            echo "### Этап 7 (синтетические истории)"
-            grep -E '^# (tests|pass|fail|skipped)' s7.log | sed 's/^# /- /'
-            echo "- Уровни 2 и 3 эталона воспроизводятся из уровня 1; engine/expert-data.js совпадает с rules/*.json"
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Невыполненные проверки
         if: always()
@@ -112,7 +142,6 @@ jobs:
   browser:
     name: Браузер — экраны этапа 7 и карточки правил
     runs-on: ubuntu-latest
-    needs: tests
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -127,22 +156,28 @@ jobs:
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1.65.1
           npx playwright install --with-deps chromium
-      - name: Сценарии (сетевые запросы страницы запрещены и считаются ошибкой)
+      - name: Контроль UI этапа 7 (точный список шагов и падений)
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
           export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
-          node engine/test/ui/expert.scenario.js 2>&1 | tee ui.log
-          node engine/test/ui/rules-card.scenario.js 2>&1 | tee -a ui.log
-          {
-            echo "### Браузер"
-            grep -E '^(этап 7, браузер|карточек:)' ui.log | sed 's/^/- /'
-          } >> "$GITHUB_STEP_SUMMARY"
+          node engine/test/tools/stage7-control.js --ui-only 2>&1 | tee ui-legacy.log
+          { echo "### Браузер: legacy-контроль"; tail -6 ui-legacy.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Карточки правил (сеть страницы запрещена, ровно 8 карточек)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/rules-card.scenario.js 2>&1 | tee ui.log
+          { echo "### Браузер: карточки"; grep -E '^карточек:' ui.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -qxE 'карточек: 8 показаны верно, 0 с ошибками; ERRORS: \[\]' ui.log
+          [ "$(grep -c '^ok ' ui.log)" = 8 ]
 
   mutation:
     name: Мутационная проверка
     runs-on: ubuntu-latest
-    needs: tests
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -151,15 +186,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Мутации (каждая поломка должна быть поймана тестами)
+      - name: Мутации (каждая поломка должна быть поймана тестами; исключены ровно три замороженных файла)
         shell: bash
+        env:
+          MUTATION_EXCLUDE_FROZEN: '1'
         run: |
           set -euo pipefail
           node engine/test/mutation-check.js 2>&1 | tee mut.log
-          {
-            echo "### Мутационная проверка"
-            tail -1 mut.log | sed 's/^/- /'
-          } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### Мутационная проверка"; tail -1 mut.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
 
   blind1-evaluator:
     # Оценщик слепого тестирования №1 (вне программы). Измеряемая программа — замороженный коммит 13a21b3,
