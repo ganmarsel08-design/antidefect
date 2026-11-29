@@ -44,3 +44,17 @@ test('карта: источники — ровно те 18 тестов коп�
   }
   assert.equal(new Set(failing.map(([f, t]) => f + t)).size, 18);
 });
+
+test('карта ↔ контроль этапа 7: 18 ожидаемых падений stage7-case/review записаны с номером строки карты, названия согласованы', () => {
+  const EXP = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage8/stage7-control-expected.json'), 'utf8'));
+  const s84 = EXP.expected_failing_tests.filter(t => t.s84_map_row);
+  assert.equal(s84.length, 18);
+  assert.deepEqual(s84.map(t => t.s84_map_row).sort((a, b) => a - b), MAP.rows.map(r => r.n));
+  for (const t of s84) {
+    const row = MAP.rows.find(r => r.n === t.s84_map_row);
+    assert.ok(t.ids.includes('S8-4'));
+    assert.equal(t.file.endsWith(row.src[0].replace('stage8eq', 'stage7')), true, 'файл строки ' + row.n);
+    assert.ok(t.name.includes(row.src[1].replace(/^сквозной путь /, 'сквозной путь ')), 'название строки ' + row.n);
+  }
+  assert.ok(EXP.incompatibilities.some(x => x.id === 'S8-4'));
+});

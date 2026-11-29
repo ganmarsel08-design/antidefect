@@ -7,9 +7,9 @@
     "stage8-s84-expert.test.js": 38,
     "stage8-s84-export-expert.test.js": 7,
     "stage8-s84-export.test.js": 5,
-    "stage8-s84-map.test.js": 4,
+    "stage8-s84-map.test.js": 5,
     "stage8-s84-mutations.test.js": 1
   },
-  "total": 81,
+  "total": 82,
   "fixtures": ["expert-actions.json", "test-map.json", "suite-manifest.json"]
 }
