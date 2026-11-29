@@ -14,30 +14,43 @@ let k = 0; const now = () => new Date(Date.UTC(2026, 10, 20, 9, 0, k++)).toISOSt
 const sess = h => CB.createSession({ extraction: X.extract(h.text, { tz: TZ, documentId: h.id }), actor: 'эксперт (синтетический)', now });
 const H = id => D.EX.histories.find(h => h.id === id);
 const labels = v => v.rules.map(r => [r.rule_id, r.label]);
-// пересечения S8-4 с S8-1/2/5 — отдельно и поимённо (stage7-control-expected.json)
-const S8_OTHER = { 'СИН-НЭК-03': ['данные antibiotics_started', 'метки правил', 'показанные правила'], 'СИН-СЕП-01': ['данные sample_site'], 'СИН-СЕП-03': ['данные immunoglobulin_given', 'метки правил'] };
+// пересечения S8-4 с S8-1/2/5 — ровно перечисленные отличия (свойство, rule_id/поле, было → стало), по истории и варианту (stage7-control-expected.json)
+const nul = x => (x === undefined ? null : x);
+const NEC3 = [['data', 'antibiotics_started', true, null], ['label', 'RDS-008', 'недостаточно данных', 'применимость не установлена'], ['label', 'NEC-007', 'неоднозначность', 'применимость не установлена'], ['shown', 'RDS-008', true, false]];
+const S8_OTHER = {
+  'СИН-НЭК-03|A': NEC3, 'СИН-НЭК-03|B': NEC3,
+  'СИН-СЕП-01|': [['data', 'sample_site', 'separate_vein', null]],
+  'СИН-СЕП-03|': [['data', 'immunoglobulin_given', true, null], ['label', 'SEP-003', 'неоднозначность', 'применимость не установлена']],
+};
 
 function variantsOf(h) { const t = D.TE.histories.find(x => x.id === h.id); return t.variants ? Object.keys(t.variants).map((v, i) => [v, i, t.variants[v]]) : [[null, 0, t]]; }
 function engineDiff(h, v, ref, b) {
   const view = V.view(env, b, [h.protocol]), d = [];
-  for (const f of new Set([...Object.keys(b.case.data), ...Object.keys(ref.input)])) if (JSON.stringify(b.case.data[f]) !== JSON.stringify(ref.input[f])) d.push('данные ' + f);
-  if (JSON.stringify(labels(view)) !== JSON.stringify(ref.all_rules.map(r => [r.rule_id, r.label]))) d.push('метки правил');
-  if (JSON.stringify(view.shown.map(r => r.rule_id)) !== JSON.stringify(ref.shown_by_default.map(r => r.rule_id))) d.push('показанные правила');
-  if (JSON.stringify(view.ui_warnings) !== JSON.stringify(ref.ui_warnings)) d.push('предупреждения');
+  for (const f of [...new Set([...Object.keys(b.case.data), ...Object.keys(ref.input)])].sort()) if (JSON.stringify(b.case.data[f]) !== JSON.stringify(ref.input[f])) d.push(['data', f, nul(ref.input[f]), nul(b.case.data[f])]);
+  const A = Object.fromEntries(ref.all_rules.map(r => [r.rule_id, r.label])), B = Object.fromEntries(view.rules.map(r => [r.rule_id, r.label]));
+  if (Object.keys(A).length !== ref.all_rules.length || Object.keys(B).length !== view.rules.length) d.push(['дубли правил']);
+  for (const k of [...new Set([...Object.keys(A), ...Object.keys(B)])].sort((x, y) => (ref.all_rules.findIndex(r => r.rule_id === x) - ref.all_rules.findIndex(r => r.rule_id === y)))) if (A[k] !== B[k]) d.push(['label', k, nul(A[k]), nul(B[k])]);
+  const sa = ref.shown_by_default.map(r => r.rule_id), sb = view.shown.map(r => r.rule_id);
+  for (const k of [...new Set([...sa, ...sb])]) if (sa.includes(k) !== sb.includes(k)) d.push(['shown', k, sa.includes(k), sb.includes(k)]);
+  if (JSON.stringify(sa.filter(k => sb.includes(k))) !== JSON.stringify(sb.filter(k => sa.includes(k)))) d.push(['порядок показанных правил']);
+  if (JSON.stringify(view.ui_warnings) !== JSON.stringify(ref.ui_warnings)) d.push(['warn', JSON.stringify(ref.ui_warnings), JSON.stringify(view.ui_warnings)]);
   return d;
 }
 
-test('действия эксперта покрывают ровно рисковые времена каждой истории (ни лишних, ни пропущенных)', () => {
+test('действия эксперта покрывают ровно рисковые времена каждой истории: тот же набор поле#элемент, без дублей и пропусков, по каждому варианту', () => {
+  const key = (f, i) => f + '#' + (i === undefined || i === null ? 0 : i);
   for (const h of D.EX.histories) {
-    const { actions, choices } = R.forHistory(h, undefined);
-    const need = new Set(), have = new Set();
-    for (const x of D.risky(h)) for (const b of x.risky) need.add(x.field + '#' + (b.index === null ? 0 : b.index));
-    for (const a of actions) have.add(a.field + '#' + (a.index === undefined ? 0 : a.index));
-    for (const c of (R.ACT.choices || {})[h.id] || []) have.add(c.field + '#' + c.index);
-    // пункты выбора (варианты A/B) могут покрывать одно поле двумя вариантами — сравниваем по полям
-    const f = s => new Set([...s].map(x => x.split('#')[0]));
-    assert.deepEqual([...f(have)].sort(), [...f(need)].sort(), h.id);
-    for (const x of need) if (!have.has(x) && ![...have].some(y => y.split('#')[0] === x.split('#')[0] && (choices.length || true) && !/#[1-9]/.test(x))) assert.fail(h.id + ': нет действия для ' + x);
+    const need = [];
+    for (const x of D.risky(h)) for (const b of x.risky) need.push(key(x.field, b.index));
+    const { actions } = R.forHistory(h, undefined);
+    const own = actions.map(a => key(a.field, a.index));
+    const all = (R.ACT.choices || {})[h.id] || [];
+    // пункты выбора (варианты A/B): каждый вариант выбирает ровно один элемент поля; число вариантов = число таких элементов
+    assert.equal(new Set(all.map(c => c.variant)).size, all.length, h.id + ': вариант выбора повторяется');
+    const have = [...own, ...all.map(c => key(c.field, c.index))];
+    assert.deepEqual([...have].sort(), [...need].sort(), h.id + ': набор действий ≠ набору рисковых времён');
+    assert.equal(new Set(have).size, have.length, h.id + ': дубли действий');
+    for (const [v] of variantsOf(h)) { const { choices } = R.forHistory(h, v); assert.equal(choices.length, all.length ? 1 : 0, h.id + ' / ' + v + ': ровно одно действие выбора'); }
   }
 });
 
@@ -59,8 +72,7 @@ for (const h of D.EX.histories) for (const [v, i, ref] of variantsOf(h)) {
   });
   test(`${tag}: движок = технический эталон (кроме утверждённых S8-1/2/5)`, () => {
     const s = sess(h); const r = R.review(s, h, v, i); assert.deepEqual(r.errors, []);
-    const extra = engineDiff(h, v, ref, CB.build(s)).filter(d => !(S8_OTHER[h.id] || []).some(p => d.startsWith(p)));
-    assert.deepEqual(extra, [], 'неожиданные расхождения');
+    assert.deepEqual(engineDiff(h, v, ref, CB.build(s)), S8_OTHER[h.id + '|' + (v || '')] || [], 'расхождения с эталоном — ровно утверждённые S8-1/2/5');
   });
   test(`${tag}: каждое подтверждённое время записано в журнал с основанием; цитата события есть в тексте`, () => {
     const s = sess(h); R.review(s, h, v, i);
@@ -145,4 +157,24 @@ test('отклонение элемента: несуществующий ном
   assert.throws(() => CB.confirm(s, it.candidate.id, { items: [{ index: 99, at: r[0].at, reject: true, reason: 'синтетическая причина' }] }), /не существует/);
   assert.throws(() => CB.confirm(s, it.candidate.id, { items: [{ index: 0, at: '1999-01-01T00:00+05:00', reject: true, reason: 'синтетическая причина' }] }), /время элемента не совпадает/);
   assert.notEqual(it.status, CB.STATUS.OK);
+});
+
+test('сравнение с эталоном не маскирует посторонние изменения: правило с общим началом названия, порядок и предупреждения', () => {
+  const h = H('СИН-РДС-01'), [, i, ref] = variantsOf(h)[0];
+  const s = sess(h); R.review(s, h, null, i); const b = CB.build(s);
+  assert.deepEqual(engineDiff(h, null, ref, b), []);
+  const r2 = JSON.parse(JSON.stringify(ref)); r2.all_rules[0].label = 'метки правил подменены';
+  assert.deepEqual(engineDiff(h, null, r2, b).map(x => x[0] + ':' + x[1]), ['label:' + ref.all_rules[0].rule_id]);
+  const r3 = JSON.parse(JSON.stringify(ref)); r3.shown_by_default.reverse();
+  if (r3.shown_by_default.length > 1) assert.ok(engineDiff(h, null, r3, b).some(x => x[0] === 'порядок показанных правил'));
+  const r4 = JSON.parse(JSON.stringify(ref)); r4.input.weight_kg = (r4.input.weight_kg || 1) + 1;
+  assert.deepEqual(engineDiff(h, null, r4, b).map(x => x[0] + ':' + x[1]), ['data:weight_kg']);
+});
+test('покрытие действий: лишнее, дублирующее или пропущенное действие меняет набор', () => {
+  const key = (f, i) => f + '#' + (i === undefined ? 0 : i);
+  const h = H('СИН-РДС-01'), { actions } = R.forHistory(h, undefined);
+  const need = D.risky(h).flatMap(x => x.risky.map(b => key(x.field, b.index === null ? 0 : b.index))).sort();
+  const own = actions.map(a => key(a.field, a.index));
+  assert.deepEqual([...own].sort(), need);
+  assert.notDeepEqual([...own, own[0]].sort(), need); assert.notDeepEqual(own.slice(1).sort(), need);
 });

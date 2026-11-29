@@ -25,27 +25,73 @@ const report = (s, text, extra) => { const b = CB.build(s); return { b, html: RP
 const actionFor = (h, field, index) => R.forHistory(h).actions.find(a => a.field === field && (index === undefined ? a.index === undefined : a.index === index));
 const basisOf = (h, it, e) => { const a = actionFor(h, it.candidate.field, e ? e.index : undefined); assert.ok(a, 'есть заданное действие для ' + it.candidate.field); return a.basis; };
 
-/** Каждое рисковое время в выгрузке: точная цитата из текста и ОСНОВАНИЕ ИЗ ЗАДАННОГО ДЕЙСТВИЯ (у списка — поэлементно). */
+const TYPE = { document_time: 'время записи врача', unknown: 'время неизвестного типа', event_time: 'время события' }; // независимая копия подписей типа времени
+/** Журнал по содержимому (не по длине JSON): для КАЖДОГО заданного действия — точное время, основание, тип, цитата; ничего лишнего. */
+function assertJournalExact(s, h) {
+  const acts = R.forHistory(h).actions, tc = s.journal.filter(j => j.time_confirmation);
+  for (const a of acts) {
+    const js = tc.filter(x => x.field === a.field); assert.equal(js.length, 1, a.field + ': ровно одна запись журнала');
+    const j = js[0];
+    if (a.index === undefined) {
+      assert.equal(typeof j.time_confirmation, 'string', a.field + ': основание — строка');
+      assert.equal(j.time_confirmation, a.basis, a.field + ': основание в журнале = заданное');
+      if (/_at$/.test(a.field)) assert.equal(j.to, a.event_time, a.field + ': время в журнале = заданное время события');
+      assert.ok(j.fragment.includes(a.event_quote) || a.event_quote.includes(j.fragment), a.field + ': цитата в журнале относится к заданной');
+      assert.ok(Object.keys(TYPE).includes(j.time_basis), a.field + ': тип времени известен');
+    } else {
+      const e = j.time_confirmation.filter(x => x.index === a.index); assert.equal(e.length, 1, `${a.field} №${a.index + 1}: ровно одно подтверждение элемента`);
+      assert.equal(e[0].at, a.event_time, `${a.field} №${a.index + 1}: время элемента = заданное`);
+      assert.equal(e[0].reason, a.basis, `${a.field} №${a.index + 1}: основание элемента = заданное`);
+    }
+  }
+  const n = tc.reduce((k, j) => k + (Array.isArray(j.time_confirmation) ? j.time_confirmation.length : 1), 0);
+  assert.equal(n, acts.length, 'число подтверждений в журнале = число заданных действий');
+}
+
+/** Каждое рисковое время в выгрузке: точный тип, точная цитата из текста и ОСНОВАНИЕ ИЗ ЗАДАННОГО ДЕЙСТВИЯ (у списка — поэлементно); число строк = число действий. */
 function assertTimeRows(s, html, h) {
+  assertJournalExact(s, h);
   const text = h.text; let n = 0;
+  const occ = f => (RP.occurrences(text, f) > 1 ? ` <b>\\(встречается в документе ${RP.occurrences(text, f)} раз — место однозначно не установлено\\)</b>` : '');
   for (const it of s.items) {
     if (!CB.needsTimeConfirm(it) || it.status === CB.STATUS.REJECTED) continue;
     const el = CB.riskyElems(it.candidate);
     if (el.length) for (const e of el) {
       assert.ok(text.includes(e.fragment), 'цитата элемента — точный фрагмент истории');
-      assert.match(html, new RegExp(escRe(it.candidate.field) + ' №' + (e.index + 1) + '</td><td>[^<]+</td><td>«' + escRe(RP_esc(e.fragment)) + '».*?</td><td>' + escRe(RP_esc(basisOf(h, it, e))) + '(?: — элемент №' + (e.index + 1) + ')?</td>'), it.candidate.field + ' №' + (e.index + 1));
+      const tb = CB.build(s).case.sources[it.candidate.field].time_basis_items.find(x => x.index === e.index).time_basis;
+      assert.ok(TYPE[tb], 'известный тип времени элемента');
+      const f = escRe(it.candidate.field);
+      assert.match(html, new RegExp('<tr data-time-field="' + f + '"><td>' + f + ' №' + (e.index + 1) + '</td><td>' + escRe(TYPE[tb]) + '</td><td>«' + escRe(RP_esc(e.fragment)) + '»' + occ(e.fragment) + '</td><td>' + escRe(RP_esc(basisOf(h, it, e))) + '(?: — элемент №' + (e.index + 1) + ')?</td></tr>'), it.candidate.field + ' №' + (e.index + 1));
       n++;
     } else {
-      const f = it.choice ? it.choice.fragment : it.candidate.fragment;
-      assert.ok(text.includes(f), 'цитата — точный фрагмент истории');
-      assert.match(html, new RegExp('<td>' + escRe(it.candidate.field) + '</td><td>[^<]+</td><td>«' + escRe(RP_esc(f)) + '».*?</td><td>' + escRe(RP_esc(basisOf(h, it, null))) + '</td>'), it.candidate.field);
+      const fr = it.choice ? it.choice.fragment : it.candidate.fragment, f = escRe(it.candidate.field);
+      const j = s.journal.find(x => x.field === it.candidate.field && x.time_confirmation);
+      assert.ok(text.includes(fr), 'цитата — точный фрагмент истории');
+      assert.match(html, new RegExp('<tr data-time-field="' + f + '"><td>' + f + '</td><td>' + escRe(TYPE[j.time_basis]) + '</td><td>«' + escRe(RP_esc(fr)) + '»' + occ(fr) + '</td><td>' + escRe(RP_esc(basisOf(h, it, null))) + '</td></tr>'), it.candidate.field);
       n++;
     }
   }
-  assert.ok(n > 0, 'в истории есть время записи / неизвестного типа');
+  assert.equal(n, R.forHistory(h).actions.length, 'число строк времени в выгрузке = число заданных действий');
+  assert.equal((html.match(/<tr data-time-field=/g) || []).length, n, 'в выгрузке нет лишних строк времени');
   assert.doesNotMatch(html, /НЕ ПОДТВЕРЖДЕНО/);
   assert.doesNotMatch(html, /основание отсутствует|цитата отсутствует/);
 }
+test('выгрузка и журнал ловят подмену времени, основания, типа и цитаты (08:00 → 14:00)', () => {
+  const h = H('СИН-СЕП-01'), s = sessionOf(h.text, h.id); expertReview(s, h);
+  const { html } = report(s, h.text, { protocols: ['Сепсис'] });
+  assertTimeRows(s, html, h);
+  const tamper = (fn, re) => { const s2 = sessionOf(h.text, h.id); expertReview(s2, h); fn(s2); assert.throws(() => assertTimeRows(s2, html, h), re); };
+  tamper(s2 => { const j = s2.journal.find(x => x.field === 'blood_culture_drawn_at' && x.time_confirmation); j.to = j.to.replace('08:25', '14:25'); }, /время в журнале/);
+  tamper(s2 => { const j = s2.journal.find(x => x.field === 'crp_samples' && x.time_confirmation); j.time_confirmation[1].at = j.time_confirmation[1].at.replace('05:00', '14:00'); }, /время элемента/);
+  tamper(s2 => { const j = s2.journal.find(x => x.field === 'crp_samples' && x.time_confirmation); j.time_confirmation[0].reason += ' (чужое)'; }, /основание элемента/);
+  tamper(s2 => { s2.journal.find(x => x.field === 'blood_culture_drawn_at' && x.time_confirmation).time_confirmation = 'другое основание'; }, /основание в журнале/);
+  tamper(s2 => { s2.journal.push(Object.assign({}, s2.journal.find(x => x.field === 'blood_culture_drawn_at' && x.time_confirmation))); }, /ровно одна запись/);
+  // подмена типа или цитаты в самой выгрузке
+  assert.throws(() => assertTimeRows(s, html.replace(/(<tr data-time-field="blood_culture_drawn_at"><td>blood_culture_drawn_at<\/td><td>)[^<]+/, '$1время события'), h));
+  assert.throws(() => assertTimeRows(s, html.replace('03.07.2026 08:25 — кровь на посев взята', '03.07.2026 14:25 — кровь на посев взята'), h));
+  assert.throws(() => assertTimeRows(s, html.replace('<tr data-time-field="blood_culture_drawn_at">', '<tr data-time-field="blood_culture_drawn_at"><td>x</td></tr><tr data-time-field="blood_culture_drawn_at">'), h));
+});
+
 test('№14 (stage7-review 3): «все сведения решены» ≠ «документ прочитан полностью» — с явным подтверждением времени', () => {
   const h = H('СИН-СЕП-01'), text = h.text;
   const s = sessionOf(text, h.id, ['не прочитано: надпись (текстовое поле) — 1 шт.']); expertReview(s, h);

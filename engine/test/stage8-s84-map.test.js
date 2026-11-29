@@ -8,6 +8,8 @@ const assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const MAP = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage8/s84/test-map.json'), 'utf8'));
 const D = require('./tools/s84-diagnostics.js');
+const { findTest } = require('./tools/test-body.js');
+const SUITE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage8/s84/suite-manifest.json'), 'utf8'));
 const src = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 
 test('карта: ровно 18 строк, номера подряд, у каждой строки источник и цель', () => {
@@ -21,7 +23,13 @@ test('карта: каждый источник есть в замороженн
   for (const r of MAP.rows) {
     assert.ok(src(orig(r.src[0])).includes(r.src[1]) || r.src[1].startsWith('сквозной путь'), 'источник ' + r.n);
     assert.ok(!src(r.src[0]).includes("test('" + r.src[1]) && !src(r.src[0]).includes('test(`сквозной путь'), 'в копии остался тест строки ' + r.n);
-    for (const [f, t] of r.dst) assert.ok(src(f).includes(t), `цель ${r.n}: ${f} / ${t}`);
+    for (const [f, t] of r.dst) {
+      // цель — настоящий объявленный тест с утверждениями (не комментарий, не пустое тело) и он входит в записанный независимый состав выполняемых тестов
+      const ft = findTest(src(f), t);
+      assert.ok(ft, `цель ${r.n}: объявление теста «${t}» не найдено в ${f}`);
+      assert.ok(ft.asserts >= 1, `цель ${r.n}: в теле «${t}» нет утверждений`);
+      assert.ok((SUITE.tests[f] || []).some(x => x.includes(t)), `цель ${r.n}: «${t}» не входит в состав выполняемых тестов ${f}`);
+    }
   }
 });
 
@@ -65,4 +73,14 @@ test('карта ↔ контроль этапа 7: 18 ожидаемых пад
     assert.ok(t.name.includes(row.src[1].replace(/^сквозной путь /, 'сквозной путь ')), 'название строки ' + row.n);
   }
   assert.ok(EXP.incompatibilities.some(x => x.id === 'S8-4'));
+});
+
+test('поиск теста: название в комментарии, пустое тело, утверждение только в строке и «тест» без объявления не проходят', () => {
+  const ok = "test('цель А', () => {\n  assert.equal(1, 1);\n});\n";
+  assert.equal(findTest(ok, 'цель А').asserts, 1);
+  assert.equal(findTest("// test('цель А', () => { assert.ok(true); });\n", 'цель А'), null, 'комментарий');
+  assert.equal(findTest("test('цель А', () => {\n});\n", 'цель А').asserts, 0, 'пустое тело');
+  assert.equal(findTest("test('цель А', () => {\n  // assert.ok(true);\n  const s = \"assert.equal(1, 1)\";\n});\n", 'цель А').asserts, 0, 'утверждение в комментарии или строке');
+  assert.equal(findTest("const x = 'цель А';\ntest('другое', () => { assert.ok(1); });\n", 'цель А'), null, 'название не в объявлении');
+  assert.equal(findTest("for (const h of A) {\n  test(`${h}: цель А`, () => {\n    assert.deepEqual(a, b);\n  });\n}\n", 'цель А').asserts, 1, 'тест в цикле');
 });
