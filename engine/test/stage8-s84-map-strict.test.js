@@ -42,3 +42,7 @@ test('пропущенный тест (skip) в прогоне — отверг�
   const g = 'TAP version 13\n' + okt(1, 'прочий').replace('ok 1 - прочий', 'ok 1 - прочий # SKIP') + fail(2, 'первый случай') + fail(3, 'второй случай') + tail(3, { pass: 0, fail: 2, s: 1 });
   assert.ok(checkSource(R(g), rows, 2).some(m => /skip|пропущ/.test(m)));
 });
+test('завышенные итоги (tests/pass не совпадают с записями) — отвергается (ревью к 2e28c92)', () => {
+  assert.ok(checkSource(R(GOOD.replace('# tests 3', '# tests 999').replace('# pass 1', '# pass 997')), rows, 2).some(m => /не совпадает с разобранными/.test(m)));
+  assert.ok(checkSource(R(GOOD + '# tests 3\n'), rows, 2).some(m => /повторный итог/.test(m)));
+});

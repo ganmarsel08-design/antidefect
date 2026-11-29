@@ -80,15 +80,43 @@ test('зелёный полный TAP — not_caught; зелёный без пл
   assert.equal(verdict(tap(green, { status: 0 })).kind, 'not_caught');
   assert.equal(verdict(tap(green.replace('1..1\n', ''), { status: 0 })).kind, 'infra');
 });
-test('штатные пропуски: допустимы только в заданном числе; больше или меньше — авария', () => {
+test('штатные пропуски: допустимы только с точным списком названий; другое название/число — авария', () => {
   const sk = GOOD_FAIL.replace('ok 1 - a', 'ok 1 - a # SKIP').replace('# skipped 0', '# skipped 1').replace('# pass 1', '# pass 0');
   assert.equal(verdict(tap(sk), /цитаты/).kind, 'infra');
-  assert.equal(verdict(tap(sk), /цитаты/, { allowSkipped: 1 }).kind, 'caught');
-  assert.equal(verdict(tap(sk), /цитаты/, { allowSkipped: 2 }).kind, 'infra');
-  assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { allowSkipped: 1 }).kind, 'infra');
+  assert.equal(verdict(tap(sk), /цитаты/, { allowSkipped: ['a'] }).kind, 'caught');
+  assert.equal(verdict(tap(sk), /цитаты/, { allowSkipped: ['другой'] }).kind, 'infra', 'замена одного разрешённого пропуска другим');
+  assert.equal(verdict(tap(sk), /цитаты/, { allowSkipped: ['a', 'b'] }).kind, 'infra');
+  assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { allowSkipped: ['a'] }).kind, 'infra');
 });
 test('состав относительно исходного прогона: пропавший тест — авария, штатный повтор названия допустим', () => {
   assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { sameNames: ['a', 'проверка цитаты'] }).kind, 'caught');
   assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { sameNames: ['a', 'проверка цитаты', 'b'] }).kind, 'infra');
   assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { sameNames: ['a'] }).kind, 'infra');
+});
+
+// ── ревью к 2e28c92: точная согласованность итогов с разобранными записями ──
+test('контрпример ревью: завышенные «# tests 999 / # pass 998» при одном падении — авария', () => {
+  const out = "TAP version 13\nnot ok 1 - expected\n  ---\n  type: 'test'\n  failureType: 'testCodeFailure'\n  code: 'ERR_ASSERTION'\n  ...\n1..1\n# tests 999\n# pass 998\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n";
+  const v = verdict({ status: 1, signal: null, stdout: out }, /^expected$/, { names: ['expected'] });
+  assert.equal(v.kind, 'infra'); assert.match(v.why, /tests 999/);
+  assert.equal(verdict({ status: 1, signal: null, stdout: out.replace('999', '1').replace('998', '0') }, /^expected$/, { names: ['expected'] }).kind, 'caught');
+});
+test('завышенный pass, заниженный fail, неверные skipped/todo — авария', () => {
+  assert.equal(verdict(tap(GOOD_FAIL.replace('# pass 1', '# pass 2')), /цитаты/).kind, 'infra');
+  assert.equal(verdict(tap(GOOD_FAIL.replace('# fail 1', '# fail 0')), /цитаты/).kind, 'infra');
+  assert.equal(verdict(tap(GOOD_FAIL.replace('# todo 0', '# todo 1')), /цитаты/).kind, 'infra');
+});
+test('повторный или противоречивый итог — авария', () => {
+  assert.equal(verdict(tap(GOOD_FAIL + '# tests 2\n'), /цитаты/).kind, 'infra');
+  assert.equal(verdict(tap(GOOD_FAIL + '# fail 0\n'), /цитаты/).kind, 'infra');
+  assert.match(verdict(tap(GOOD_FAIL + '# pass 1\n'), /цитаты/).why, /повторный итог/);
+});
+test('вложенная группа: корректный план — caught; неполный вложенный план и запись после плана — авария', () => {
+  const inner = (plan) => ['TAP version 13', '# Subtest: группа', '    # Subtest: внутри ok', '    ok 1 - внутри ok', "      ---", "      type: 'test'", '      ...',
+    '    # Subtest: внутри fail', '    not ok 2 - внутри fail', '      ---', "      type: 'test'", "      failureType: 'testCodeFailure'", "      code: 'ERR_ASSERTION'", '      ...', '    1..' + plan,
+    'not ok 1 - группа', '  ---', "  type: 'suite'", '  ...', '1..1', '# tests 2', '# suites 1', '# pass 1', '# fail 1', '# cancelled 0', '# skipped 0', '# todo 0', ''].join('\n');
+  assert.equal(verdict(tap(inner(2)), /внутри fail/).kind, 'caught');
+  assert.equal(verdict(tap(inner(3)), /внутри fail/).kind, 'infra');
+  assert.equal(verdict(tap(inner(2).replace('    1..2\n', '')), /внутри fail/).kind, 'infra');
+  assert.equal(verdict(tap(inner(2).replace('1..1\n', '1..1\nok 2 - лишний\n')), /внутри fail/).kind, 'infra');
 });
