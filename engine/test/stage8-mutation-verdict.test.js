@@ -120,3 +120,26 @@ test('вложенная группа: корректный план — caught;
   assert.equal(verdict(tap(inner(2).replace('    1..2\n', '')), /внутри fail/).kind, 'infra');
   assert.equal(verdict(tap(inner(2).replace('1..1\n', '1..1\nok 2 - лишний\n')), /внутри fail/).kind, 'infra');
 });
+
+// ── ревью к 0cfac02: Bail out! на любом уровне и нумерация во вложенных группах ──
+const NEST = (second, extra) => ['TAP version 13', '# Subtest: группа', '    # Subtest: внутри ok', '    ok 1 - внутри ok', '      ---', "      type: 'test'", '      ...',
+  '    # Subtest: внутри fail', '    not ok ' + second + ' - внутри fail', '      ---', "      type: 'test'", "      failureType: 'testCodeFailure'", "      code: 'ERR_ASSERTION'", '      ...', ...(extra || []), '    1..2',
+  'not ok 1 - группа', '  ---', "  type: 'suite'", '  ...', '1..1', '# tests 2', '# suites 1', '# pass 1', '# fail 1', '# cancelled 0', '# skipped 0', '# todo 0', ''].join('\n');
+test('вложенная нумерация: 1,2 — caught; 1,1 и 1,3 — авария', () => {
+  assert.equal(verdict(tap(NEST(2)), /внутри fail/).kind, 'caught');
+  const d = verdict(tap(NEST(1)), /внутри fail/); assert.equal(d.kind, 'infra'); assert.match(d.why, /не подряд/);
+  assert.equal(verdict(tap(NEST(3)), /внутри fail/).kind, 'infra');
+});
+test('Bail out! на верхнем уровне перед планом, после плана и во вложенной группе — авария', () => {
+  const g = tap(GOOD_FAIL);
+  assert.equal(verdict(g, /цитаты/).kind, 'caught');
+  assert.equal(verdict(tap(GOOD_FAIL.replace('1..2\n', 'Bail out! infrastructure failure\n1..2\n')), /цитаты/).kind, 'infra');
+  assert.equal(verdict(tap(GOOD_FAIL.replace('1..2\n', '1..2\nBail out! infrastructure failure\n')), /цитаты/).kind, 'infra');
+  const v = verdict(tap(NEST(2, ['    Bail out! stop'])), /внутри fail/); assert.equal(v.kind, 'infra'); assert.match(v.why, /Bail out/);
+  assert.equal(verdict(tap(GOOD_FAIL.replace('1..2\n', 'bail out! x\n1..2\n')), /цитаты/).kind, 'infra');
+});
+test('положительный контроль: реальный вложенный Node TAP с падением — caught; Bail out! в реальном выводе — авария', () => {
+  const f = W('nest.test.js', HEAD + "t('группа',async s=>{await s.test('a',()=>{});await s.test('b',()=>{a.equal(1,2)});});");
+  const r = run(f); assert.equal(verdict(r, /^b$/).kind, 'caught');
+  assert.equal(verdict(Object.assign({}, r, { stdout: r.stdout.replace(/\n1\.\.1\n/, '\nBail out! x\n1..1\n') }), /^b$/).kind, 'infra');
+});

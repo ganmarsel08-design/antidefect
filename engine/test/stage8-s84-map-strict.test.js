@@ -46,3 +46,15 @@ test('завышенные итоги (tests/pass не совпадают с з�
   assert.ok(checkSource(R(GOOD.replace('# tests 3', '# tests 999').replace('# pass 1', '# pass 997')), rows, 2).some(m => /не совпадает с разобранными/.test(m)));
   assert.ok(checkSource(R(GOOD + '# tests 3\n'), rows, 2).some(m => /повторный итог/.test(m)));
 });
+// ── ревью к 0cfac02: Bail out! и вложенная нумерация в проверке карты ──
+test('Bail out! перед планом, после плана и во вложенной строке — отвергается', () => {
+  assert.ok(checkSource(R(GOOD.replace('1..3\n', 'Bail out! infrastructure failure\n1..3\n')), rows, 2).some(m => /Bail out/.test(m)));
+  assert.ok(checkSource(R(GOOD + 'Bail out! x\n'), rows, 2).some(m => /Bail out/.test(m)));
+  assert.ok(checkSource(R(GOOD.replace('# Subtest: прочий', '    Bail out! x\n# Subtest: прочий')), rows, 2).some(m => /Bail out/.test(m)));
+});
+test('вложенная группа с номерами 1,1 при плане 1..2 — отвергается', () => {
+  const nest = n2 => 'TAP version 13\n    ok 1 - в\n    not ok ' + n2 + ' - первый случай\n      ---\n      type: \'test\'\n      failureType: \'testCodeFailure\'\n      code: \'ERR_ASSERTION\'\n      ...\n    1..2\n' +
+    fail(1, 'группа').replace('type: \'test\'', 'type: \'suite\'') + fail(2, 'второй случай') + tail(2, { pass: 0, fail: 2 });
+  assert.ok(checkSource(R(nest(1)), rows, 2).some(m => /не подряд/.test(m)));
+  assert.ok(!checkSource(R(nest(2)), rows, 2).some(m => /не подряд/.test(m)));
+});
