@@ -1,0 +1,15 @@
+{
+  "schema": "stage8-s84-suite-manifest-1",
+  "note": "Независимый (записан вручную, не генерируется) состав набора S8-4: файлы и точное число тестов в каждом. Рост/уменьшение числа тестов требует осознанного изменения манифеста в отдельном коммите.",
+  "files": {
+    "stage8-s84-analogs.test.js": 7,
+    "stage8-s84-contract.test.js": 19,
+    "stage8-s84-expert.test.js": 38,
+    "stage8-s84-export-expert.test.js": 7,
+    "stage8-s84-export.test.js": 5,
+    "stage8-s84-map.test.js": 5,
+    "stage8-s84-mutations.test.js": 1
+  },
+  "total": 82,
+  "fixtures": ["expert-actions.json", "test-map.json", "suite-manifest.json"]
+}

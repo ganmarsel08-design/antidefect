@@ -106,3 +106,43 @@ test('исправление значения со временем записи
   assert.equal(it.status, CB.STATUS.EDITED);
   assert.ok(s.journal.at(-1).time_confirmation, 'основание в журнале');
 });
+
+test('одиночное время записи (СЕП-01, blood_culture_drawn_at): без явного подтверждения и без основания — отказ; с заданным действием — принято', () => {
+  const h = H('СИН-СЕП-01'), s = sess(h);
+  for (const it of s.items) if (CB.needsChoice(it.candidate)) CB.choose(s, it.candidate.id, 0);
+  const it = s.items.find(i => i.candidate.field === 'blood_culture_drawn_at');
+  assert.ok(it && CB.needsTimeConfirm(it) && !CB.riskyElems(it.candidate).length, 'одиночное рисковое время');
+  assert.throws(() => CB.confirm(s, it.candidate.id), /подтвердите явно/);
+  assert.throws(() => CB.confirm(s, it.candidate.id, { timeIsEvent: true }), /не указано основание/);
+  assert.throws(() => CB.confirm(s, it.candidate.id, { timeIsEvent: true, basisReason: '   ' }), /не указано основание/);
+  assert.notEqual(it.status, CB.STATUS.OK);
+  const a = R.ACT.histories[h.id].find(x => x.field === 'blood_culture_drawn_at');
+  assert.equal(R.problem(a, h, it.candidate, null), null);
+  CB.confirm(s, it.candidate.id, { timeIsEvent: true, basisReason: a.basis });
+  assert.equal(it.status, CB.STATUS.OK);
+  assert.equal(it.time_confirmation.reason, a.basis);
+});
+
+test('поэлементно: неверное время элемента, пропуск элемента и пустое основание отклоняются своими сообщениями; ничего не передаётся', () => {
+  const h = H('СИН-РДС-01'), s = sess(h), it = s.items.find(x => x.candidate.field === 'blood_gases');
+  const r = CB.riskyElems(it.candidate), acts = R.ACT.histories[h.id].filter(a => a.field === 'blood_gases');
+  assert.ok(r.length >= 2 && acts.length === r.length);
+  const good = i => ({ index: r[i].index, at: r[i].at, timeIsEvent: true, basisReason: acts[i].basis });
+  assert.throws(() => CB.confirm(s, it.candidate.id, { items: [good(0), Object.assign(good(1), { at: '1999-01-01T00:00+05:00' })] }), /время элемента не совпадает/);
+  assert.throws(() => CB.confirm(s, it.candidate.id, { items: [good(0)] }), /не подтверждён как время события/);
+  assert.throws(() => CB.confirm(s, it.candidate.id, { items: [good(0), Object.assign(good(1), { timeIsEvent: false })] }), /не подтверждён как время события/);
+  assert.throws(() => CB.confirm(s, it.candidate.id, { items: [good(0), Object.assign(good(1), { basisReason: '' })] }), /не указано основание/);
+  assert.throws(() => CB.confirm(s, it.candidate.id, { items: [good(0), good(1), { index: 99, at: r[0].at, timeIsEvent: true, basisReason: 'x' }] }), /не требует|не существует|элемент/);
+  assert.notEqual(it.status, CB.STATUS.OK);
+  assert.ok(!('blood_gases' in CB.build(s).case.data));
+  CB.confirm(s, it.candidate.id, { items: r.map((_, i) => good(i)) });
+  assert.equal(it.status, CB.STATUS.OK);
+});
+
+test('отклонение элемента: несуществующий номер и неверное время отклоняемого элемента — отказ', () => {
+  const h = H('СИН-РДС-01'), s = sess(h), it = s.items.find(x => x.candidate.field === 'blood_gases');
+  const r = CB.riskyElems(it.candidate);
+  assert.throws(() => CB.confirm(s, it.candidate.id, { items: [{ index: 99, at: r[0].at, reject: true, reason: 'синтетическая причина' }] }), /не существует/);
+  assert.throws(() => CB.confirm(s, it.candidate.id, { items: [{ index: 0, at: '1999-01-01T00:00+05:00', reject: true, reason: 'синтетическая причина' }] }), /время элемента не совпадает/);
+  assert.notEqual(it.status, CB.STATUS.OK);
+});
