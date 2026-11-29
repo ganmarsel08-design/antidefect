@@ -42,18 +42,16 @@ test('карта: сквозные пути — по одному ряду на 
 });
 
 test('карта: источники — ровно те 18 тестов оригиналов этапа 7, которые падают при контракте 0.8 (запуск оригиналов); копии stage8eq зелёные', () => {
-  const failing = [];
+  const { checkSource } = require('./tools/map-source-check.js');
+  let total = 0;
   for (const f of ['stage7-case.test.js', 'stage7-review.test.js']) {
     const env = Object.assign({}, process.env); delete env.NODE_TEST_CONTEXT;
-    const out = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(__dirname, f)], { env, encoding: 'utf8', timeout: 120000 }).stdout;
-    for (const m of out.matchAll(/^not ok \d+ - (.+)$/gm)) failing.push([f, m[1]]);
+    const r = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(__dirname, f)], { env, encoding: 'utf8', timeout: 120000 });
+    const rows = MAP.rows.filter(x => orig(x.src[0]) === f);
+    total += rows.length;
+    assert.deepEqual(checkSource(r, rows, rows.length), [], f + ': строгий разбор запуска оригинала');
   }
-  assert.equal(failing.length, 18, 'падают ровно 18');
-  for (const [f, title] of failing) {
-    const row = MAP.rows.find(r => orig(r.src[0]) === f && title.includes(r.src[1]));
-    assert.ok(row, 'падающий тест без строки карты: ' + title);
-  }
-  assert.equal(new Set(failing.map(([f, t]) => f + t)).size, 18);
+  assert.equal(total, 18, 'падают ровно 18');
   for (const f of ['stage8eq-case.test.js', 'stage8eq-review.test.js']) {
     const env = Object.assign({}, process.env); delete env.NODE_TEST_CONTEXT;
     const r = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(__dirname, f)], { env, encoding: 'utf8', timeout: 120000 });

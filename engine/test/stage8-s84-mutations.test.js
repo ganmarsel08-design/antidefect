@@ -7,6 +7,9 @@ const { verdict } = require('./tools/mutation-verdict');
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SUITE = ['stage8-s84-expert.test.js', 'stage8-s84-analogs.test.js', 'stage8-s84-export-expert.test.js'];
+const MANIFEST = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage8/s84/suite-manifest.json'), 'utf8'));
+// точный состав выполняемых тестов набора (из записанного манифеста): пропавший/лишний/повторный тест — авария, не «поймана»
+const NAMES = SUITE.flatMap(f => MANIFEST.tests[f]);
 const MUTATIONS = [
   { id: 'M1 цитата не проверяется по тексту', expect: /неверная цитата/, file: 'engine/test/tools/s84-expert-driver.js', from: "if (!h.text.includes(a.event_quote)) return", to: "if (false) return" },
   { id: 'M2 цитата не привязана к элементу', expect: /неверная цитата, чужая строка/, file: 'engine/test/tools/s84-expert-driver.js', from: "if (!frag || !(frag.includes(a.event_quote) || a.event_quote.includes(frag))) return", to: "if (false) return" },
@@ -26,17 +29,17 @@ function copyTree() {
 }
 function runSuite(dir) {
   const env = Object.assign({}, process.env); delete env.NODE_TEST_CONTEXT;
-  const r = cp.spawnSync(process.execPath, ['--test', ...SUITE.map(f => path.join(dir, 'engine/test', f))], { env, encoding: 'utf8', timeout: 240000 });
+  const r = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...SUITE.map(f => path.join(dir, 'engine/test', f))], { env, encoding: 'utf8', timeout: 240000 });
   return r;
 }
 test('мутации: каждая испорченная проверка делает набор S8-4 красным; без мутации — зелёный', { timeout: 900000 }, () => {
   const base = copyTree();
-  assert.equal(verdict(runSuite(base)).kind, 'not_caught', 'набор зелёный без мутации');
+  assert.equal(verdict(runSuite(base), undefined, { names: NAMES }).kind, 'not_caught', 'набор зелёный без мутации');
   for (const m of MUTATIONS) {
     const f = path.join(base, m.file), orig = fs.readFileSync(f, 'utf8');
     assert.equal(orig.split(m.from).length - 1, 1, m.id + ': место мутации существует ровно один раз');
     fs.writeFileSync(f, orig.replace(m.from, () => m.to));
-    const v = verdict(runSuite(base), m.expect);
+    const v = verdict(runSuite(base), m.expect, { names: NAMES });
     fs.writeFileSync(f, orig);
     // поймана = процесс завершился сам, полный TAP, упал именно ожидаемый тест; таймаут/сигнал/сбой загрузки — авария, не успех
     assert.equal(v.kind, 'caught', m.id + ': набор S8-4 обязан краснеть ожидаемым тестом; ' + v.why);
