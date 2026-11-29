@@ -1,0 +1,27 @@
+name: diag-ui
+on:
+  push:
+    branches: ['ci/diag-ui']
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Playwright
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Сценарий этапа 7 на кандидате (полный вывод)
+        shell: bash
+        run: |
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/expert.scenario.js > full.log 2>&1 || true
+          echo "exit done"; cat full.log
