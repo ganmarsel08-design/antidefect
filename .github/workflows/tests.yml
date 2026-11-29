@@ -210,7 +210,7 @@ jobs:
           set -uo pipefail
           export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
           git worktree add "$RUNNER_TEMP/legacy" 13a21b3b78832385e8a49be5be95c7cb9addfef6
-          ( cd "$RUNNER_TEMP/legacy" && node engine/test/ui/expert.scenario.js ) > "$RUNNER_TEMP/legacy-ui.log" 2>&1; code=$?
+          ( cd "$RUNNER_TEMP/legacy" && node engine/test/ui/expert.scenario.js ) > "$RUNNER_TEMP/legacy-ui.log" 2>&1 && code=0 || code=$?
           tail -8 "$RUNNER_TEMP/legacy-ui.log"
           node engine/test/tools/ui-steps-check.js --log "$RUNNER_TEMP/legacy-ui.log" --expected engine/test/fixtures/stage8/stage7-control-expected.json --path expected_ui.steps --summary "этап 7, браузер" --exit-code "$code"
           { echo "- legacy 13a21b3: 51/51"; } >> "$GITHUB_STEP_SUMMARY"
@@ -220,9 +220,9 @@ jobs:
         run: |
           set -uo pipefail
           export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
-          node engine/test/ui/stage8-expert.scenario.js > e8.log 2>&1; code=$?
+          node engine/test/ui/stage8-expert.scenario.js > e8.log 2>&1 && code=0 || code=$?
           cat e8.log
-          node engine/test/tools/ui-steps-check.js --log e8.log --expected engine/test/fixtures/stage8/ui-expert-steps.json --path steps --summary "этап 8, эксперт в браузере" --exit-code "$code"
+          node engine/test/tools/ui-steps-check.js --log e8.log --expected engine/test/fixtures/stage8/ui-expert-steps.json --path steps --summary "этап 8, эксперт в браузере" --exit-code "$code" || { echo "::error::журнал сценария не совпал с записанным"; exit 1; }
           { echo "- expert-ui: $(grep -E '^этап 8, эксперт в браузере' e8.log)"; } >> "$GITHUB_STEP_SUMMARY"
       - name: "Негатив — сломанная выгрузка после бывшей точки обрыва: сценарий обязан краснеть"
         if: always()
@@ -233,7 +233,7 @@ jobs:
           neg="$RUNNER_TEMP/neg"; mkdir -p "$neg"; tar --exclude=.git -cf - . | tar -xf - -C "$neg"
           grep -q "ПРЕДВАРИТЕЛЬНО — черновик, не экспертное заключение" "$neg/engine/expert-report.js"
           sed -i 's/ПРЕДВАРИТЕЛЬНО — черновик, не экспертное заключение/ГОТОВО — итоговое заключение/' "$neg/engine/expert-report.js"
-          ( cd "$neg" && node engine/test/ui/stage8-expert.scenario.js ) > neg.log 2>&1; code=$?
+          ( cd "$neg" && node engine/test/ui/stage8-expert.scenario.js ) > neg.log 2>&1 && code=0 || code=$?
           tail -5 neg.log
           [ "$code" -ne 0 ] || { echo "::error::сценарий не покраснел при сломанной выгрузке"; exit 1; }
           grep -q '^FAIL выгрузка черновика' neg.log || { echo "::error::нет ожидаемого падения шага выгрузки"; exit 1; }
