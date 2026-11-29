@@ -11,22 +11,36 @@ function parseTap(out) {
   const lines = out.split('\n');
   const entries = [], problems = [];
   let version = false, plan = null, cur = null;
+  const cnt = {}; // число записей на каждом уровне вложенности с последнего плана этого уровня
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     if (/^TAP version 13\s*$/.test(l)) { version = true; continue; }
     let m = /^( *)(not ok|ok) (\d+) - (.*?)(?: # (SKIP|TODO)\b.*)?\s*$/.exec(l);
     if (m) {
       cur = { depth: m[1].length, ok: m[2] === 'ok', n: +m[3], name: m[4], directive: m[5] || null, type: null, code: null, failureType: null, error: null };
-      entries.push(cur); continue;
+      if (cur.depth === 0 && plan !== null) problems.push('запись верхнего уровня после плана «1..' + plan + '»');
+      entries.push(cur); cnt[cur.depth] = (cnt[cur.depth] || 0) + 1; continue;
     }
-    m = /^1\.\.(\d+)\s*$/.exec(l); if (m) { plan = plan === null ? +m[1] : (problems.push('два плана верхнего уровня'), plan); continue; }
+    m = /^( *)1\.\.(\d+)\s*$/.exec(l);
+    if (m) {
+      const d = m[1].length, n = +m[2];
+      if ((cnt[d] || 0) !== n) problems.push(`план ${d ? 'вложенной группы' : 'верхнего уровня'} 1..${n}, а записей на уровне ${cnt[d] || 0}`);
+      cnt[d] = 0; for (const k of Object.keys(cnt)) if (+k > d) { if (cnt[k]) problems.push('записи вложенного уровня без плана'); cnt[k] = 0; }
+      if (d === 0) plan = plan === null ? n : (problems.push('два плана верхнего уровня'), plan);
+      continue;
+    }
     if (cur && /^ +(type|code|failureType|error): /.test(l)) {
       const k = /^ +(\w+): (.*)$/.exec(l);
       if (k && l.search(/\S/) === cur.depth + 2) cur[k[1]] = /^[|>][-+]?$/.test(k[2].trim()) ? (lines[i + 1] || '').trim() : unq(k[2]);
     }
   }
   const sum = {};
-  for (const k of SUMMARY) { const mm = new RegExp('^# ' + k + ' (\\d+)\\s*$', 'm').exec(out); sum[k] = mm ? +mm[1] : null; }
+  for (const k of SUMMARY) {
+    const all = [...out.matchAll(new RegExp('^# ' + k + ' (\\d+)\\s*$', 'gm'))].map(x => +x[1]);
+    if (all.length > 1) problems.push(`повторный итог «# ${k}» (${all.length} раза)`);
+    sum[k] = all.length ? all[0] : null;
+  }
+  for (const k of Object.keys(cnt)) if (+k > 0 && cnt[k]) problems.push('записи вложенного уровня без плана (обрыв группы)');
   const top = entries.filter(e => e.depth === 0);
   const failedEntries = entries.filter(e => !e.ok);
   return Object.assign({ version, plan, entries, top, problems, failedEntries, failed: failedEntries.map(e => e.name) }, sum);
@@ -43,12 +57,16 @@ function tapProblems(t, opts) {
   if (t.tests === 0) p.push('ни одного теста не выполнено');
   if (t.cancelled > 0) p.push('отменённых тестов: ' + t.cancelled);
   // пропуски допустимы только если их ровно столько, сколько разрешено явно (в полном наборе есть штатные пропуски; в мутантном прогоне их число обязано совпасть с исходным)
-  const allowSkip = opts && typeof opts.allowSkipped === 'number' ? opts.allowSkipped : 0;
-  const skipEntries = t.entries.filter(e => e.directive === 'SKIP').length;
-  if (t.skipped !== allowSkip || skipEntries > allowSkip) p.push(`пропущенных тестов ${t.skipped} (записей SKIP ${skipEntries}), разрешено ${allowSkip}`);
+  // разрешённые пропуски — точный список названий (не число): замена одного пропуска другим — нарушение
+  const allowSkip = opts && Array.isArray(opts.allowSkipped) ? opts.allowSkipped : [];
+  const skipNames = t.entries.filter(e => e.directive === 'SKIP').map(e => e.name);
+  if (JSON.stringify(skipNames.slice().sort()) !== JSON.stringify(allowSkip.slice().sort())) p.push('пропущенные тесты не совпадают с разрешёнными: [' + skipNames.join(' | ') + '] против [' + allowSkip.join(' | ') + ']');
   if (t.todo > 0 || t.entries.some(e => e.directive === 'TODO')) p.push('есть тесты todo');
-  if (t.pass + t.fail + t.cancelled + t.skipped + t.todo < t.top.length) p.push('итоги не покрывают записи верхнего уровня');
-  if (t.fail !== t.failedEntries.filter(e => e.type !== 'suite').length && t.fail !== t.failedEntries.length) p.push(`«# fail ${t.fail}» не совпадает с числом упавших записей ${t.failedEntries.length}`);
+  // итоги обязаны точно совпасть с фактически разобранными записями-листьями (не группами)
+  const leaves = t.entries.filter(e => e.type !== 'suite');
+  const exp = { tests: leaves.length, pass: leaves.filter(e => e.ok && !e.directive).length, fail: leaves.filter(e => !e.ok).length,
+    skipped: leaves.filter(e => e.directive === 'SKIP').length, todo: leaves.filter(e => e.directive === 'TODO').length };
+  for (const k of Object.keys(exp)) if (t[k] !== exp[k]) p.push(`«# ${k} ${t[k]}» не совпадает с разобранными записями (${exp[k]})`);
   return p;
 }
 function leafNames(t) { return t.entries.filter(e => e.type !== 'suite').map(e => e.name); }

@@ -92,7 +92,7 @@ const base = runTests(clean);
 const { parseTap, leafNames } = require('./tools/mutation-verdict');
 // штатные пропуски исходного набора фиксируются один раз; в мутантных прогонах число пропусков и состав тестов обязаны совпасть с исходными
 const BASE_TAP = parseTap(base.stdout);
-const VOPT = { allowSkipped: BASE_TAP.skipped === null ? 0 : BASE_TAP.skipped, sameNames: leafNames(BASE_TAP) };
+const VOPT = { allowSkipped: BASE_TAP.entries.filter(e => e.directive === 'SKIP').map(e => e.name), sameNames: leafNames(BASE_TAP) };
 { const bv = verdict(base, undefined, { allowSkipped: VOPT.allowSkipped }); if (bv.kind !== 'not_caught') { console.error('Исходный код не проходит тесты или прогон аварийный — мутационная проверка не имеет смысла: ' + bv.why); process.exit(2); } }
 let infra = 0;
 
