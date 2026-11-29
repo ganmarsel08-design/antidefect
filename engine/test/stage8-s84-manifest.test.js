@@ -12,15 +12,18 @@ test('состав: набор файлов S8-4 = манифест', () => {
   assert.equal(Object.values(M.files).reduce((a, b) => a + b, 0), M.total);
   for (const f of M.fixtures) assert.ok(fs.existsSync(path.join(__dirname, 'fixtures/stage8/s84', f)), f);
 });
-test('состав: число тестов в каждом файле = манифест, без skip/todo/cancelled', { timeout: 900000 }, () => {
+test('состав: каждый файл выполняется целиком (включая карту и мутации), выполненные названия и их число = манифест, без skip/todo/cancelled', { timeout: 1800000 }, () => {
   const env = Object.assign({}, process.env); delete env.NODE_TEST_CONTEXT;
   for (const [f, n] of Object.entries(M.files)) {
-    if (f === 'stage8-s84-mutations.test.js' || f === 'stage8-s84-map.test.js') {   // тяжёлые файлы (дочерние запуски): счёт по тексту
-      const cnt = (fs.readFileSync(path.join(__dirname, f), 'utf8').match(/^test\(/gm) || []).length;
-      assert.equal(cnt, n, f); continue;
-    }
-    const out = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(__dirname, f)], { env, encoding: 'utf8', timeout: 300000 }).stdout;
+    const r = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(__dirname, f)], { env, encoding: 'utf8', timeout: 900000 });
+    assert.ok(!r.error && !r.signal && r.status === 0, f + ': завершился сам с кодом 0 ' + (r.error ? r.error.message : r.signal || r.status));
+    const out = r.stdout;
     const g = k => Number((out.match(new RegExp('^# ' + k + ' (\\d+)', 'm')) || [])[1]);
+    const run = [...out.matchAll(/^(?:not )?ok \d+ - (.+?)\s*$/gm)].map(m => m[1]);
+    assert.deepEqual(run, M.tests[f], f + ': выполненные названия = записанный состав (по порядку)');
+    assert.equal(new Set(run).size, run.length, f + ': названия не повторяются');
+    assert.equal(M.tests[f].length, n, f + ': число в манифесте = длина списка');
+    assert.ok(new RegExp('^1\\.\\.' + n + '\\s*$', 'm').test(out), f + ': TAP-план 1..' + n);
     assert.equal(g('tests'), n, f + ': число тестов'); assert.equal(g('pass'), n, f + ': pass');
     for (const k of ['fail', 'skipped', 'todo', 'cancelled']) assert.equal(g(k), 0, f + ': ' + k);
   }
