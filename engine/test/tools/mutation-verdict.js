@@ -11,20 +11,25 @@ function parseTap(out) {
   const lines = out.split('\n');
   const entries = [], problems = [];
   let version = false, plan = null, cur = null;
+  const nxt = {}; // ожидаемый номер следующей записи на каждом уровне (сбрасывается планом уровня)
   const cnt = {}; // число записей на каждом уровне вложенности с последнего плана этого уровня
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     if (/^TAP version 13\s*$/.test(l)) { version = true; continue; }
+    if (/^\s*Bail out!/i.test(l)) { problems.push('Bail out! (аварийная остановка): ' + l.trim()); continue; }
     let m = /^( *)(not ok|ok) (\d+) - (.*?)(?: # (SKIP|TODO)\b.*)?\s*$/.exec(l);
     if (m) {
       cur = { depth: m[1].length, ok: m[2] === 'ok', n: +m[3], name: m[4], directive: m[5] || null, type: null, code: null, failureType: null, error: null };
       if (cur.depth === 0 && plan !== null) problems.push('запись верхнего уровня после плана «1..' + plan + '»');
+      if (m[3] !== undefined && cur.n !== (nxt[cur.depth] || 1)) problems.push(`номера записей уровня ${cur.depth} не подряд: ожидалось ${nxt[cur.depth] || 1}, получено ${cur.n}`);
+      nxt[cur.depth] = cur.n + 1;
       entries.push(cur); cnt[cur.depth] = (cnt[cur.depth] || 0) + 1; continue;
     }
     m = /^( *)1\.\.(\d+)\s*$/.exec(l);
     if (m) {
       const d = m[1].length, n = +m[2];
       if ((cnt[d] || 0) !== n) problems.push(`план ${d ? 'вложенной группы' : 'верхнего уровня'} 1..${n}, а записей на уровне ${cnt[d] || 0}`);
+      nxt[d] = 1; for (const k of Object.keys(nxt)) if (+k > d) nxt[k] = 1;
       cnt[d] = 0; for (const k of Object.keys(cnt)) if (+k > d) { if (cnt[k]) problems.push('записи вложенного уровня без плана'); cnt[k] = 0; }
       if (d === 0) plan = plan === null ? n : (problems.push('два плана верхнего уровня'), plan);
       continue;
