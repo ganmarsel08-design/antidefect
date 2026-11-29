@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { verdict } = require('./tools/mutation-verdict');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SKIP = new Set(['.git', 'node_modules']);
@@ -81,14 +82,15 @@ function runTests(dir) {
     files = files.filter(f => !FROZEN.includes(f));
   }
   files = files.map(f => path.join('engine', 'test', f));
-  return spawnSync(process.execPath, ['--test', ...files], { cwd: dir, encoding: 'utf8', env: Object.assign({}, process.env, { NODE_TEST_CONTEXT: undefined }) });
+  return spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { cwd: dir, encoding: 'utf8', timeout: 1500000, env: Object.assign({}, process.env, { NODE_TEST_CONTEXT: undefined }) });
 }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'antidefect-mut-'));
 const clean = path.join(tmp, 'clean');
 copyTree(ROOT, clean);
 const base = runTests(clean);
-if (base.status !== 0) { console.error('Исходный код не проходит тесты — мутационная проверка не имеет смысла'); process.exit(2); }
+{ const bv = verdict(base); if (bv.kind !== 'not_caught') { console.error('Исходный код не проходит тесты или прогон аварийный — мутационная проверка не имеет смысла: ' + bv.why); process.exit(2); } }
+let infra = 0;
 
 let caught = 0;
 MUTATIONS.forEach(([name, edits], i) => {
@@ -96,11 +98,11 @@ MUTATIONS.forEach(([name, edits], i) => {
   copyTree(clean, dir);
   for (const [file, fn] of edits) { const p = path.join(dir, file); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); }
   const r = runTests(dir);
-  const m = /# fail (\d+)/.exec(r.stdout || '');
-  const failed = r.status !== 0;
-  if (failed) caught++;
-  console.log(`${String(i + 1).padStart(2)}. ${failed ? 'поймана' : 'НЕ ПОЙМАНА'} — ${name}${m ? ` (упавших тестов: ${m[1]})` : ''}`);
+  const v = verdict(r);
+  if (v.kind === 'caught') caught++; else if (v.kind === 'infra') infra++;
+  console.log(`${String(i + 1).padStart(2)}. ${v.kind === 'caught' ? 'поймана' : v.kind === 'infra' ? 'АВАРИЯ ПРОГОНА (не засчитана)' : 'НЕ ПОЙМАНА'} — ${name} (${v.why})`);
 });
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`Итого: поймано ${caught} из ${MUTATIONS.length}`);
+if (infra) { console.error(`Аварий прогона: ${infra} — результат недействителен`); process.exit(3); }
 process.exit(caught === MUTATIONS.length ? 0 : 1);
