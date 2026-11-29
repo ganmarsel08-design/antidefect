@@ -44,10 +44,24 @@ const RX = {
   peep_cmh2o: /\bPEEP\s*(\d+(?:[.,]\d+)?)/i,
   rate_per_min: /(?:(?<![А-Яа-яЁё])ЧДД?|(?<![А-Яа-яЁё])частота|\bRR)\s*(\d+(?:[.,]\d+)?)/i,
 };
-function valueFrom(param, frag) {
-  if (param === 'fio2_fraction') { const m = /FiO2\s*(\d+(?:[.,]\d+)?\s*(?:%|доля)?)/i.exec(frag) || /(\d+(?:[.,]\d+)?\s*%)/.exec(frag); if (!m) return undefined; const r = parseFio2(/FiO2/i.test(m[0]) ? m[0] : m[1]); return r.fraction; }
+function valueFrom(param, frag, x) {
+  if (param === 'fio2_fraction') {
+    // только явно названная FiO2: «FiO2 0,4», «FiO2 30%». Безымянный процент («90%», SpO2 90%, влажность 60%) НЕ принимается.
+    const m = /FiO2\s*(\d+(?:[.,]\d+)?\s*(?:%|доля)?)/i.exec(frag);
+    if (m) return parseFio2(m[0]).fraction;
+    // ячейка таблицы без подписи в самой цитате: нужна типизированная привязка заголовка столбца x.header = {start, fragment}, названного FiO2
+    return x && x.header ? valueFromHeaderCell(frag, x.header) : undefined;
+  }
   if (param === 'mode') { const t = /\b(CPAP|NIPPV|SIMV|HFOV)\b/i.exec(frag); return t ? t[1].toUpperCase() : undefined; }
   const m = RX[param] && RX[param].exec(frag); return m ? parseFloat(m[1].replace(',', '.')) : undefined;
+}
+const FIO2_HEADER = /^\s*(?:FiO2|FiO₂|фракция кислорода|концентрация кислорода)\s*,?\s*(?:\(?%\)?|доля)?\s*$/i;
+function valueFromHeaderCell(cell, h) {
+  if (!FIO2_HEADER.test(h.fragment)) return undefined;
+  const c = /^\s*(\d+(?:[.,]\d+)?)\s*(%|доля)?\s*$/i.exec(cell); if (!c) return undefined;
+  // единица — из ячейки или из заголовка («FiO2, %»)
+  const unit = c[2] || (/%/.test(h.fragment) ? '%' : /доля/i.test(h.fragment) ? 'доля' : '');
+  return unit ? parseFio2(c[1] + ' ' + unit).fraction : undefined;
 }
 const PARAMS = ['fio2_fraction', 'mode', 'pip_cmh2o', 'peep_cmh2o', 'rate_per_min'];
 /** Доказательная проверка: для КАЖДОГО указанного параметра нужна своя цитата evidence[param] = {start, fragment}:
@@ -67,7 +81,8 @@ function validateEvidence(o, text) {
     if (!isInt(x.start) || text.slice(x.start, x.start + x.fragment.length) !== x.fragment) { e.push('evidence.' + k + ': offset не указывает на цитату'); continue; }
     if (x.start < s0 || x.start + x.fragment.length > s1) { e.push('evidence.' + k + ': цитата вне источника наблюдения'); continue; }
     if (k === 'mode' && o.mode === 'other') { if (!x.fragment.includes(o.mode_raw)) e.push('evidence.mode: mode_raw нет в цитате'); continue; }
-    const v = valueFrom(k, x.fragment);
+    if (x.header !== undefined && (k !== 'fio2_fraction' || !isInt(x.header.start) || typeof x.header.fragment !== 'string' || text.slice(x.header.start, x.header.start + x.header.fragment.length) !== x.header.fragment)) { e.push('evidence.' + k + ': header — только для FiO2 и с точным offset заголовка столбца'); continue; }
+    const v = valueFrom(k, x.fragment, x);
     if (v === undefined) e.push('evidence.' + k + ': в цитате нет значения этого параметра');
     else if (v !== o[k]) e.push('evidence.' + k + ': значение ' + o[k] + ' не совпадает с цитатой (' + v + ')');
   }
@@ -98,6 +113,7 @@ function validateConfirmed(o, text, opts) {
     const a = text.lastIndexOf('\n', o.source.start) + 1, b0 = text.indexOf('\n', o.source.start), line = text.slice(a, b0 < 0 ? text.length : b0);
     if (!line.includes(tc.event_quote)) e.push('time_confirmation.event_quote: цитата не относится к строке фрагмента источника');
   }
+  if (validIso(o.observed_at) && /T\d{2}:\d{2}:(\d{2})/.test(o.observed_at) && !/T\d{2}:\d{2}:00/.test(o.observed_at)) e.push('observed_at: секунды не подтверждены — цитата минутной точности; ненулевые секунды отклоняются');
   const qt = quoteWall(tc.event_quote);
   if (qt.length !== 1) e.push('time_confirmation.event_quote: в цитате должно быть ровно одно время события (найдено ' + qt.length + ')');
   else if (validIso(o.observed_at) && wall(o.observed_at) !== qt[0]) {

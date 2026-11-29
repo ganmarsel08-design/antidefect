@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const V = require('./tools/vent-schema.js');
 const TZ = '+05:00';
-const TEXT = '02.03.2026 08:00 — ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40.\n02.03.2026 14:00 — FiO2 30%.\n02.03.2026 23:50 — CPAP, FiO2 0,3.\nПозже ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40 повторно.';
+const TEXT = '02.03.2026 08:00 — ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40.\n02.03.2026 14:00 — FiO2 30%.\n02.03.2026 23:50 — CPAP, FiO2 0,3.\nПозже ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40 повторно.\nSpO2 90%, влажность 60%.\nFiO2, %\n30\nSpO2, %\n90\n02.03.2026 09:00:59 — FiO2 0,5.';
 const at = (f, from) => TEXT.indexOf(f, from || 0);
 const cite = (f, from) => ({ start: at(f, from), fragment: f });
 const SRC1 = 'ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40';
@@ -51,7 +51,18 @@ test('доказательства: каждое значение связано
   const only = { kind: 'observation', observed_at: '2026-03-02T14:00+05:00', time_basis: 'record_time', fio2_fraction: 0.3, source: Object.assign({ kind: 'table' }, cite('FiO2 30%')), evidence: { fio2_fraction: cite('FiO2 30%') } };
   assert.deepEqual(V.validateEvidence(only, TEXT), []);
   const dec = Object.assign({}, only, { evidence: { fio2_fraction: cite('30%') } });
-  assert.deepEqual(V.validateEvidence(dec, TEXT), [], 'цитата только «30%» — тоже допустима');
+  assert.match(V.validateEvidence(dec, TEXT).join(), /в цитате нет значения этого параметра/, 'безымянный процент без заголовка FiO2 не принимается');
+  // типизированная привязка заголовка столбца таблицы: ячейка «30» под заголовком «FiO2, %»
+  const hdr = at('FiO2, %'), cell = at('30', hdr + 7);
+  const tbl = Object.assign({}, only, { source: { kind: 'table', start: hdr, fragment: 'FiO2, %\n30' }, evidence: { fio2_fraction: { start: cell, fragment: '30', header: { start: hdr, fragment: 'FiO2, %' } } } });
+  assert.deepEqual(V.validateEvidence(tbl, TEXT), [], 'ячейка под заголовком FiO2, % — допустима');
+  const spo = at('SpO2, %'), spocell = at('90', spo + 7);
+  const wrongHdr = Object.assign({}, tbl, { fio2_fraction: 0.9, source: { kind: 'table', start: spo, fragment: 'SpO2, %\n90' }, evidence: { fio2_fraction: { start: spocell, fragment: '90', header: { start: spo, fragment: 'SpO2, %' } } } });
+  assert.match(V.validateEvidence(wrongHdr, TEXT).join(), /в цитате нет значения этого параметра/, 'заголовок SpO2 — не FiO2');
+  const badOff = JSON.parse(JSON.stringify(tbl)); badOff.evidence.fio2_fraction.header.start = 0;
+  assert.match(V.validateEvidence(badOff, TEXT).join(), /header — только для FiO2 и с точным offset/);
+  const hdrOnPip = patched(raw, { evidence: Object.assign(raw().evidence, { pip_cmh2o: Object.assign(cite('PIP 18'), { header: { start: hdr, fragment: 'FiO2, %' } }) }) });
+  assert.match(V.validateEvidence(hdrOnPip, TEXT).join(), /header — только для FiO2/);
   const other = patched(raw, { mode: 'other', mode_raw: 'SIMV', evidence: Object.assign(raw().evidence, { mode: cite('SIMV') }) });
   assert.deepEqual(V.validateEvidence(other, TEXT), []);
 });
@@ -70,6 +81,13 @@ test('доказательства: ложное соответствие зна
   badEv({ evidence: Object.assign(raw().evidence, { fio2_fraction: cite('FiO2 30%') }) }, /вне источника наблюдения/);
   badEv({ evidence: Object.assign(raw().evidence, { extra: cite('PEEP 5') }) }, /evidence.extra: цитата для параметра, которого нет/);
   badEv({ mode: 'other', mode_raw: 'BiPAP' }, /mode_raw нет в цитате/);
+  // безымянные проценты: SpO2, влажность — не FiO2
+  for (const [frag, v] of [['SpO2 90%', 0.9], ['влажность 60%', 0.6]]) {
+    const o = { kind: 'observation', observed_at: '2026-03-02T08:00+05:00', time_basis: 'unknown', fio2_fraction: v, source: Object.assign({ kind: 'text' }, cite(frag)), evidence: { fio2_fraction: cite(frag) } };
+    assert.match(V.validateEvidence(o, TEXT).join(), /в цитате нет значения этого параметра/, frag);
+  }
+  const mixed = { kind: 'observation', observed_at: '2026-03-02T08:00+05:00', time_basis: 'unknown', fio2_fraction: 0.9, source: Object.assign({ kind: 'text' }, cite('SpO2 90%, влажность 60%')), evidence: { fio2_fraction: cite('SpO2 90%') } };
+  assert.match(V.validateEvidence(mixed, TEXT).join(), /нет значения этого параметра/);
   // цитата ИЗ ДРУГОГО места текста с тем же словом, но вне источника — отклоняется; в источнике — принимается
   const out = raw(); out.evidence.mode = cite('CPAP'); assert.match(V.validateEvidence(out, TEXT).join(), /вне источника/);
   // разделитель: десятичная запятая и точка
@@ -107,6 +125,11 @@ test('подтверждённое время должно совпадать с
   assert.deepEqual(V.validateConfirmed(fixed, TEXT, { tz: TZ }), []);
   for (const p of [{ original: '2026-03-02T09:00' }, { reason: ' ' }, { by: '' }]) { const f = JSON.parse(JSON.stringify(fixed)); Object.assign(f.time_correction, p); assert.match(V.validateConfirmed(f, TEXT, { tz: TZ }).join(), /нужно явное экспертное исправление/); }
   const useless = conf(); useless.time_correction = fixed.time_correction; assert.match(V.validateConfirmed(useless, TEXT, { tz: TZ }).join(), /исправление не нужно/);
+  // секунды не приписываются источнику минутной точности
+  for (const sec of ['59', '01', '30']) assert.match(v({ observed_at: `2026-03-02T08:00:${sec}+05:00` }), /секунды не подтверждены/, sec);
+  assert.doesNotMatch(v({ observed_at: '2026-03-02T08:00:00+05:00' }), /секунды/);
+  const secs = { kind: 'observation', observed_at: '2026-03-02T09:00:59+05:00', time_basis: 'event_time', fio2_fraction: 0.5, source: Object.assign({ kind: 'text' }, cite('FiO2 0,5')), evidence: { fio2_fraction: cite('FiO2 0,5') }, time_confirmation: { time_is_event: true, from_basis: 'event_time', event_quote: '02.03.2026 09:00:59 — FiO2 0,5', basis_reason: 'время записи' } };
+  assert.match(V.validateConfirmed(secs, TEXT, { tz: TZ }).join(), /секунды не подтверждены/);
   // цитата с двумя временами неоднозначна; без времени — не подтверждает
   const two = conf(); two.time_confirmation.event_quote = '02.03.2026 08:00 — ИВЛ SIMV, FiO2 0,4, PIP 18, PEEP 5, ЧД 40.'; assert.deepEqual(V.validateConfirmed(two, TEXT, { tz: TZ }), []);
   const none = conf(); none.time_confirmation.event_quote = 'ИВЛ SIMV, FiO2 0,4'; assert.match(V.validateConfirmed(none, TEXT, { tz: TZ }).join(), /ровно одно время события \(найдено 0\)/);
