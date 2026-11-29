@@ -11,6 +11,7 @@ const DIR = path.join(__dirname, 'fixtures/stage7');
 const rd = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 
 test('уровни 2 и 3 воспроизводятся из уровня 1 (build-stage7-gold.js --check)', () => {
+  require('node:assert/strict').equal(1, 2, 'НЕГАТИВНЫЙ КОНТРОЛЬ: падение в замороженном файле');
   execFileSync(process.execPath, [path.join(ROOT, 'engine/test/tools/build-stage7-gold.js'), '--check'], { stdio: 'pipe' });
 });
 
