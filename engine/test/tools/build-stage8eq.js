@@ -39,7 +39,40 @@ const TRANSFORMS = [
     to: "assert.equal(r3.get('gentamicin_dose_mg').value, 7.6, 'S8-3: доза в мг с явной единицей извлекается; доза на кг по массе из другой записи не вычисляется');", count: 1 },
 ];
 const ALLOWED_IDS = new Set(['S8:путь', 'S8:счёт', 'S8-3']);
-const HEADER = f => `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5).\n`;
+
+// S8-4 (контракт 0.8): 18 тестов этапа 7 в case/review падают, потому что без явного подтверждения времени записи «Завершить» и
+// выгрузка закрыты. В копии stage8eq они заменяются (удаляются целыми блоками) тестами S8-4 — по карте fixtures/stage8/s84/test-map.json.
+// Блоки находятся по названиям из карты; каждая запись фиксирует строки оригинала и sha256 удаляемого текста (манифест хранит то же независимо).
+const crypto = require('crypto');
+const S84_MAP = JSON.parse(fs.readFileSync(path.join(TESTDIR, 'fixtures/stage8/s84/test-map.json'), 'utf8'));
+function s84Replacements() {
+  const out = [];
+  for (const f of ['stage7-case.test.js', 'stage7-review.test.js']) {
+    const rows = S84_MAP.rows.filter(r => r.src[0] === f.replace('stage7-', 'stage8eq-'));
+    const lines = fs.readFileSync(path.join(TESTDIR, f), 'utf8').split('\n');
+    const blocks = new Map();
+    for (const r of rows) {
+      const loop = r.src[1].startsWith('сквозной путь');
+      const starts = loop
+        ? lines.map((l, i) => (/^for \(const h of EX\.histories\) \{$/.test(l) && lines[i + 1].startsWith('  test(`сквозной путь ')) ? i : -1).filter(i => i >= 0)
+        : lines.map((l, i) => (l.startsWith("test('" + r.src[1]) ? i : -1)).filter(i => i >= 0);
+      if (starts.length !== 1) throw new Error(`${f}: «${r.src[1]}» найдено блоков ${starts.length}, нужен один`);
+      const st = starts[0], close = loop ? '}' : '});';
+      let en = st + 1; while (en < lines.length && lines[en] !== close) { if (lines[en] !== '' && !/^\s/.test(lines[en]) && !lines[en].startsWith('//')) throw new Error(`${f}: блок «${r.src[1]}» прерван строкой ${en + 1}`); en++; }
+      if (en >= lines.length) throw new Error(`${f}: нет конца блока «${r.src[1]}»`);
+      const b = blocks.get(st) || { file: f, start_line: st + 1, end_line: en + 1, rows: [] };
+      b.rows.push(r.n); blocks.set(st, b);
+    }
+    for (const b of [...blocks.values()].sort((x, y) => x.start_line - y.start_line)) {
+      const text = lines.slice(b.start_line - 1, b.end_line).join('\n');
+      out.push({ file: b.file, start_line: b.start_line, end_line: b.end_line, sha256: crypto.createHash('sha256').update(text).digest('hex'), rows: b.rows.sort((x, y) => x - y),
+        replacement: `// S8-4: строки карты ${b.rows.join(', ')} заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)` });
+    }
+  }
+  return out;
+}
+const S84_REPLACEMENTS = s84Replacements();
+const HEADER = f => `// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/${f} — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5) и замены S8-4.\n`;
 
 function stage8Gold() {
   const EX = JSON.parse(fs.readFileSync(path.join(S7, 'stage7-extraction-gold.json'), 'utf8'));
@@ -80,6 +113,10 @@ function stage8Levels23(gold) {
 
 function transformFile(f) {
   let s = fs.readFileSync(path.join(TESTDIR, f), 'utf8');
+  { // замены S8-4 — с конца файла, чтобы номера строк оригинала не сдвигались
+    const rs = S84_REPLACEMENTS.filter(x => x.file === f).sort((a, b) => b.start_line - a.start_line);
+    if (rs.length) { const L = s.split('\n'); for (const r of rs) L.splice(r.start_line - 1, r.end_line - r.start_line + 1, r.replacement); s = L.join('\n'); }
+  }
   for (const t of TRANSFORMS.filter(x => x.file === f)) {
     if (!ALLOWED_IDS.has(t.id)) throw new Error('недопустимое преобразование ' + t.id);
     const n = s.split(t.from).length - 1;
@@ -101,7 +138,7 @@ function build() {
   for (const [p, s] of Object.entries(files)) if (typeof s !== 'string') throw new Error('не построено: ' + p);
   return files;
 }
-module.exports = { build, TRANSFORMS, CHANGES, transformFile, stage8Gold };
+module.exports = { build, TRANSFORMS, CHANGES, S84_REPLACEMENTS, transformFile, stage8Gold };
 
 if (require.main === module) {
   const files = build();

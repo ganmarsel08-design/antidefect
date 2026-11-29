@@ -1,6 +1,6 @@
 {
  "schema": "stage8eq-manifest-2",
- "note": "Независимый фиксированный манифест эквивалентности (ревью ChatGPT к 7a9b4fa и e3fa5cc). Генератор обязан совпадать с ним; страж проверяет копии по нему, а не по генератору. Ожидаемый дифф ВСЕХ трёх файлов эталона этапа 8 относительно ЗАМОРОЖЕННЫХ файлов этапа 7 записан явно (уровень 1 — поимённо по полям, включая value, fragments, timeline, absent и текст): любое другое отличие — падение.",
+ "note": "Независимый фиксированный манифест эквивалентности (ревью ChatGPT к 7a9b4fa и e3fa5cc). Генератор обязан совпадать с ним; страж проверяет копии по нему, а не по генератору. Ожидаемый дифф ВСЕХ трёх файлов эталона этапа 8 относительно ЗАМОРОЖЕННЫХ файлов этапа 7 записан явно (уровень 1 — поимённо по полям, включая value, fragments, timeline, absent и текст): любое другое отличие — падение. Замены S8-4 (s84_replacements): 18 тестов этапа 7 в case/review, падающих при контракте 0.8, удаляются из копий целыми блоками по строкам оригинала (sha256 текста записан); их заменяют тесты S8-4 по карте fixtures/stage8/s84/test-map.json.",
  "originals": {
   "stage7-extract.test.js": "8931080d74c09df563f9ce1ecdc43e69dead3a819e33a291e247e9ee66a7b150",
   "stage7-case.test.js": "31f67e7816f5f089df0a5b8470aec42fcfe846babf0d5f8ce8705ab4ba0ecfef",
@@ -1117,5 +1117,115 @@
     "field": "antibiotics_started"
    }
   ]
- }
+ },
+ "s84_replacements": [
+  {
+   "file": "stage7-case.test.js",
+   "start_line": 45,
+   "end_line": 65,
+   "sha256": "2370dd5ae3d9bfed6820f5edd88f64fb33f9e017b6599ef9f6f3b6db5abd619f",
+   "rows": [
+    1
+   ],
+   "replacement": "// S8-4: строки карты 1 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-case.test.js",
+   "start_line": 78,
+   "end_line": 93,
+   "sha256": "2f28638da52fc21a004aa26643849017bee3863e21e0c90cf06296dc750a5820",
+   "rows": [
+    2
+   ],
+   "replacement": "// S8-4: строки карты 2 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-case.test.js",
+   "start_line": 122,
+   "end_line": 141,
+   "sha256": "ac248f21f94a082ebb874fe96bf8c4910ec4ab29589da32a755b9c438ce23cbc",
+   "rows": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "replacement": "// S8-4: строки карты 3, 4, 5, 6, 7, 8, 9, 10, 11 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-case.test.js",
+   "start_line": 143,
+   "end_line": 149,
+   "sha256": "df821534f26a1e3bd9c1f614daac54cc0dff6fd8c051afb627f7ab28479cba11",
+   "rows": [
+    12
+   ],
+   "replacement": "// S8-4: строки карты 12 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-case.test.js",
+   "start_line": 151,
+   "end_line": 161,
+   "sha256": "4760b6d0e9a6a8d43e2e023bf797f68c24726426becfb903c5313a4051213093",
+   "rows": [
+    13
+   ],
+   "replacement": "// S8-4: строки карты 13 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-case.test.js",
+   "start_line": 163,
+   "end_line": 176,
+   "sha256": "9a6e69789fd414656843a92a2c590a8065cb1bf9db744407353d84c794fd9ab1",
+   "rows": [
+    14
+   ],
+   "replacement": "// S8-4: строки карты 14 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-review.test.js",
+   "start_line": 28,
+   "end_line": 45,
+   "sha256": "70d606e75d1298c97eb43e3e49e7952dc2e25201de650fd550c44c2b5d455daf",
+   "rows": [
+    15
+   ],
+   "replacement": "// S8-4: строки карты 15 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-review.test.js",
+   "start_line": 120,
+   "end_line": 133,
+   "sha256": "5412a9199df437ddf5010d4d265b2aab6d893b11005034abc730091a48942a9a",
+   "rows": [
+    16
+   ],
+   "replacement": "// S8-4: строки карты 16 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-review.test.js",
+   "start_line": 136,
+   "end_line": 156,
+   "sha256": "b268257521bc836f25b9bd3fea29a08225abf511b4e04cf1a8ce5dd0a5c1933d",
+   "rows": [
+    17
+   ],
+   "replacement": "// S8-4: строки карты 17 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  },
+  {
+   "file": "stage7-review.test.js",
+   "start_line": 158,
+   "end_line": 171,
+   "sha256": "ea34c4d4de22aa277688d9ba08917221c312a045701b2dbdaee788cf4ab192c5",
+   "rows": [
+    18
+   ],
+   "replacement": "// S8-4: строки карты 18 заменены тестами stage8-s84-expert.test.js (fixtures/stage8/s84/test-map.json)"
+  }
+ ]
 }

@@ -7,40 +7,47 @@ const { spawnSync } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const CTRL = path.join(__dirname, 'tools/stage7-control.js');
 const EXP = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage8/stage7-control-expected.json'), 'utf8'));
-const FAIL_STEP = 'DOCX СЕП-03: прочитан полностью, найдено 29 сведений';
-const FAILS = new Set(EXP.expected_failing_ui_steps.map(x => x.step));
+// Записанный «ожидаемый обрыв» UI этапа 7 при контракте 0.8 (см. expected_ui.aborted в stage7-control-expected.json)
+const AB = EXP.expected_ui.aborted;
+const FAILS = new Set(AB.failing.map(x => x.step));
+const FAIL_STEP = AB.failing[0].step;
 const lineOf = n => (FAILS.has(n) ? 'FAIL ' : 'ok   ') + n;
-const PASSED = EXP.expected_ui.passed, TOTAL = EXP.expected_ui.total;
-function uiScript(steps, passed, total) { return steps.map(n => `console.log(${JSON.stringify(lineOf(n))});`).join('\n') + `\nconsole.log(${JSON.stringify('этап 7, браузер: ' + passed + '/' + total)});\n`; }
-const OK_OUT = uiScript(EXP.expected_ui.steps, PASSED, TOTAL);
+const stepsOut = steps => steps.map(n => `console.log(${JSON.stringify(lineOf(n))});`).join('\n') + '\n';
+const errOut = site => `console.error(${JSON.stringify('page.waitForEvent: Timeout 30000ms exceeded while waiting for event "download"\n    at /x/engine/test/ui/' + site + ':41 {\n  name: \'TimeoutError\'\n}')});\n`;
+const ERR = errOut('expert.scenario.js:99');
+const OK_OUT = stepsOut(AB.steps) + ERR;
 function run(body) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctl-')); const f = path.join(dir, 'fake-ui.js'); fs.writeFileSync(f, body);
   const r = spawnSync(process.execPath, [CTRL, '--ui-only', '--self-test'], { encoding: 'utf8', env: Object.assign({}, process.env, { STAGE7_UI_SCRIPT: f }) });
   return { status: r.status, out: r.stdout + r.stderr };
 }
-test('ожидаемый вывод и ожидаемый код 1 — контроль проходит', () => { const r = run(OK_OUT + 'process.exit(1);\n'); assert.equal(r.status, 0, r.out); });
+test('записан ровно один обрыв: 22 шага (18 ok, 4 падения S8-4)', () => { assert.equal(AB.steps.length, 22); assert.equal(AB.failing.length, 4); assert.ok(AB.failing.every(x => x.ids.join() === 'S8-4')); assert.equal(AB.exit_status, 1); });
+test('ожидаемый обрыв и ожидаемый код 1 — контроль проходит', () => { const r = run(OK_OUT + 'process.exit(1);\n'); assert.equal(r.status, 0, r.out); });
 test('авария после корректного вывода (код 7) — контроль падает', () => { const r = run(OK_OUT + 'process.exit(7);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /код выхода 7/); });
-test('код 0 при ожидаемом падении шага — контроль падает', () => { const r = run(OK_OUT + 'process.exit(0);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /код выхода 0/); });
+test('код 0 при записанном обрыве — контроль падает', () => { const r = run(OK_OUT + 'process.exit(0);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /код выхода 0/); });
 test('прерывание сигналом после корректного вывода — контроль падает', () => { const r = run(OK_OUT + "process.kill(process.pid, 'SIGTERM');\nsetTimeout(() => {}, 1000);\n"); assert.notEqual(r.status, 0); assert.match(r.out, /прерван|код выхода/); });
-test('нет итоговой строки — контроль падает', () => { const r = run(EXP.expected_ui.steps.map(n => `console.log(${JSON.stringify(lineOf(n))});`).join('\n') + '\nprocess.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /нет итоговой строки/); });
+test('сценарий дошёл до итоговой строки (обрыва нет) — контроль падает', () => { const r = run(stepsOut(AB.steps) + "console.log('этап 7, браузер: 18/22');\nprocess.exit(1);\n"); assert.notEqual(r.status, 0); assert.match(r.out, /дошёл до итоговой строки/); });
+test('обрыв без ошибки ожидания скачивания — контроль падает', () => { const r = run(stepsOut(AB.steps) + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /нет ошибки|в ошибке нет/); });
+test('обрыв в другом месте сценария — контроль падает', () => { const r = run(stepsOut(AB.steps) + errOut('expert.scenario.js:150') + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /обрыв не в/); });
+test('обрыв раньше записанного (меньше шагов) — контроль падает', () => { const r = run(stepsOut(AB.steps.slice(0, 10)) + ERR + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /набор\/порядок|ровно один раз/); });
 test('лишний упавший шаг — контроль падает', () => { const r = run("console.log('FAIL что-то ещё');\n" + OK_OUT + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /неожиданно упал/); });
 test('ожидаемый FAIL с произвольным суффиксом — контроль падает', () => {
-  const st = EXP.expected_ui.steps.map(n => n === FAIL_STEP ? n + ' (и ещё что-то)' : n);
-  const r = run(st.map(n => `console.log(${JSON.stringify((n.startsWith(FAIL_STEP) || FAILS.has(n) ? 'FAIL ' : 'ok   ') + n)});`).join('\n') + `\nconsole.log('этап 7, браузер: ${PASSED}/${TOTAL}');\nprocess.exit(1);\n`);
+  const st = AB.steps.map(n => n === FAIL_STEP ? n + ' (и ещё что-то)' : n);
+  const r = run(st.map(n => `console.log(${JSON.stringify((n.startsWith(FAIL_STEP) || FAILS.has(n) ? 'FAIL ' : 'ok   ') + n)});`).join('\n') + '\n' + ERR + 'process.exit(1);\n');
   assert.notEqual(r.status, 0); assert.match(r.out, /неожиданно упал|набор\/порядок/);
 });
-test('повтор ожидаемого FAIL вместо другого шага (сводка сохранена) — контроль падает', () => {
-  const st = EXP.expected_ui.steps.slice(); const k = st.findIndex(n => !FAILS.has(n)); st[k] = FAIL_STEP;
-  const r = run(uiScript(st, PASSED, TOTAL) + 'process.exit(1);\n');
+test('повтор ожидаемого FAIL вместо другого шага — контроль падает', () => {
+  const st = AB.steps.slice(); const k = st.findIndex(n => !FAILS.has(n)); st[k] = FAIL_STEP;
+  const r = run(stepsOut(st) + ERR + 'process.exit(1);\n');
   assert.notEqual(r.status, 0); assert.match(r.out, /повторяющиеся шаги|ровно один раз/);
 });
-test('пропущенный шаг при правильной сводке — контроль падает', () => {
-  const st = EXP.expected_ui.steps.filter((n, i) => i !== 3);
-  const r = run(uiScript(st, PASSED, TOTAL) + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /строк шагов|набор\/порядок/);
+test('пропущенный шаг при том же обрыве — контроль падает', () => {
+  const st = AB.steps.filter((n, i) => i !== 3);
+  const r = run(stepsOut(st) + ERR + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /набор\/порядок/);
 });
 test('переставленные шаги — контроль падает', () => {
-  const st = EXP.expected_ui.steps.slice(); [st[1], st[2]] = [st[2], st[1]];
-  const r = run(uiScript(st, PASSED, TOTAL) + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /набор\/порядок/);
+  const st = AB.steps.slice(); [st[1], st[2]] = [st[2], st[1]];
+  const r = run(stepsOut(st) + ERR + 'process.exit(1);\n'); assert.notEqual(r.status, 0); assert.match(r.out, /набор\/порядок/);
 });
 
 // Штатный прогон: подмена сценария запрещена (ревью ChatGPT к 6a405f5)

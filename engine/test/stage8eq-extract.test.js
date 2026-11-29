@@ -1,4 +1,4 @@
-// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/stage7-extract.test.js — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5).
+// СГЕНЕРИРОВАНО build-stage8eq.js из engine/test/stage7-extract.test.js — НЕ РЕДАКТИРОВАТЬ. Отличия от оригинала — только TRANSFORMS (S8-1…S8-3, S8-5) и замены S8-4.
 // Этап 7 — извлечение (engine/extract/extract.js). Только синтетические данные.
 'use strict';
 const test = require('node:test');

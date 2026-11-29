@@ -95,6 +95,7 @@
     return raw;
   }
 
+  const BLBL = { event_time: 'время события', document_time: 'время записи врача', unknown: 'тип времени не определён' };
   function row(it) {
     const c = it.candidate, st = it.status;
     const sc = st === CB.STATUS.OK ? 's-ok' : st === CB.STATUS.EDITED ? 's-ed' : st === CB.STATUS.REJECTED ? 's-rej' : '';
@@ -102,28 +103,69 @@
     if (c.timeline && !('value' in c)) {
       valCell = h('div', null, h('div', { class: 'tl' }, c.timeline.map((t, i) => h('label', { class: t.v ? 't' : 'f' },
         h('input', { type: 'radio', name: 'tl-' + c.id, checked: it.choice && it.choice.index === i, onchange: () => { CB.choose(S.session, c.id, i); renderData(); } }),
-        ' ', t.at ? t.at.slice(0, 16).replace('T', ' ') : (t.date + ' (без времени)'), h('br'), h('b', null, t.v ? 'да' : 'нет')))),
+        ' ', t.at ? t.at.slice(0, 16).replace('T', ' ') : (t.date + ' (без времени)'), h('br'), h('b', null, t.v ? 'да' : 'нет'),
+        c.timeline_basis && c.timeline_basis[i] && c.timeline_basis[i].time_basis ? h('div', { class: 'muted', 'data-basis': c.timeline_basis[i].time_basis }, BLBL[c.timeline_basis[i].time_basis]) : null))),
         h('span', { class: 'muted' }, 'Динамика во времени. Движок принимает одно значение — выберите, какое передать.'));
     } else if (c.alternatives) {
-      valCell = h('div', null, c.alternatives.map((a, i) => h('label', { style: 'display:block' }, h('input', { type: 'radio', name: 'alt-' + c.id, checked: it.choice && it.choice.index === i, onchange: () => { CB.choose(S.session, c.id, i); renderData(); } }), ' ', fmt(a.value))),
+      valCell = h('div', null, c.alternatives.map((a, i) => h('label', { style: 'display:block' }, h('input', { type: 'radio', name: 'alt-' + c.id, checked: it.choice && it.choice.index === i, onchange: () => { CB.choose(S.session, c.id, i); renderData(); } }), ' ', fmt(a.value),
+        a.time_basis ? h('span', { class: 'muted', 'data-basis': a.time_basis }, ' · ' + BLBL[a.time_basis]) : null)),
         h('span', { class: 'muted' }, 'В тексте разные значения — выберите одно.'));
-    } else valCell = h('b', null, fmt(it.value));
+    } else valCell = h('div', null, h('b', null, fmt(it.value)),
+      c.time_basis ? h('div', { class: 'muted', 'data-basis': c.time_basis }, BLBL[c.time_basis] + (c.time_source ? ' — ' + c.time_source : '')) : null,
+      c.time_basis_items ? h('div', { class: 'muted' }, c.time_basis_items.map(x => h('div', { 'data-basis': x.time_basis }, BLBL[x.time_basis] + ': ' + fmt(x.value)))) : null);
+    // время записи / неизвестного типа: подтверждение — только явное «это время события» с основанием
+    const risky = !c.manual && CB.needsTimeConfirm(it) && it.status === CB.STATUS.NEW;
+    // список: каждый элемент со временем записи подтверждается отдельно — своё время, своя цитата, своё основание
+    const elemBox = (elems, tag) => elems.map(e => ({ e,
+      chk: h('input', { type: 'checkbox', ['data-' + tag + '-elem']: c.id + ':' + e.index }),
+      rej: tag === 'time' ? h('input', { type: 'checkbox', ['data-' + tag + '-elem-reject']: c.id + ':' + e.index }) : null,
+      rsn: h('input', { placeholder: 'основание для элемента №' + (e.index + 1), ['data-' + tag + '-elem-reason']: c.id + ':' + e.index, style: 'width:95%' }) }));
+    const elemNodes = boxes => boxes.map(b => h('div', { class: 'elem', 'data-elem-at': b.e.at },
+      h('label', null, b.chk, ' №' + (b.e.index + 1) + ' ' + (b.e.at || '') + ' «' + (b.e.fragment || '') + '» — ' + (b.e.from_table ? 'строка таблицы верна, время — время события' : 'это время события')),
+      b.rej ? h('label', null, ' ', b.rej, ' отклонить элемент') : null, b.rsn));
+    // элемент либо подтверждён, либо отклонён — с основанием/причиной в том же поле
+    const elemItems = boxes => boxes.map(b => (b.rej && b.rej.checked ? { index: b.e.index, at: b.e.at, reject: true, reason: b.rsn.value }
+      : { index: b.e.index, at: b.e.at, timeIsEvent: b.chk.checked, basisReason: b.rsn.value }));
+    const elemReady = boxes => boxes.every(b => (b.chk.checked !== !!(b.rej && b.rej.checked)) && b.rsn.value.trim());
+    const elems = risky ? CB.riskyElems(c) : [];
+    const ebox = elemBox(elems, 'time');
+    const tchk = risky && !elems.length ? h('input', { type: 'checkbox', 'data-time-event': c.id }) : null;
+    const treason = risky && !elems.length ? h('input', { placeholder: 'основание (например: в записи указано время введения)', 'data-time-reason': c.id, style: 'width:95%' }) : null;
+    const terr = h('div', { class: 'err' });
     const frs = c.manual ? [h('span', { class: 'muted' }, 'внесено врачом')] : (c.fragments || []).map(f => h('div', { class: 'frag', onclick: () => focusFragment(c.id) }, '«' + f.text + '»'));
     const edit = () => {
       const td = tr.querySelector('.vcell'); clear(td);
       const inp = h('input', { value: typeof it.value === 'object' ? JSON.stringify(it.value) : fmt(it.value), style: 'width:95%' });
       const msg = h('span', { class: 'err' });
-      td.append(inp, h('button', { onclick: () => { try { CB.edit(S.session, c.id, parseValue(it.value, inp.value.trim())); renderData(); } catch (e) { msg.textContent = e.message; } } }, 'Сохранить'), msg);
+      // время записи / неизвестного типа: исправление — только с основанием (откуда время события)
+      const rsn = !c.manual && CB.needsTimeConfirm(it) ? h('input', { placeholder: 'основание исправления (откуда время события)', 'data-edit-reason': c.id, style: 'width:95%' }) : null;
+      // список: элементы, чьё время записи остаётся в новом значении, подтверждаются поэлементно
+      const eb = rsn ? elemBox(CB.riskyElems(c), 'edit') : [];
+      const mbox = h('div', null);
+      td.append(inp, rsn, ...elemNodes(eb), mbox, h('button', { 'data-act': 'save', onclick: () => { try {
+        const nv = parseValue(it.value, inp.value.trim());
+        const cls = rsn && Array.isArray(nv) ? CB.classifyEdit(c, nv) : { keep: [], manual: [] };
+        const keep = eb.filter(b => cls.keep.some(k => k.index === b.e.index));
+        // новые/изменённые элементы — не из текста: отдельное ручное основание для каждого (появляется при первом нажатии)
+        const mi = cls.manual.map(m => { let f = mbox.querySelector('[data-edit-manual="' + c.id + ':' + m.index + '"]');
+          if (!f) { f = h('input', { placeholder: 'основание для нового/изменённого элемента №' + (m.index + 1) + ' (' + m.at + ')', 'data-edit-manual': c.id + ':' + m.index, style: 'width:95%' }); mbox.append(f); }
+          return { index: m.index, at: m.at, reason: f.value }; });
+        if (mi.some(x => !x.reason.trim())) { msg.textContent = 'Укажите основание для каждого нового или изменённого элемента — он не подтверждается старой цитатой.'; return; }
+        CB.edit(S.session, c.id, nv, rsn ? Object.assign({ reason: rsn.value }, eb.length ? { items: elemItems(keep) } : {}, mi.length ? { manual_items: mi } : {}) : undefined); renderData(); } catch (e) { msg.textContent = e.message; } } }, 'Сохранить'), msg);
       inp.focus();
     };
     const tr = h('tr', { 'data-c': c.id, 'data-field': c.field },
       h('td', null, c.critical ? h('span', { class: 'crit', title: 'критическое' }, '★ ') : null, lbl(c.field), h('div', { class: 'code' }, c.field), c.note ? h('div', { class: 'muted' }, c.note) : null),
-      h('td', { class: 'vcell' }, valCell), h('td', null, frs),
+      h('td', { class: 'vcell' }, valCell, risky ? h('div', { class: 'warnbox' }, elems.length ? [h('div', null, 'Подтвердите каждый элемент отдельно:'), ...elemNodes(ebox)] : [h('label', null, tchk, ' Это время события, а не только время записи'), treason]) : null, terr), h('td', null, frs),
       h('td', null, h('span', { class: 'st ' + sc }, st)),
       h('td', { style: 'white-space:nowrap' },
-        h('button', { title: 'подтвердить', 'data-act': 'ok', disabled: CB.needsChoice(c) && !it.choice, onclick: () => { CB.confirm(S.session, c.id); renderData(); } }, '✓'),
+        h('button', { title: 'подтвердить', 'data-act': 'ok', disabled: (CB.needsChoice(c) && !it.choice) || risky, onclick: () => { try { CB.confirm(S.session, c.id, !risky ? undefined : elems.length ? { items: elemItems(ebox) } : { timeIsEvent: tchk.checked, basisReason: treason.value.trim() }); renderData(); } catch (e) { terr.textContent = e.message; } } }, '✓'),
         h('button', { title: 'исправить', 'data-act': 'ed', onclick: edit }, '✎'),
         h('button', { title: 'отклонить', 'data-act': 'rej', onclick: () => { CB.reject(S.session, c.id); renderData(); } }, '✕')));
+    // кнопка «подтвердить» для времени записи доступна только после отметки «это время события» и основания
+    if (risky) { const ok = tr.querySelector('button[data-act="ok"]');
+      const upd = () => { ok.disabled = !(elems.length ? elemReady(ebox) : (tchk.checked && treason.value.trim())) || (CB.needsChoice(c) && !it.choice); };
+      for (const n of elems.length ? ebox.flatMap(b => [b.chk, b.rsn, b.rej].filter(Boolean)) : [tchk, treason]) { n.addEventListener('change', upd); n.addEventListener('input', upd); } }
     return tr;
   }
 
@@ -132,6 +174,18 @@
     $('cnt').textContent = `Найдено: ${s.items.filter(x => !x.candidate.manual).length} · решено ${b.completeness.decided} из ${b.completeness.total}`;
     const dw = clear($('docxwarn'));
     if (s.warnings.length) dw.appendChild(h('div', { class: 'warnbox' }, 'Извлечение неполное — часть документа не прочитана: ' + s.warnings.join('; ')));
+    // этап 3 issue #10: статус препаратов — только для сведения врача, в случай не входит
+    const me = (S.extraction && S.extraction.medication_events) || [];
+    if (me.length) dw.appendChild(h('details', { class: 'muted', 'data-test': 'med-status' }, h('summary', null, `Препараты в тексте: план / назначено / введено / отменено (${me.length}) — для сведения, в случай не входит`),
+      h('table', null, h('tr', null, h('th', null, 'Препарат'), h('th', null, 'Статус в записи'), h('th', null, 'Время введения (только своё время события)'), h('th', null, 'Фрагмент')),
+        me.map(e => h('tr', { 'data-status': e.status }, h('td', null, e.drug), h('td', null, e.status_label, e.note ? h('div', { class: 'muted' }, e.note) : null), h('td', null, e.at ? e.at.slice(0, 16).replace('T', ' ') : '—'), h('td', null, '«' + e.fragment.text + '»'))))));
+    const to = (S.extraction && S.extraction.table_observations) || { observations: [], changes: [] };
+    if (to.observations.length) dw.appendChild(h('details', { class: 'muted', 'data-test': 'table-obs' }, h('summary', null, `Наблюдения ИВЛ / FiO2 из таблиц (${to.observations.length}) — вне словаря, в случай не входят`),
+      h('table', null, h('tr', null, h('th', null, 'Время строки'), h('th', null, 'Режим'), h('th', null, 'Значения (как записано)'), h('th', null, 'Строка')),
+        to.observations.map(o => h('tr', { 'data-obs': o.at }, h('td', null, o.at.slice(0, 16).replace('T', ' ') + (o.time_basis === 'unknown' ? ' (тип времени не известен)' : '')), h('td', null, o.mode || '—'),
+          h('td', null, Object.entries(o.values).map(([k, v]) => k + ' ' + v.written + (v.unit ? ' ' + v.unit : '')).join('; ')), h('td', null, '«' + o.fragment.text + '»')))),
+      to.changes.length ? h('div', null, h('b', null, 'Изменения между наблюдениями (время действия врача неизвестно):'),
+        h('ul', null, to.changes.map(c2 => h('li', { 'data-change': c2.parameter }, `${c2.parameter}: ${c2.from} → ${c2.to}${c2.unit ? ' ' + c2.unit : ''} в интервале ${c2.between[0].slice(11, 16)} … ${c2.between[1].slice(0, 16).replace('T', ' ')}`)))) : null));
     const groups = new Map();
     for (const it of s.items) { const g = it.candidate.group; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(it); }
     const G = clear($('groups'));

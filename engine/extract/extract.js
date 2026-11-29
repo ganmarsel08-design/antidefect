@@ -24,12 +24,14 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '0.8.0-dev';
+  const VERSION = '0.8.2-dev';
   const DT = '(\\d\\d)\\.(\\d\\d)\\.(\\d{4}) (\\d\\d):(\\d\\d)';
   const L = 'А-Яа-яЁё';
   const NOT_BEFORE = `(?<![${L}])`; // начало слова для кириллицы (\b в JS не работает с кириллицей)
 
   /** Поля, которые врач подтверждает только по одному (решение 4 от 20.11). */
+  /** Диапазон правдоподобия массы при рождении (500–6000 г — решение владельца 28.11). */
+  const BW_MIN = 500, BW_MAX = 6000;
   const CRITICAL = /^(weight_kg|weight_measured_at|birth_weight_g|gestational_age_weeks|postnatal_age_days|.*_dose_.*|.*_interval_h|.*_units_.*|.*_administered_at|.*_prescribed_at|rds_diagnosed|nec_stage|nec_suspected|sepsis_suspected|early_onset_sepsis_suspected|red_flag_count|risk_factor_or_sign_count|cpap_pressure_cmh2o|fio2|spo2_target_.*|sepsis_indication_identified_at|blood_culture_drawn_at|abx_course_(started|ended)_at|gi_passage_restored)$/;
   const group = f => /^(gestational|birth_weight|weight|postnatal|facility)/.test(f) ? 'Ребёнок и организация'
     : /^(antenatal|rds_|cord_|condition_allows|cpap|oxygen|fio2|intubat|surfactant|spo2|mechanical|blood_gases|vent_|paco2|threshold)/.test(f) ? 'Родзал и респираторная поддержка'
@@ -41,7 +43,10 @@
   const ABX = 'ампициллин|гентамицин|метронидазол|бензилпенициллин|цефотаксим|амикацин|ванкомицин|меропенем|цефтазидим|амоксициллин';
 
   const num = s => Number(String(s).replace(/\s/g, '').replace(',', '.'));
-  const iso = (m, i, tz) => `${m[i + 2]}-${m[i + 1]}-${m[i]}T${m[i + 3]}:${m[i + 4]}${tz}`;
+  /** Календарная проверка: 31.02, 13-й месяц, 25:30 — не дата-время (значение не выдаётся). */
+  const validYMD = (y, mo, d) => { y = +y; mo = +mo; d = +d; if (!(mo >= 1 && mo <= 12 && d >= 1)) return false; const dim = [31, (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1]; return d <= dim; };
+  const validHM = (h, mi) => +h >= 0 && +h <= 23 && +mi >= 0 && +mi <= 59;
+  const iso = (m, i, tz) => validYMD(m[i + 2], m[i + 1], m[i]) && validHM(m[i + 3], m[i + 4]) ? `${m[i + 2]}-${m[i + 1]}-${m[i]}T${m[i + 3]}:${m[i + 4]}${tz}` : null;
 
   /** Разбивка на записи (строки) со смещениями. */
   function records(text) {
@@ -63,8 +68,8 @@
   /** Все даты в строке: [{date, index, end}]. */
   function datesIn(line) {
     const out = []; let m;
-    DATE_RE.lastIndex = 0; while ((m = DATE_RE.exec(line))) out.push({ date: ymd(m[1], m[2], m[3]), index: m.index, end: m.index + m[0].length });
-    MDATE_RE.lastIndex = 0; while ((m = MDATE_RE.exec(line))) out.push({ date: ymd(m[1].padStart(2, '0'), monthNum(m[2]), m[3]), index: m.index, end: m.index + m[0].length });
+    DATE_RE.lastIndex = 0; while ((m = DATE_RE.exec(line))) if (validYMD(m[3].length === 2 ? '20' + m[3] : m[3], m[2], m[1])) out.push({ date: ymd(m[1], m[2], m[3]), index: m.index, end: m.index + m[0].length });
+    MDATE_RE.lastIndex = 0; while ((m = MDATE_RE.exec(line))) if (validYMD(m[3], monthNum(m[2]), m[1])) out.push({ date: ymd(m[1].padStart(2, '0'), monthNum(m[2]), m[3]), index: m.index, end: m.index + m[0].length });
     return out.sort((x, y) => x.index - y.index);
   }
   const TIME_SRC = '(?<![\\d:.,])([01]\\d|2[0-3]):([0-5]\\d)(?![\\d:])';
@@ -99,6 +104,11 @@
     }
     return { s, e };
   }
+  /** Пометка, что ошибочна/аннулирована именно эта запись или её время/дата (не другой объект: «ошибка маркировки», «неверный номер направления»). */
+  const W_ = '[\\wА-Яа-яЁё]*', BAD = '(?:ошибочн' + W_ + '|неверн' + W_ + '|недействит' + W_ + '|аннулир' + W_ + ')';
+  const ERR_REC = new RegExp('^\\s*[—–(-]?\\s*' + BAD + '(?![\\wА-Яа-яЁё]*\\s+(?!запис|врем|дат|указан|внесен)[А-Яа-яЁё])' +
+    '|' + BAD + '\\s+(?:запис|врем|дат|внесен|указан' + W_ + '(?:\\s+(?:врем|дат)|\\s*(?:[.,;)]|$)))' +
+    '|(?:запис|врем|дат)' + W_ + '\\s+(?:[А-Яа-яЁё]+\\s+){0,2}' + BAD, 'i');
   /** Время, которое относится не к самому событию (назначение, план, ошибочная запись). */
   const FOREIGN_TIME = /(?:назнач[\wА-Яа-яЁё]*|планир[\wА-Яа-яЁё]*|ошибочно[^,]*|вместо|после\s+\S+(?:\s+\S+)?|через\s+\S+(?:\s+\S+)?|до\s+\S+)\s*\(?\s*(?:в\s+)?$/;
   /** Число сказуемых-причастий в части предложения («прекращено», «установлен», «взята»…). */
@@ -182,13 +192,13 @@
       });
       const uniq = [...new Set(vals)];
       if (uniq.length !== 1 || uniq[0] === null) return null;
-      if (hv && uniq[0] === hv) return { value: hv, index: h.index, end: h.end };
-      const t = own[0]; return { value: uniq[0], index: t.index, end: t.end };
+      if (hv && uniq[0] === hv) { const t = own[0]; return { value: hv, index: t.index, end: t.end, basis: 'event_time', source: 'явное время в той же части записи (совпадает со временем записи)' }; }
+      const t = own[0]; return { value: uniq[0], index: t.index, end: t.end, basis: 'event_time', source: t.date ? 'время события с датой в тексте' : (h ? 'время события; дата — из записи' : 'время события; дата — из заголовка раздела') };
     }
-    return h ? { value: hv, index: h.index, end: h.end } : null;
+    return h ? { value: hv, index: h.index, end: h.end, basis: 'document_time', source: h.date && line.slice(h.index, h.index + 10).match(/\d\d[.\/]/) ? 'время записи (заголовок записи)' : 'время записи; дата — из заголовка раздела' } : null;
   }
   /** Кандидат «поле = время события»: фрагмент охватывает и событие, и время. */
-  const atField = (f, d, m) => ({ f, v: d.value, s: Math.min(d.index, m.index), e: Math.max(d.end, m.index + m[0].length) });
+  const atField = (f, d, m) => ({ f, v: d.value, s: Math.min(d.index, m.index), e: Math.max(d.end, m.index + m[0].length), tb: d.basis, ts: d.source });
   /** Отметка с датой без времени в начале записи («08.06.2026 — …»). */
   function eventDateOnly(line, idx) {
     const m = /^(\d\d)\.(\d\d)\.(\d{4}) — /.exec(line) || /(?:^|[.;] )(\d\d)\.(\d\d)\.(\d{4}) — /.exec(line.slice(0, idx + 1));
@@ -246,8 +256,8 @@
     // S8-5 (решение рецензента к 9cfd670): «Антибактериальная терапия: <препараты>.» без глагола начала/введения НЕ доказывает
     // antibiotics_started — даёт только схему (abx_regimen, правило ниже); поле отсутствует (не false). Начало — «начата АБТ» / введённая первая доза.
     { re: /[Аа]нтибактериальная терапия не назначалась/g, emit: () => [{ f: 'antibiotics_started', v: false }] },
-    { re: /[Кк]ровь на посев взята (\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)/g, emit: (m, c) => [{ f: 'blood_culture_drawn_at', v: iso(m, 1, c.tz) }] },
-    { re: /[Пп]ервая доза (?!антибиотик)[а-яё]+ введена (\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)/g, emit: (m, c) => [{ f: 'first_abx_dose_administered_at', v: iso(m, 1, c.tz) }] },
+    { inline: true, re: /[Кк]ровь на посев взята (\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)/g, emit: (m, c) => [{ f: 'blood_culture_drawn_at', v: iso(m, 1, c.tz) }] },
+    { inline: true, re: /[Пп]ервая доза (?!антибиотик)[а-яё]+ введена (\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)/g, emit: (m, c) => [{ f: 'first_abx_dose_administered_at', v: iso(m, 1, c.tz) }] },
     { re: new RegExp(DT + ' — кровь на посев взята', 'g'), emit: (m, c) => [{ f: 'blood_culture_drawn_at', v: iso(m, 1, c.tz) }] },
     // «из периферической вены» не доказывает отдельную вену (ревью ChatGPT к PR №13) — только явное «отдельной»
     { re: /из отдельной (?:периферической )?вены/g, when: l => /посев/.test(l), emit: () => [{ f: 'sample_site', v: 'separate_vein' }] },
@@ -420,7 +430,7 @@
       const v = kind === 'passage_true';
       const d = eventDT(c.line, m.index, c.tz, c.ctx, m.index + m[0].length), dd = d ? null : eventDateOnly(c.line, m.index);
       const obs = { v, at: d ? d.value : null, date: d ? d.value.slice(0, 10) : dd ? dd.date : null };
-      const r = [{ f: 'gi_passage_restored', obs, s: d ? Math.min(d.index, m.index) : dd ? dd.index : m.index, e: d ? Math.max(d.end, m.index + m[0].length) : m.index + m[0].length }];
+      const r = [{ f: 'gi_passage_restored', obs, tb: d ? d.basis : null, ts: d ? d.source : null, s: d ? Math.min(d.index, m.index) : dd ? dd.index : m.index, e: d ? Math.max(d.end, m.index + m[0].length) : m.index + m[0].length }];
       if (v && d) r.push(atField('gi_passage_restored_at', d, m));
       return r;
     }
@@ -443,7 +453,26 @@
   const UNKNOWN = /не (?:указан|отмечен|записан|отражен|зафиксирован|уточн)|сведений\s*(?:в [^,;.]*)?нет|нет сведений|_{3,}/i;
   const PLAN = /планиру|запланир|решено начать|решить вопрос|рассмотреть|при необходимости|в случае|(?:^|\s)если\s|рекомендован|показано|продолжен[\wА-Яа-яЁё]* до получения/i;
   const COND_CLAUSE = /^\s*(?:\d\d:\d\d\s*—\s*)?(?:При|при)\s/;
-  const OTHER = /[Мм]атер|[Мм]ать[\s:,]|у матери|[Мм]атеринск|у (?:первого|второго|другого|соседн)[\wА-Яа-яЁё]* ребён|соседн[\wА-Яа-яЁё]* койк|предыдущ[\wА-Яа-яЁё]* ребён|в анамнезе|[Дд]ля справки/;
+  const OTHER = /[Мм]атер|[Мм]ать[\s:,]|у матери|[Мм]атеринск|[Уу] (?:первого|второго|другого|соседн)[\wА-Яа-яЁё]* ре(?:бён|бен)|соседн[\wА-Яа-яЁё]* койк|предыдущ[\wА-Яа-яЁё]* ре(?:бён|бен)|в анамнезе|[Дд]ля справки/;
+  /** Привязка явного времени к действию: одна отметка времени во фразе и никаких признаков плана, условия, отрицания,
+   *  неопределённости, другого пациента, результата. Иначе — unknown, как раньше. */
+  function inlineEvent(line, s, e) {
+    const cl = clause(line, s);
+    // заголовок записи в начале строки («ДД.ММ.ГГГГ ЧЧ:ММ —», «ЧЧ:ММ —») — время записи, не второе время фразы
+    const hd = /^\s*(?:\d\d\.\d\d\.\d{4}\s+)?\d\d:\d\d\s*(?:—|–|-)\s*/.exec(line);
+    const t = line.slice(Math.max(cl.s, hd && cl.s < hd[0].length ? hd[0].length : cl.s), cl.e);
+    if (timesIn(t).length !== 1) return false;
+    if (/^\s*\?/.test(line.slice(e))) return false;
+    if (PLAN.test(t) || COND_CLAUSE.test(t) || OTHER.test(t) || UNKNOWN.test(t) || /\?|предполож|возможно|результат|ответ/i.test(t)) return false;
+    if (NEG.test(line.slice(cl.s, e).replace(line.slice(s, e), ' '))) return false;
+    // хвост предложения после действия (в т.ч. после «;» и «,»): отрицание, сомнение, «уточнить», план, условие, чужой пациент
+    const tm = /[.!?](?=\s|$)/.exec(line.slice(e)), tail = line.slice(e, tm ? e + tm.index : line.length);
+    if (/отмен[её]н|отмена|не\s+проводил|отложен/i.test(tail) || ERR_REC.test(tail) || NEG.test(tail) || UNKNOWN.test(tail) || UNCERTAIN_WORDS.test(t + ' ' + tail) || PLAN.test(tail) || OTHER.test(tail)) return false;
+    if (/[;,]\s*(?:при|если)\s/i.test(tail)) return false;
+    // остаток предложения (после «;», «,», «—»): результат/ответ/сомнение или вторая отметка времени без своего маркера — не однозначное время события
+    if (/\?|предполож|возможно|результат|ответ/i.test(tail) || timesIn(tail).length > 0) return false;
+    return true;
+  }
   function blocked(g, line, s, e) {
     const sg = segment(line, s), seg = line.slice(sg.s, sg.e), cl = clause(line, s), cls = line.slice(cl.s, cl.e);
     if (g.includes('u') && UNKNOWN.test(seg)) return true;
@@ -458,7 +487,7 @@
     const cre = /скопирован[\wА-Яа-яЁё]*|копи[яию]\s|копипаст[\wА-Яа-яЁё]*/gi;
     while ((m = cre.exec(line))) { const rest = line.slice(m.index); const f = /фактически|исправленному верить|верно\s/i.exec(rest); const cl = clause(line, m.index); copy.push([m.index, f ? m.index + f.index : cl.e]); }
     const wre = /ошибочно\s+(?!скопир)(?:указан[\wА-Яа-яЁё]*|написан[\wА-Яа-яЁё]*|было|записан[\wА-Яа-яЁё]*)?/gi;
-    while ((m = wre.exec(line))) { const rest = line.slice(m.index); const f = /верно\s|исправленному верить|исправлено на/i.exec(rest); if (f) wrong.push([m.index, m.index + f.index]); }
+    while ((m = wre.exec(line))) { const rest = line.slice(m.index); const f = /верно[:\s]|исправленному верить|исправлено на/i.exec(rest); if (f) wrong.push([m.index, m.index + f.index]); }
     return { copy, wrong };
   }
   /*
@@ -488,6 +517,8 @@
   const drugName = w => DRUGS[w] || DRUGS[w.toLowerCase()] || null;
   const tm = (f, val) => (m, c) => { const r = val === undefined ? [] : [{ f: val[0], v: val[1] }]; const d = eventDT(c.line, m.index, c.tz, c.ctx, m.index + m[0].length); if (d) r.push(atField(f, d, m)); return r; };
   const T = (f, v) => () => [{ f, v }];
+  const TIME_LISTS = { crp_samples: 'drawn_at', blood_gases: 'drawn_at', vent_changes: 'at', xrays: 'at' };
+  const isTimeHit = h => /_at$/.test(h.f) || (h.f in TIME_LISTS) || h.f === 'gi_passage_restored';
   /** Время записи (заголовка) не выдаётся за время решения, если решение записано в другом предложении той же записи. */
   function farFromHeader(c, m, d) { const cl = clause(c.line, m.index); return d.end <= cl.s && !/(?:[01]\d|2[0-3]):[0-5]\d/.test(c.line.slice(cl.s, cl.e).replace(/\([^)]*\)/g, '')); }
   /**
@@ -626,6 +657,244 @@
   // формулировки в начале предложения пишутся с заглавной: регистр в правилах этапа 8 не важен
   for (const r of RULES8) { if (!r.re.flags.includes('i')) r.re = new RegExp(r.re.source, r.re.flags + 'i'); RULES.push(r); }
 
+  /*
+   * Этап 3 issue #10 — статус препарата в записи: план / назначено / введено / отменено / не введено.
+   * Это СВЕДЕНИЯ ДЛЯ ВРАЧА, они не входят в случай и не меняют поля словаря. Поля *_given по-прежнему означают то,
+   * что сказано в словаре («назначен», «включён», «введён»), а время фактического введения — только
+   * first_abx_dose_administered_at и подобные поля «…_administered_at».
+   */
+  const MED_RE = new RegExp(LW + '(' + DRUG_ALT + '|иммуноглобулин[а-яё]*|сурфактант[а-яё]*|' + SURF + ')' + RW, 'gi');
+  /*
+   * Статус привязывается к КОНКРЕТНОМУ препарату (ревью ChatGPT к 8622515): предложение делится на части по «,», «;»,
+   * «а», «но», «однако», «затем»; у препарата — статус маркеров своей части. Часть без маркера наследует статус
+   * предложения, только если он в предложении один. Часть без препарата («фактически не вводился») относится к
+   * предыдущей части с препаратом, только если там один препарат; иначе — «не определён». То же для следующего
+   * предложения без препарата. «Начат» — не введение дозы. Таблица — по заголовку («назнач» / «введ»), иначе
+   * «упомянуто». Скопированный и названный ошибочным текст не используется (guardSpans).
+   */
+  const MED_MARK = [
+    ['not_administered', /не\s+вводил[\wА-Яа-яЁё]*|не\s+введ[её]н[\wА-Яа-яЁё]*|не\s+получал[\wА-Яа-яЁё]*|фактически\s+не(?![а-яё])|введ[её]н[оаы]?\s+не\s+был[оаи]?|не\s+был[оаи]?\s+введ[\wА-Яа-яЁё]*/i],
+    ['withheld', /не\s+вводить|не\s+назначать|воздерж[\wА-Яа-яЁё]*/i],
+    ['not_prescribed', /не\s+назнач[\wА-Яа-яЁё]*/i],
+    ['cancelled', /отмен[её]н[\wА-Яа-яЁё]*|отменены|прекращ[её]н[\wА-Яа-яЁё]*|снят[аоы]?\s+с\s/i],
+    ['planned', PLAN],
+    ['administered', /введ[её]н(?:а|о|ы)?(?![а-яё])|вводил(?:ся|ась|ись|и)?(?![а-яё])|получа(?:ет|л|ла|ли)(?![а-яё])/i],
+    ['started', /начат[аыо]?(?![а-яё])|начаты(?![а-яё])/i],
+    ['prescribed', /назнач[\wА-Яа-яЁё]*|лист[\wА-Яа-яЁё]* назначени/i],
+  ];
+  const MED_RANK = Object.fromEntries(MED_MARK.map(([k], i) => [k, i]));
+  const MED_LABEL = { not_administered: 'не введено', withheld: 'указание не вводить', not_prescribed: 'не назначено', cancelled: 'отменено',
+    planned: 'план / условие', administered: 'введено', started: 'начато (введение дозы не подтверждено)', prescribed: 'назначено',
+    mentioned: 'упомянуто', unknown: 'не определён' };
+  /** Маркер с наивысшим приоритетом в тексте части: {status, index (в строке), end} или null. */
+  function medMark(line, s, e) {
+    const t = line.slice(s, e); let best = null;
+    for (const [st, re] of MED_MARK) {
+      const m = new RegExp(re.source, re.flags.replace('g', '')).exec(t);
+      if (m && (!best || MED_RANK[st] < MED_RANK[best.status])) best = { status: st, index: s + m.index, end: s + m.index + m[0].length };
+    }
+    return best;
+  }
+  /** Предложения строки: «.», «!», «?» + пробел/конец (не между цифрами, не «мг.», «в/в.» перед строчной). */
+  function sentences(line) {
+    const out = []; let s = 0; const re = /[.!?](?=\s|$)/g; let m;
+    while ((m = re.exec(line))) {
+      if (/\d/.test(line[m.index - 1] || '') && /\d/.test(line[m.index + 2] || '')) continue;
+      if (/^\s+[а-яё]/.test(line.slice(m.index + 1))) continue; // сокращение: «рт. ст.», «в/в. медленно»
+      out.push({ s, e: m.index }); s = m.index + 1;
+    }
+    if (s < line.length) out.push({ s, e: line.length });
+    return out;
+  }
+  const UNIT_SPLIT = /[,;]|\s(?:а|но|однако|затем)\s/gi;
+  function units(line, sn) {
+    const out = []; let s = sn.s; const t = line.slice(sn.s, sn.e); UNIT_SPLIT.lastIndex = 0; let m;
+    while ((m = UNIT_SPLIT.exec(t))) { out.push({ s, e: sn.s + m.index }); s = sn.s + m.index + m[0].length; }
+    out.push({ s, e: sn.e });
+    return out;
+  }
+  function medicationEvents(text, tz) {
+    const out = []; let table = null;
+    for (const rec of records(text)) {
+      const line = rec.line;
+      // таблица: блок строк с «|»; вид — по заголовку
+      if (/\|/.test(line)) { if (!table) { table = { kind: /назнач/i.test(line) ? 'prescribed' : /введ/i.test(line) ? 'administered' : 'mentioned' }; continue; } }
+      else table = null;
+      const spans = guardSpans(line);
+      let prev = null; // события предыдущего предложения этой строки (для «Фактически не вводился.»)
+      for (const sn of sentences(line)) {
+        const us = units(line, sn).map(u => {
+          const drugs = []; MED_RE.lastIndex = 0; let m; const t = line.slice(u.s, u.e);
+          while ((m = MED_RE.exec(t))) {
+            const at = u.s + m.index;
+            if (inSpan(spans.copy, at) || inSpan(spans.wrong, at)) continue; // скопированное и ошибочное — не источник
+            drugs.push({ raw: m[1], index: at });
+          }
+          return Object.assign(u, { drugs, other: OTHER.test(t), mark: medMark(line, u.s, u.e) });
+        });
+        if (COND_CLAUSE.test(line.slice(sn.s, sn.e))) for (const u of us) if (u.drugs.length) u.mark = { status: 'planned', index: u.s, end: u.s };
+        const sentStatuses = [...new Set(us.filter(u => u.mark).map(u => u.mark.status))];
+        const evs = [];
+        let lastDrugUnit = null;
+        for (const u of us) {
+          if (!u.drugs.length) {
+            // часть без препарата уточняет предыдущую часть с препаратом
+            if (u.mark && lastDrugUnit) {
+              if (lastDrugUnit.evs.length === 1) Object.assign(lastDrugUnit.evs[0], { status: u.mark.status, mark: u.mark, carried: true });
+              else for (const e of lastDrugUnit.evs) Object.assign(e, { status: 'unknown', mark: null, ambiguous: 'уточнение без названия препарата относится к нескольким препаратам' });
+            }
+            continue;
+          }
+          if (u.other) { lastDrugUnit = { evs: [] }; continue; } // мать, другой ребёнок
+          let st, mk = u.mark;
+          if (mk) st = mk.status;
+          else if (table) { st = table.kind; mk = null; }
+          else if (sentStatuses.length === 1) { mk = us.find(x => x.mark).mark; st = mk.status; }
+          else if (sentStatuses.length > 1) { st = 'unknown'; mk = null; }
+          else st = 'mentioned';
+          lastDrugUnit = { evs: u.drugs.map(d => ({ d, u, status: st, mark: mk, ambiguous: st === 'unknown' ? 'в предложении несколько статусов, у этого препарата своего нет' : null })) };
+          evs.push(...lastDrugUnit.evs);
+        }
+        // предложение без препарата, но со статусом — уточняет предыдущее предложение с одним препаратом
+        if (!evs.length && prev && prev.length && sentStatuses.length) {
+          const mk = us.find(x => x.mark).mark;
+          if (prev.length === 1 && sentStatuses.length === 1) Object.assign(prev[0], { status: mk.status, mark: mk, carried: true });
+          else for (const e of prev) Object.assign(e, { status: 'unknown', mark: null, ambiguous: 'следующее предложение без названия препарата относится к нескольким препаратам' });
+        }
+        if (evs.length) { prev = evs; out.push({ line, rec, sn, evs }); }
+      }
+    }
+    const res = [];
+    for (const blk of out) for (const e of blk.evs) {
+      const { line, rec, sn } = blk;
+      const drug = drugName(e.d.raw) || e.d.raw.toLowerCase().replace(/(иммуноглобулин|сурфактант)[а-яё]*/, '$1');
+      // время — только у маркера введения этого препарата и только своё время события
+      let at = null;
+      if (e.status === 'administered' && e.mark) { const d = eventDT(line, e.mark.index, tz, null, e.mark.end); if (d && d.basis === 'event_time') at = d.value; }
+      const r = { drug, status: e.status, status_label: MED_LABEL[e.status], at,
+        fragment: { text: line.slice(sn.s, sn.e).trim(), start: rec.start + sn.s + (line.slice(sn.s, sn.e).length - line.slice(sn.s, sn.e).trimStart().length), end: rec.start + sn.s + line.slice(sn.s, sn.e).trimEnd().length } };
+      if (e.ambiguous) r.note = e.ambiguous;
+      res.push(r);
+    }
+    return res;
+  }
+
+  /*
+   * Этап 6 issue #10 — табличные данные: газы крови, настройки ИВЛ, рентгенограммы.
+   * Таблица = строка-заголовок с «|» и следующие строки с тем же числом ячеек. Колонки узнаются по заголовку.
+   * Строка берётся, только если в ней есть своя дата и время (время забора / исследования — время события).
+   * Защиты: единица pCO2 в кПа — не извлекается (пересчёта нет); значения вне физиологически возможного диапазона —
+   * не извлекаются; скопированные строки — не источник. Изменения ИВЛ из таблицы вычисляются по соседним строкам
+   * и помечаются «вычислено из таблицы» — подтверждает врач.
+   */
+  /*
+   * Таблицы (ревью ChatGPT к 2177b19). Строго:
+   *  - газы крови → blood_gases только при ЯВНОЙ единице мм рт. ст. в заголовке pCO2 и ЯВНОМ артериальном источнике
+   *    (подпись таблицы или ячейка «проба/кровь»); венозная/капиллярная/неуказанная — не paco2_mmhg. Физиологических
+   *    диапазонов нет (не утверждены): значение передаётся как записано, только после поэлементного подтверждения;
+   *  - смысл колонки времени: «время забора» / «время исследования» → event_time; общая «Дата/время» → unknown;
+   *    «время результата» не подменяет время забора (газы не извлекаются);
+   *  - изменения ИВЛ по разнице строк НЕ передаются в vent_changes (это изменение между наблюдениями, а не действие
+   *    в момент второй строки) — только наблюдения вне словаря (table_observations), с обеими строками и интервалом;
+   *    FiO2 по времени — там же, как записано, без пересчёта и без изменения fio2 стабилизации;
+   *  - рентген: модальность только из ячейки исследования (УЗИ/КТ/МРТ — нет), план — не факт, отрицания учитываются;
+   *  - повтор колонки одного смысла — таблица неоднозначна и не разбирается (предупреждение).
+   */
+  const COL = [
+    ['at', /^(?:дата\s*(?:и|\/)?\s*время(?:\s+(забора|исследования|результата|изменения|записи))?|время(?:\s+(забора|исследования|результата|изменения|записи))?|дата|(забор)|(выполнено))$/i],
+    ['ph', /^p[hн]$/i],
+    ['paco2', /^(?:p?a?co2|ра?со2|р?асо2|pco2|рсо2|раco2|pаco2)(?:\s*,?\s*(мм\s*рт\.?\s*ст\.?|кпа|kpa))?$/i],
+    ['pip', /^pip(?:\s*,?\s*см\s*(?:h2o|н2о|вод\.?\s*ст\.?))?$/i],
+    ['peep', /^peep(?:\s*,?\s*см\s*(?:h2o|н2о|вод\.?\s*ст\.?))?$/i],
+    ['fio2', /^fio2(?:\s*,?\s*(доля|%))?$/i],
+    ['rate', /^(?:частота|чд|f)(?:\s*,?\s*(?:\/мин|в\s*мин))?$/i],
+    ['mode', /^режим(?:\s+ивл)?$/i],
+    ['sample', /^(?:проба|кровь|образец|источник)$/i],
+    ['study', /^(?:исследование|рентген\S*|вид исследования)$/i],
+    ['position', /^положение$/i],
+    ['reason', /^(?:показание|причина|экстренно\s*\/\s*планово|срочность)$/i],
+    ['result', /^(?:заключение|результат|описание)$/i],
+  ];
+  const cells = l => l.split('|').map(x => x.trim());
+  const AT_KIND = u => (/забор/i.test(u) ? 'draw' : /исследован|выполнено/i.test(u) ? 'study' : /результат/i.test(u) ? 'result' : /изменени/i.test(u) ? 'change' : /записи/i.test(u) ? 'record' : 'generic');
+  const cellNum = cell => (/^-?\d+(?:[.,]\d+)?$/.test((cell || '').trim()) ? +cell.trim().replace(',', '.') : NaN);
+  const XRAY = /рентген|\brg\b|r-?графи|рентгеногр/i, NOT_XRAY = /узи|\bуз\b|ультразв|\bкт\b|компьютерн|мрт|магнитно/i;
+  const PLAN_ROW = /план(?:ируется|ово\s+на|\s+на)|назнач(?:ен|ено|ить)|запланир|будет\s+выполн|выполнить|не\s+выполн|отмен[её]н|отмена|не\s+проводил|не\s+сделан|отложен|не\s+состоял/i;
+  /** Источник пробы: только однозначно артериальная; отрицание («не артериальная»), противоречие и неизвестность → не артериальная. */
+  const SRC = t => { t = String(t || ''); if (!t.trim()) return null; const neg = /(?:^|[^а-яё])не\s*-?\s*артериальн|неартериальн/i.test(t), art = /артериальн|артер/i.test(t.replace(/(?:^|[^а-яё])не\s*-?\s*артериальн\S*/gi, ' ')), non = /вен|капил|смешанн|неизвест|неопредел|не\s+указан/i.test(t); return neg || non ? (art && !neg ? 'conflict' : 'nonarterial') : art ? 'arterial' : 'nonarterial'; };
+  function tableHits(text, tz, info) {
+    const recs = records(text), out = [];
+    for (let i = 0; i < recs.length; i++) {
+      const hc = cells(recs[i].line); if (hc.length < 2 || !/\|/.test(recs[i].line)) continue;
+      if (i > 0 && /\|/.test(recs[i - 1].line)) continue; // не заголовок: продолжение таблицы
+      const map = {}, unit = {}, dup = [];
+      hc.forEach((h, k) => { for (const [key, re] of COL) { const m = re.exec(h); if (m) { if (key in map) dup.push(key); else { map[key] = k; unit[key] = (m.slice(1).find(Boolean) || '').toLowerCase(); } break; } } });
+      if (!('at' in map) || Object.keys(map).length < 2) continue;
+      const rows = [];
+      let j = i + 1;
+      for (; j < recs.length && /\|/.test(recs[j].line); j++) {
+        const c = cells(recs[j].line);
+        const copied = /скопир|копи[яи]/i.test(recs[j].line);
+        const t = c.length === hc.length ? timesIn(c[map.at]).find(x => x.date) : null;
+        rows.push({ c, ok: c.length === hc.length && !copied && !!t, copied, at: t ? `${t.date}T${t.time}${tz}` : null, start: recs[j].start, end: recs[j].start + recs[j].line.length, line: recs[j].line });
+      }
+      if (dup.length) { info.warnings.push(`таблица (строка «${recs[i].line.slice(0, 60)}»): повторяется колонка ${[...new Set(dup)].join(', ')} — таблица не разобрана`); continue; }
+      const atKind = AT_KIND(unit.at || hc[map.at]);
+      // подпись таблицы: до двух строк выше заголовка
+      // подпись — только строки НАД заголовком и не строки другой таблицы; чужая секция («|») подпись не даёт
+      const caption = recs.slice(Math.max(0, i - 2), i).map(r => r.line).filter(l => !/\|/.test(l)).join(' ');
+      const capSrc = /артериальн|венозн|капилляр|смешанн/i.test(caption) ? SRC(caption) : null;
+      const planCap = /план\s+обследовани|план\s+исследовани|назначени/i.test(caption);
+      for (const r of rows) {
+        if (!r.ok) continue;
+        // газы крови
+        if ('ph' in map && 'paco2' in map && /мм\s*рт/.test(unit.paco2 || '') && atKind !== 'result') {
+          const cell = 'sample' in map ? String(r.c[map.sample] || '').trim() : '';
+          const src = cell ? SRC(cell) : capSrc; // конкретная проба важнее подписи; непустая ячейка не наследует подпись
+          const ph = cellNum(r.c[map.ph]), pc = cellNum(r.c[map.paco2]);
+          if (src === 'arterial' && !isNaN(ph) && !isNaN(pc))
+            out.push({ f: 'blood_gases', tbl: true, v: { drawn_at: r.at, ph, paco2_mmhg: pc }, start: r.start, end: r.end, list: 'blood_gases',
+              tb: atKind === 'draw' ? 'event_time' : 'unknown', ts: atKind === 'draw' ? 'колонка «время забора» таблицы' : 'общая колонка даты/времени таблицы — не доказывает время забора' });
+        }
+        // рентгенограммы: модальность — только из ячейки исследования
+        if ('study' in map && XRAY.test(r.c[map.study]) && !NOT_XRAY.test(r.c[map.study])) {
+          const all = r.c.join(' ');
+          if (planCap || PLAN_ROW.test(all)) continue;
+          if ('result' in map && !String(r.c[map.result] || '').trim()) continue; // заключения нет → выполнение исследования не доказано // план / назначение / «не выполнено» — не факт исследования
+          const pos = 'position' in map ? r.c[map.position] : r.c[map.study];
+          const position = /не\s+(?:в\s+)?(?:вертик|латер|горизонт|на\s+боку|лёжа|лежа)/i.test(pos) ? null
+            : /вертик/i.test(pos) ? 'vertical' : /латер|на боку/i.test(pos) ? 'lateral' : /горизонт|лёжа|лежа/i.test(pos) ? 'horizontal' : null;
+          const rs = 'reason' in map ? r.c[map.reason] : '';
+          const reason = /не\s+(?:экстрен|срочн|планов)/i.test(rs) ? null : /экстрен|срочн/i.test(rs) ? 'urgent' : /планов|контрол/i.test(rs) ? 'planned' : null;
+          out.push({ f: 'xrays', tbl: true, v: { at: r.at, position, reason, result: 'result' in map ? r.c[map.result] : null }, start: r.start, end: r.end, list: 'xrays',
+            tb: atKind === 'study' ? 'event_time' : 'unknown', ts: atKind === 'study' ? 'колонка «время исследования» таблицы' : 'общая колонка даты/времени таблицы — не доказывает время исследования' });
+        }
+      }
+      // ИВЛ / FiO2 по времени: наблюдения вне словаря; изменение — только между соседними пригодными строками
+      const VP = { pip: 'PIP', peep: 'PEEP', fio2: 'FiO2', rate: 'Частота' };
+      const vkeys = Object.keys(VP).filter(k => k in map);
+      if (vkeys.length) {
+        const obs = rows.map(r => r.ok ? { at: r.at, time_basis: atKind === 'change' ? 'event_time' : 'unknown', mode: 'mode' in map ? r.c[map.mode] : null,
+          values: Object.fromEntries(vkeys.map(k => [VP[k], { value: cellNum(r.c[map[k]]), written: r.c[map[k]], unit: k === 'fio2' ? (unit.fio2 || null) : null }])),
+          fragment: { text: r.line, start: r.start, end: r.end } } : null);
+        for (const o of obs) if (o) info.observations.push(Object.assign({ kind: 'ventilation' }, o));
+        for (let k = 1; k < obs.length; k++) {
+          const a = obs[k - 1], b = obs[k];
+          if (!a || !b) continue;                          // пропуск, копия, неполная строка между — не сравнивать через неё
+          if (!(a.at < b.at)) continue;                    // обратное или одинаковое время
+          if ((a.mode || '') !== (b.mode || '')) continue; // смена режима/эпизода ИВЛ
+          for (const k2 of vkeys) {
+            const x = a.values[VP[k2]], y = b.values[VP[k2]];
+            if (isNaN(x.value) || isNaN(y.value) || x.value === y.value) continue;
+            info.changes.push({ kind: 'ventilation_change', parameter: VP[k2], from: x.written, to: y.written, unit: x.unit,
+              between: [a.at, b.at], note: 'изменение между наблюдениями; время действия врача неизвестно (в интервале)', fragments: [a.fragment, b.fragment] });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
   /**
    * extract(text, {tz, documentId}) → {version, document_id, tz, candidates[], warnings[]}
    * Кандидат: {id, field, value | timeline, alternatives?, fragment, start, end, fragments[], status:'не подтверждено',
@@ -663,18 +932,38 @@
           const out = rule.special ? special(rule.special, m, c) : rule.emit(m, c);
           const old = inSpan(spans.wrong, m.index);
           for (const o of out) {
+            if (o.v === null && /_at$/.test(o.f)) continue; // недопустимая календарная дата/время
             const s = rec.start + (o.s !== undefined ? o.s : m.index);
             const e = rec.start + (o.e !== undefined ? o.e : m.index + m[0].length);
             if (UNCERTAIN_FIELDS.test(o.f) && uncertain(line, m.index, m.index + m[0].length, o.f)) continue; // предварительное, под вопросом, исключить
             const hit = Object.assign({}, o, { start: s, end: Math.max(e, s + 1), list: rule.list || null });
+            if (CRITICAL.test(o.f) && !/_at$/.test(o.f) && !UNCERTAIN_FIELDS.test(o.f)) { const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e + 1);
+              if (/\?/.test(ct) || UNCERTAIN_WORDS.test(ct) || /(?:^|[.;]\s*)уточнить/i.test(line.slice(cl.e))) Object.assign(hit, { doubt: true, note: (o.note ? o.note + '; ' : '') + 'в записи сомнение («?», «уточнить» и т. п.) — требует проверки' }); }
+            if (o.f === 'birth_weight_g' && typeof o.v === 'number' && (o.v < BW_MIN || o.v > BW_MAX)) Object.assign(hit, { out_of_range: true, note: (hit.note ? hit.note + '; ' : '') + `масса при рождении вне диапазона правдоподобия ${BW_MIN}–${BW_MAX} г — требует проверки` });
+            // тип времени обязателен у каждого временного значения; не определён правилом → unknown (не event_time)
+            // явные дата и время сразу после глагола действия в той же фразе — время события, если во фразе одно время,
+            // нет плана/условия, отрицания, неопределённости, другого пациента (разрешено рецензентом 26.11, ответ 2)
+            if (isTimeHit(hit) && !hit.tb && rule.inline && inlineEvent(line, m.index, m.index + m[0].length)) { hit.tb = 'event_time'; hit.ts = 'явные дата и время сразу после действия в той же фразе'; }
+            if (isTimeHit(hit) && !hit.tb) { hit.tb = 'unknown'; hit.ts = 'тип времени не определён (правило без привязки времени)'; }
             if (old) superseded.push(hit); else hits.push(hit);
           }
         }
       }
     }
+    const tinfo = { warnings: [], observations: [], changes: [] };
+    for (const th of tableHits(text, tz, tinfo)) hits.push(th);
     // одинаковые значения одного поля из пересекающихся фрагментов (старое и новое правило) — одно попадание
     const key = h => h.f + '|' + JSON.stringify(h.v !== undefined ? h.v : h.obs);
-    for (let i = hits.length - 1; i >= 0; i--) if (hits.some((x, j) => j < i && key(x) === key(hits[i]) && x.start < hits[i].end && hits[i].start < x.end)) hits.splice(i, 1);
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const j = hits.findIndex((x, k) => k < i && key(x) === key(hits[i]) && x.start < hits[i].end && hits[i].start < x.end);
+      if (j < 0) continue;
+      // дедуп не теряет тип времени: типизированное значение важнее unknown; разные известные типы → unknown
+      const a = hits[j], b = hits[i];
+      // фрагмент — объединение, чтобы цитата содержала и явное время, и событие
+      if (b.tb === 'event_time' && a.tb !== 'event_time') { a.start = Math.min(a.start, b.start); a.end = Math.max(a.end, b.end); }
+      if (a.tb !== b.tb) { if (!a.tb || a.tb === 'unknown') { a.tb = b.tb; a.ts = b.ts; } else if (b.tb && b.tb !== 'unknown') { a.tb = 'unknown'; a.ts = 'противоречивый тип времени в совпадающих фрагментах'; } }
+      hits.splice(i, 1);
+    }
     // значение, прямо названное ошибочным («ошибочно указано X, верно Y»), убирается и в других местах
     for (let i = hits.length - 1; i >= 0; i--) if (superseded.some(x => x.f === hits[i].f && JSON.stringify(x.v) === JSON.stringify(hits[i].v) && x.v !== undefined)) hits.splice(i, 1);
     // группировка по полю
@@ -693,27 +982,43 @@
         const c = Object.assign(base, { timeline, fragment: timeline[0].fragment.text, start: timeline[0].fragment.start, end: timeline[0].fragment.end, fragments: timeline.map(t => t.fragment) });
         if (values.length === 1 && timeline.length === 1) c.value = timeline[0].v; // одно наблюдение — обычное значение
         else c.note = 'Несколько наблюдений во времени. Движок принимает одно значение — выбирает врач; автоматического выбора нет.';
+        // тип времени наблюдений — отдельным массивом (форма timeline этапа 7 не меняется)
+        if (hs.some(h => h.tb)) { c.timeline_basis = hs.map(h => ({ at: h.obs.at, time_basis: h.tb || null, time_source: h.ts || null }));
+          if (hs.some(h => h.tb === 'document_time' || h.tb === 'unknown')) { c.critical = true; c.note = (c.note ? c.note + ' ' : '') + 'Время части наблюдений — время записи врача, а не доказанное время события: подтвердите или исправьте.'; } }
         candidates.push(c); continue;
       }
       if (hs[0].list) {
         const items = []; const frs = [];
         for (const h of hs) if (!items.some(x => same(x, h.v))) { items.push(h.v); frs.push(frag(h)); }
-        candidates.push(Object.assign(base, { value: items, fragment: frs[0].text, start: frs[0].start, end: frs[0].end, fragments: frs })); continue;
+        const lc = Object.assign(base, { value: items, fragment: frs[0].text, start: frs[0].start, end: frs[0].end, fragments: frs });
+        if (hs.some(h => h.note)) { lc.critical = true; lc.note = [...new Set(hs.filter(h => h.note).map(h => h.note))].join(' '); }
+        const tbs = hs.filter(h => h.tb).map(h => h.tb);
+        // поэлементно: индекс элемента в value, его цитата и смещения — чтобы подтверждение врача было привязано
+        // к конкретному времени и цитате, а не ко всему списку одним основанием (ревью цикла 16:30, issue #10)
+        if (tbs.length) { lc.time_basis_items = hs.filter(h => h.tb).map(h => { const i = items.findIndex(x => same(x, h.v)); return Object.assign({ value: h.v, time_basis: h.tb, time_source: h.ts, index: i, fragment: text.slice(h.start, h.end), start: h.start, end: h.end }, h.tbl ? { from_table: true } : {}); }); if (tbs.includes('document_time') || tbs.includes('unknown')) { lc.critical = true; lc.note = 'В части элементов время — время записи врача, а не доказанное время события: подтвердите или исправьте.'; } }
+        candidates.push(lc); continue;
       }
       const distinct = [];
-      for (const h of hs) { const d = distinct.find(x => same(x.v, h.v)); if (d) d.frs.push(frag(h)); else distinct.push({ v: h.v, frs: [frag(h)], note: h.note }); }
+      for (const h of hs) { const d = distinct.find(x => same(x.v, h.v)); if (d) { d.frs.push(frag(h)); if (h.tb === 'event_time') { d.tb = 'event_time'; d.ts = h.ts; } } else distinct.push({ v: h.v, frs: [frag(h)], note: h.note, tb: h.tb, ts: h.ts }); }
       const c = Object.assign(base, { value: distinct[0].v, fragment: distinct[0].frs[0].text, start: distinct[0].frs[0].start, end: distinct[0].frs[0].end, fragments: distinct[0].frs });
       if (distinct[0].note) c.note = distinct[0].note;
+      // тип времени (этап 2 issue #10): время записи ≠ время события; такое значение — только с отдельным подтверждением врача
+      if (distinct.some(d => d.tb)) {
+        if (distinct.length === 1) { c.time_basis = distinct[0].tb; c.time_source = distinct[0].ts; }
+        if (distinct.some(d => d.tb === 'document_time' || d.tb === 'unknown')) { c.critical = true; c.note = (c.note ? c.note + ' ' : '') + 'Время записи врача или время неизвестного типа, а не доказанное время события: подтвердите явно, что это время события, или исправьте. До подтверждения интервалы по нему не считаются.'; }
+      }
       if (/^(gentamicin|benzylpenicillin|metronidazole)_given$/.test(f)) c.note = (c.note ? c.note + ' ' : '') + 'Поле означает «назначен / включён в терапию»; факт и время введения подтверждаются отдельно.';
       if (distinct.length > 1) {
-        c.alternatives = distinct.map(d => ({ value: d.v, fragments: d.frs }));
+        c.alternatives = distinct.map(d => Object.assign({ value: d.v, fragments: d.frs }, d.tb ? { time_basis: d.tb, time_source: d.ts } : {}));
         delete c.value; c.note = 'В тексте разные значения. Выбирает врач.';
       }
       candidates.push(c);
     }
     candidates.sort((a, b) => a.start - b.start);
     candidates.forEach((c, i) => { c.id = 'c' + (i + 1); });
-    return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: opts.warnings ? opts.warnings.slice() : [] };
+    return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings), medication_events: medicationEvents(text, tz),
+      // наблюдения из таблиц вне клинического словаря: в случай не входят, только для сведения врача
+      table_observations: { observations: tinfo.observations, changes: tinfo.changes } };
   }
 
   return { VERSION, extract, CRITICAL, group, records };
