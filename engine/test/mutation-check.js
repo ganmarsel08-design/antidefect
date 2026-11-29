@@ -89,7 +89,11 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'antidefect-mut-'));
 const clean = path.join(tmp, 'clean');
 copyTree(ROOT, clean);
 const base = runTests(clean);
-{ const bv = verdict(base); if (bv.kind !== 'not_caught') { console.error('Исходный код не проходит тесты или прогон аварийный — мутационная проверка не имеет смысла: ' + bv.why); process.exit(2); } }
+const { parseTap, leafNames } = require('./tools/mutation-verdict');
+// штатные пропуски исходного набора фиксируются один раз; в мутантных прогонах число пропусков и состав тестов обязаны совпасть с исходными
+const BASE_TAP = parseTap(base.stdout);
+const VOPT = { allowSkipped: BASE_TAP.skipped === null ? 0 : BASE_TAP.skipped, sameNames: leafNames(BASE_TAP) };
+{ const bv = verdict(base, undefined, { allowSkipped: VOPT.allowSkipped }); if (bv.kind !== 'not_caught') { console.error('Исходный код не проходит тесты или прогон аварийный — мутационная проверка не имеет смысла: ' + bv.why); process.exit(2); } }
 let infra = 0;
 
 let caught = 0;
@@ -98,7 +102,7 @@ MUTATIONS.forEach(([name, edits], i) => {
   copyTree(clean, dir);
   for (const [file, fn] of edits) { const p = path.join(dir, file); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); }
   const r = runTests(dir);
-  const v = verdict(r);
+  const v = verdict(r, undefined, VOPT);
   if (v.kind === 'caught') caught++; else if (v.kind === 'infra') infra++;
   console.log(`${String(i + 1).padStart(2)}. ${v.kind === 'caught' ? 'поймана' : v.kind === 'infra' ? 'АВАРИЯ ПРОГОНА (не засчитана)' : 'НЕ ПОЙМАНА'} — ${name} (${v.why})`);
 });

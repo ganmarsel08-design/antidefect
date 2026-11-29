@@ -42,7 +42,10 @@ function tapProblems(t, opts) {
   t.top.forEach((e, i) => { if (e.n !== i + 1) p.push('номера записей не подряд: ожидалось ' + (i + 1) + ', получено ' + e.n); });
   if (t.tests === 0) p.push('ни одного теста не выполнено');
   if (t.cancelled > 0) p.push('отменённых тестов: ' + t.cancelled);
-  if (t.skipped > 0 || t.entries.some(e => e.directive === 'SKIP')) p.push('есть пропущенные тесты (skip)');
+  // пропуски допустимы только если их ровно столько, сколько разрешено явно (в полном наборе есть штатные пропуски; в мутантном прогоне их число обязано совпасть с исходным)
+  const allowSkip = opts && typeof opts.allowSkipped === 'number' ? opts.allowSkipped : 0;
+  const skipEntries = t.entries.filter(e => e.directive === 'SKIP').length;
+  if (t.skipped !== allowSkip || skipEntries > allowSkip) p.push(`пропущенных тестов ${t.skipped} (записей SKIP ${skipEntries}), разрешено ${allowSkip}`);
   if (t.todo > 0 || t.entries.some(e => e.directive === 'TODO')) p.push('есть тесты todo');
   if (t.pass + t.fail + t.cancelled + t.skipped + t.todo < t.top.length) p.push('итоги не покрывают записи верхнего уровня');
   if (t.fail !== t.failedEntries.filter(e => e.type !== 'suite').length && t.fail !== t.failedEntries.length) p.push(`«# fail ${t.fail}» не совпадает с числом упавших записей ${t.failedEntries.length}`);
@@ -60,6 +63,10 @@ function verdict(r, expect, opts) {
   const t = parseTap(r.stdout);
   const pr = tapProblems(t, opts);
   if (pr.length) return { kind: 'infra', why: 'TAP не завершён/нарушен: ' + pr.join('; '), tap: t };
+  if (opts.sameNames) { // многомножество названий должно совпасть с исходным прогоном (допускает штатные повторы названий)
+    const a = leafNames(t).slice().sort(), b = opts.sameNames.slice().sort();
+    if (JSON.stringify(a) !== JSON.stringify(b)) return { kind: 'infra', why: `состав тестов отличается от исходного прогона (${a.length} против ${b.length})`, tap: t };
+  }
   if (opts.names) {
     const have = leafNames(t);
     const miss = opts.names.filter(n => !have.includes(n));

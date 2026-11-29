@@ -80,3 +80,15 @@ test('зелёный полный TAP — not_caught; зелёный без пл
   assert.equal(verdict(tap(green, { status: 0 })).kind, 'not_caught');
   assert.equal(verdict(tap(green.replace('1..1\n', ''), { status: 0 })).kind, 'infra');
 });
+test('штатные пропуски: допустимы только в заданном числе; больше или меньше — авария', () => {
+  const sk = GOOD_FAIL.replace('ok 1 - a', 'ok 1 - a # SKIP').replace('# skipped 0', '# skipped 1').replace('# pass 1', '# pass 0');
+  assert.equal(verdict(tap(sk), /цитаты/).kind, 'infra');
+  assert.equal(verdict(tap(sk), /цитаты/, { allowSkipped: 1 }).kind, 'caught');
+  assert.equal(verdict(tap(sk), /цитаты/, { allowSkipped: 2 }).kind, 'infra');
+  assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { allowSkipped: 1 }).kind, 'infra');
+});
+test('состав относительно исходного прогона: пропавший тест — авария, штатный повтор названия допустим', () => {
+  assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { sameNames: ['a', 'проверка цитаты'] }).kind, 'caught');
+  assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { sameNames: ['a', 'проверка цитаты', 'b'] }).kind, 'infra');
+  assert.equal(verdict(tap(GOOD_FAIL), /цитаты/, { sameNames: ['a'] }).kind, 'infra');
+});
