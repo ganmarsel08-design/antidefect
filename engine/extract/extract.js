@@ -988,52 +988,62 @@
           ambiguous.push(`запись «${line.trim().slice(0, 80)}» идёт после ${ctx.last} под заголовком с одной датой (${ctx.date}): возможен переход через полночь, дата не определена — время событий из этой и следующих записей раздела без даты не подставлено, проверьте вручную`);
         } else ctx.last = t;
       }
-      const spans = guardSpans(line);
-      const c = { line, tz, ctx: Object.assign({}, ctx), section, text };
-      for (const rule of RULES) {
-        if (rule.when && !rule.when(line, text)) continue;
-        rule.re.lastIndex = 0; let m;
-        while ((m = rule.re.exec(line))) {
-          if (m[0].length === 0) { rule.re.lastIndex++; continue; }
-          if (inSpan(spans.copy, m.index)) continue; // скопированный фрагмент — не источник
-          if (rule.g && blocked(rule.g, line, m.index, m.index + m[0].length)) continue;
-          const out = rule.special ? special(rule.special, m, c) : rule.emit(m, c);
-          const old = inSpan(spans.wrong, m.index);
-          for (const o of out) {
-            if (o.v === null && /_at$/.test(o.f)) continue; // недопустимая календарная дата/время
-            const s = rec.start + (o.s !== undefined ? o.s : m.index);
-            const e = rec.start + (o.e !== undefined ? o.e : m.index + m[0].length);
-            if (UNCERTAIN_FIELDS.test(o.f) && uncertain(line, m.index, m.index + m[0].length, o.f)) continue; // предварительное, под вопросом, исключить
-            const hit = Object.assign({}, o, { start: s, end: Math.max(e, s + 1), list: rule.list || null });
-            if (CRITICAL.test(o.f) && !/_at$/.test(o.f) && !UNCERTAIN_FIELDS.test(o.f)) { const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e + 1);
-              if (/\?/.test(ct) || UNCERTAIN_WORDS.test(ct) || /(?:^|[.;]\s*)уточнить/i.test(line.slice(cl.e))) Object.assign(hit, { doubt: true, note: (o.note ? o.note + '; ' : '') + 'в записи сомнение («?», «уточнить» и т. п.) — требует проверки' }); }
-            if (o.f === 'birth_weight_g' && typeof o.v === 'number' && (o.v < BW_MIN || o.v > BW_MAX)) Object.assign(hit, { out_of_range: true, note: (hit.note ? hit.note + '; ' : '') + `масса при рождении вне диапазона правдоподобия ${BW_MIN}–${BW_MAX} г — требует проверки` });
-            // тип времени обязателен у каждого временного значения; не определён правилом → unknown (не event_time)
-            // явные дата и время сразу после глагола действия в той же фразе — время события, если во фразе одно время,
-            // нет плана/условия, отрицания, неопределённости, другого пациента (разрешено рецензентом 26.11, ответ 2)
-            if (isTimeHit(hit) && !hit.tb && rule.inline && inlineEvent(line, m.index, m.index + m[0].length)) { hit.tb = 'event_time'; hit.ts = 'явные дата и время сразу после действия в той же фразе'; }
-            // правило этапа 7 берёт время заголовка записи; если в той же части записано своё время события
-            // («кровь на посев взята в 08:25») — значение берётся из него; если время неоднозначно («вчера в 23:40»,
-            // время позже записи) — сведение не выдаётся с временем заголовка, а уходит в предупреждения
-            const lk = rule.list && TIME_LISTS[o.f] && o.v && typeof o.v === 'object' ? TIME_LISTS[o.f] : null; // элемент списка со временем
-            if (((/_at$/.test(o.f) && typeof hit.v === 'string') || (lk && typeof o.v[lk] === 'string')) && !hit.tb && !rule.inline && o.s === undefined) {
-              const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e);
-              const hd = headerDT(line, m.index, c.ctx);
-              const otherTime = timesIn(line).some(t => t.tIndex >= cl.s && t.tIndex < cl.e && !(hd && t.tIndex === hd.tIndex));
-              if (otherTime || RELDAY.test(ct)) {
-                const dash = m[0].indexOf(' — '), ev = dash >= 0 ? m.index + dash + 3 : m.index;
-                const d = eventDT(line, ev, tz, c.ctx, m.index + m[0].length);
-                const cur = lk ? hit.v[lk] : hit.v;
-                if (d && d.value === cur && d.basis === 'event_time') { /* своё время совпадает с заголовком — прежнее поведение (тип не повышается) */ }
-                else if (d && d.basis === 'event_time') Object.assign(hit, { v: lk ? Object.assign({}, hit.v, { [lk]: d.value }) : d.value, tb: d.basis, ts: d.source, start: rec.start + Math.min(d.index, m.index), end: rec.start + Math.max(d.end, m.index + m[0].length) });
-                else { ambiguous.push(`${o.f}: в записи «${ct.trim().slice(0, 80)}» своё время события неоднозначно — время записи не подставлено, решает врач`); continue; }
+      // запись «ЧЧ:ММ — …» под заголовком раздела с одной датой: правила этапа 7 («ДАТА ВРЕМЯ — событие») применяются
+      // к той же строке с датой раздела впереди; цитата — только реальный текст записи. Время — время записи (не event_time).
+      const variants = [[line, 0, false]];
+      if (lt && ctx.ok && ctx.date && !datesIn(line).length) { const [y, mo, d] = ctx.date.split('-'); const pre = `${d}.${mo}.${y} `; variants.push([pre + line.replace(/^\s+/, ''), pre.length - (line.length - line.replace(/^\s+/, '').length), true]); }
+      for (const [vline, P, legacyOnly] of variants) {
+        const line = vline, base = rec.start - P;
+        if (P) REFUSE = { line, start: base, list: refusals };
+        const spans = guardSpans(line);
+        const c = { line, tz, ctx: Object.assign({}, ctx), section, text };
+        for (const rule of RULES) {
+          if (legacyOnly && !rule.re.source.startsWith(DT)) continue;
+          if (rule.when && !rule.when(line, text)) continue;
+          rule.re.lastIndex = 0; let m;
+          while ((m = rule.re.exec(line))) {
+            if (m[0].length === 0) { rule.re.lastIndex++; continue; }
+            if (inSpan(spans.copy, m.index)) continue; // скопированный фрагмент — не источник
+            if (rule.g && blocked(rule.g, line, m.index, m.index + m[0].length)) continue;
+            const out = rule.special ? special(rule.special, m, c) : rule.emit(m, c);
+            const old = inSpan(spans.wrong, m.index);
+            for (const o of out) {
+              if (o.v === null && /_at$/.test(o.f)) continue; // недопустимая календарная дата/время
+              const s = Math.max(rec.start, base + (o.s !== undefined ? o.s : m.index));
+              const e = Math.max(rec.start + 1, base + (o.e !== undefined ? o.e : m.index + m[0].length));
+              if (UNCERTAIN_FIELDS.test(o.f) && uncertain(line, m.index, m.index + m[0].length, o.f)) continue; // предварительное, под вопросом, исключить
+              const hit = Object.assign({}, o, { start: s, end: Math.max(e, s + 1), list: rule.list || null });
+              if (CRITICAL.test(o.f) && !/_at$/.test(o.f) && !UNCERTAIN_FIELDS.test(o.f)) { const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e + 1);
+                if (/\?/.test(ct) || UNCERTAIN_WORDS.test(ct) || /(?:^|[.;]\s*)уточнить/i.test(line.slice(cl.e))) Object.assign(hit, { doubt: true, note: (o.note ? o.note + '; ' : '') + 'в записи сомнение («?», «уточнить» и т. п.) — требует проверки' }); }
+              if (o.f === 'birth_weight_g' && typeof o.v === 'number' && (o.v < BW_MIN || o.v > BW_MAX)) Object.assign(hit, { out_of_range: true, note: (hit.note ? hit.note + '; ' : '') + `масса при рождении вне диапазона правдоподобия ${BW_MIN}–${BW_MAX} г — требует проверки` });
+              // тип времени обязателен у каждого временного значения; не определён правилом → unknown (не event_time)
+              // явные дата и время сразу после глагола действия в той же фразе — время события, если во фразе одно время,
+              // нет плана/условия, отрицания, неопределённости, другого пациента (разрешено рецензентом 26.11, ответ 2)
+              if (isTimeHit(hit) && !hit.tb && rule.inline && inlineEvent(line, m.index, m.index + m[0].length)) { hit.tb = 'event_time'; hit.ts = 'явные дата и время сразу после действия в той же фразе'; }
+              // правило этапа 7 берёт время заголовка записи; если в той же части записано своё время события
+              // («кровь на посев взята в 08:25») — значение берётся из него; если время неоднозначно («вчера в 23:40»,
+              // время позже записи) — сведение не выдаётся с временем заголовка, а уходит в предупреждения
+              const lk = rule.list && TIME_LISTS[o.f] && o.v && typeof o.v === 'object' ? TIME_LISTS[o.f] : null; // элемент списка со временем
+              if (((/_at$/.test(o.f) && typeof hit.v === 'string') || (lk && typeof o.v[lk] === 'string')) && !hit.tb && !rule.inline && o.s === undefined) {
+                const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e);
+                const hd = headerDT(line, m.index, c.ctx);
+                const otherTime = timesIn(line).some(t => t.tIndex >= cl.s && t.tIndex < cl.e && !(hd && t.tIndex === hd.tIndex));
+                if (otherTime || RELDAY.test(ct)) {
+                  const dash = m[0].indexOf(' — '), ev = dash >= 0 ? m.index + dash + 3 : m.index;
+                  const d = eventDT(line, ev, tz, c.ctx, m.index + m[0].length);
+                  const cur = lk ? hit.v[lk] : hit.v;
+                  if (d && d.value === cur && d.basis === 'event_time') { /* своё время совпадает с заголовком — прежнее поведение (тип не повышается) */ }
+                  else if (d && d.basis === 'event_time') Object.assign(hit, { v: lk ? Object.assign({}, hit.v, { [lk]: d.value }) : d.value, tb: d.basis, ts: d.source, start: Math.max(rec.start, base + Math.min(d.index, m.index)), end: base + Math.max(d.end, m.index + m[0].length) });
+                  else { ambiguous.push(`${o.f}: в записи «${ct.trim().slice(0, 80)}» своё время события неоднозначно — время записи не подставлено, решает врач`); continue; }
+                }
               }
+              if (isTimeHit(hit) && !hit.tb) { hit.tb = 'unknown'; hit.ts = P ? 'тип времени не определён; дата — из заголовка раздела' : 'тип времени не определён (правило без привязки времени)'; }
+              if (old) superseded.push(hit); else hits.push(hit);
             }
-            if (isTimeHit(hit) && !hit.tb) { hit.tb = 'unknown'; hit.ts = 'тип времени не определён (правило без привязки времени)'; }
-            if (old) superseded.push(hit); else hits.push(hit);
           }
         }
       }
+      REFUSE = { line: rec.line, start: rec.start, list: refusals };
     }
     const tinfo = { warnings: [], observations: [], changes: [] };
     for (const th of tableHits(text, tz, tinfo)) hits.push(th);
