@@ -163,7 +163,15 @@
    * Возвращает {value, index, end} — фрагмент должен покрывать и событие, и использованное время.
    */
   const RELDAY = /(?:^|[^А-Яа-яЁё])(?:вчера|накануне|позавчера|прошл[а-яё]* ноч[а-яё]*)(?![А-Яа-яЁё])/i;
+  /** Отказы eventDT в текущей записи основного цикла: событие найдено, время не подставлено (для предупреждения врачу). */
+  let REFUSE = null;
   function eventDT(line, idx, tz, ctx, evEnd) {
+    const d = eventDT0(line, idx, tz, ctx, evEnd);
+    if (d === null && REFUSE && REFUSE.line === line && (headerDT(line, idx, ctx) || RELDAY.test(line.slice(clause(line, idx).s, clause(line, idx).e))))
+      REFUSE.list.push({ at: REFUSE.start + idx, cl: clause(line, idx), line });
+    return d;
+  }
+  function eventDT0(line, idx, tz, ctx, evEnd) {
     const h = headerDT(line, idx, ctx), cl = clause(line, idx);
     // «вчера/накануне/позавчера/прошлой ночью» в той же части — дата события не равна дате записи: не угадываем
     if (RELDAY.test(line.slice(cl.s, cl.e))) return null;
@@ -176,7 +184,7 @@
       if (pt && !(pe && pe[0] === pt[0])) {
         // скобка сразу после события («СРБ взят (забор в 09:30)») уточняет само событие: время записи не подставляем
         const e0 = evEnd === undefined ? idx : evEnd;
-        if (!pe && pt[0] >= e0 && pt[0] - e0 <= 20 && !/[,;:—–]/.test(line.slice(e0, pt[0]))) elsewhere = true;
+        if (!pe && ((pt[0] >= e0 && pt[0] - e0 <= 20 && !/[,;:—–]/.test(line.slice(e0, pt[0]))) || pt[0] >= e0)) elsewhere = true; // и любая скобка со временем дальше в том же предложении: к чему относится — не определить
         continue; // время в скобках относится к тому, что в скобках
       }
       if (pe && !(pt && pt[0] === pe[0])) continue; // событие в скобках — только время из тех же скобок
@@ -449,7 +457,8 @@
     }
     if (kind === 'surgeon') {
       const r = [{ f: 'surgeon_consult_status', v: 'done' }, { f: 'surgeon_consult_format', v: m[1] === 'очная' ? 'in_person' : 'remote' }];
-      const d = eventDT(c.line, m.index, c.tz, c.ctx, m.index + m[0].length); if (d) r.push(atField('surgeon_consult_at', d, m));
+      // событие — сама консультация (до двоеточия); время в заключении после двоеточия к ней не привязывается без разбора
+      const d = eventDT(c.line, m.index, c.tz, c.ctx, m.index + m[0].indexOf(':')); if (d) r.push(atField('surgeon_consult_at', d, m));
       const s = L0 + m[0].lastIndexOf(m[3]);
       r.push({ f: /показано/.test(m[3]) ? 'surgeon_conclusion' : 'surgeon_recommendations', v: m[3], s, e: s + m[3].length });
       return r;
@@ -958,8 +967,10 @@
     if (!/^[+-]\d\d:\d\d$/.test(tz || '')) throw new Error('extract: не задан часовой пояс организации (opts.tz, например "+05:00")');
     const hits = [], superseded = [], ambiguous = [];
     const ctx = { date: null, ok: false, last: null }; let section = null;
+    const refusals = [];
     for (const rec of records(text)) {
       const line = rec.line;
+      REFUSE = { line, start: rec.start, list: refusals };
       // контекст: заголовок раздела с одной датой задаёт дату для записей «ЧЧ:ММ —»
       const ds = datesIn(line);
       if (isHeading(line)) {
@@ -1090,6 +1101,17 @@
     }
     candidates.sort((a, b) => a.start - b.start);
     candidates.forEach((c, i) => { c.id = 'c' + (i + 1); });
+    REFUSE = null;
+    // событие найдено, но его время не подставлено (неоднозначно, «вчера», намного раньше записи) и ни одно поле времени
+    // его не покрывает — врач получает предупреждение, а не молчаливый пропуск
+    const timeCands = candidates.filter(c => /_at$/.test(c.field) || c.field in TIME_LISTS);
+    const seenCl = new Set();
+    for (const r of refusals) {
+      if (timeCands.some(c => (c.fragments || [c]).some(f => f.start <= r.at && r.at < f.end))) continue;
+      const ct = r.line.slice(r.cl.s, r.cl.e).trim(); if (seenCl.has(ct)) continue; seenCl.add(ct);
+      if (ambiguous.some(w => w.includes(ct.slice(0, 80)))) continue;
+      ambiguous.push(`в записи «${ct.slice(0, 80)}» найдено событие, но его время неоднозначно (другое время, «вчера», время намного раньше записи или в скобках) — время записи не подставлено, проверьте вручную`);
+    }
     return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings, ambiguous), medication_events: medicationEvents(text, tz),
       // наблюдения из таблиц вне клинического словаря: в случай не входят, только для сведения врача
       table_observations: { observations: tinfo.observations, changes: tinfo.changes } };
