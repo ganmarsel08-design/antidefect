@@ -99,7 +99,7 @@
     let s = 0, e = line.length; const re = /[.;!?](?=\s)/g; let m;
     while ((m = re.exec(line))) {
       if (/\d/.test(line[m.index - 1] || '') && /\d/.test(line[m.index + 2] || '')) continue; // 22. 06 — не граница
-      if (/(?:\s|^)(?:ст|рт|г|мм|в\/в|в\/м)$/.test(line.slice(Math.max(0, m.index - 4), m.index)) && /^\s+[а-яё]/.test(line.slice(m.index + 1))) continue; // «рт. ст. »
+      if (/(?:\s|^)(?:ст|рт|г|мм|в\/в|в\/м)$/.test(line.slice(Math.max(0, m.index - 4), m.index)) && /^\s+(?:[а-яё]|\()/.test(line.slice(m.index + 1))) continue; // «рт. ст. », «мм рт. ст. (забор …)»
       if (m.index < idx) s = m.index + 1; else { e = m.index; break; }
     }
     return { s, e };
@@ -173,7 +173,12 @@
       if (h && t.tIndex === h.tIndex) continue; // сам заголовок записи
       if (FOREIGN_TIME.test(line.slice(Math.max(cl.s, t.index - 40), t.index))) continue;
       const pt = parenAt(line, t.tIndex);
-      if (pt && !(pe && pe[0] === pt[0])) continue; // время в скобках относится к тому, что в скобках
+      if (pt && !(pe && pe[0] === pt[0])) {
+        // скобка сразу после события («СРБ взят (забор в 09:30)») уточняет само событие: время записи не подставляем
+        const e0 = evEnd === undefined ? idx : evEnd;
+        if (!pe && pt[0] >= e0 && pt[0] - e0 <= 20 && !/[,;:—–]/.test(line.slice(e0, pt[0]))) elsewhere = true;
+        continue; // время в скобках относится к тому, что в скобках
+      }
       if (pe && !(pt && pt[0] === pe[0])) continue; // событие в скобках — только время из тех же скобок
       if (t.tIndex < seg.s || t.tIndex >= seg.e) { elsewhere = true; continue; } // время другого действия через запятую
       own.push(t);
@@ -982,15 +987,17 @@
             // правило этапа 7 берёт время заголовка записи; если в той же части записано своё время события
             // («кровь на посев взята в 08:25») — значение берётся из него; если время неоднозначно («вчера в 23:40»,
             // время позже записи) — сведение не выдаётся с временем заголовка, а уходит в предупреждения
-            if (/_at$/.test(o.f) && typeof hit.v === 'string' && !hit.tb && !rule.inline && o.s === undefined) {
+            const lk = rule.list && TIME_LISTS[o.f] && o.v && typeof o.v === 'object' ? TIME_LISTS[o.f] : null; // элемент списка со временем
+            if (((/_at$/.test(o.f) && typeof hit.v === 'string') || (lk && typeof o.v[lk] === 'string')) && !hit.tb && !rule.inline && o.s === undefined) {
               const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e);
               const hd = headerDT(line, m.index, c.ctx);
               const otherTime = timesIn(line).some(t => t.tIndex >= cl.s && t.tIndex < cl.e && !(hd && t.tIndex === hd.tIndex));
               if (otherTime || RELDAY.test(ct)) {
                 const dash = m[0].indexOf(' — '), ev = dash >= 0 ? m.index + dash + 3 : m.index;
                 const d = eventDT(line, ev, tz, c.ctx, m.index + m[0].length);
-                if (d && d.value === hit.v) { /* своё время совпадает с заголовком — прежнее поведение (тип не повышается) */ }
-                else if (d && d.basis === 'event_time') Object.assign(hit, { v: d.value, tb: d.basis, ts: d.source, start: rec.start + Math.min(d.index, m.index), end: rec.start + Math.max(d.end, m.index + m[0].length) });
+                const cur = lk ? hit.v[lk] : hit.v;
+                if (d && d.value === cur && d.basis === 'event_time') { /* своё время совпадает с заголовком — прежнее поведение (тип не повышается) */ }
+                else if (d && d.basis === 'event_time') Object.assign(hit, { v: lk ? Object.assign({}, hit.v, { [lk]: d.value }) : d.value, tb: d.basis, ts: d.source, start: rec.start + Math.min(d.index, m.index), end: rec.start + Math.max(d.end, m.index + m[0].length) });
                 else { ambiguous.push(`${o.f}: в записи «${ct.trim().slice(0, 80)}» своё время события неоднозначно — время записи не подставлено, решает врач`); continue; }
               }
             }
