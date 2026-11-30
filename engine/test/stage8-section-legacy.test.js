@@ -1,0 +1,43 @@
+// Этап 8: записи «ЧЧ:ММ — …» под заголовком раздела с одной датой — правила этапа 7 («ДАТА ВРЕМЯ — событие»)
+// теперь срабатывают и здесь (раньше рентгенограммы, изменения ИВЛ и начало курса АБ молча терялись).
+// Только синтетические данные.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const X = require('../extract/extract.js');
+const ex = t => X.extract(t, { tz: '+05:00' });
+const T = 'Дневник 13.04.2026\n13:30 — рентгенография в горизонтальном положении: пневматоз кишечника.\n14:20 — PIP снижен с 18 до 16 см H2O.\n15:00 — первая доза антибиотиков: ампициллин, гентамицин.';
+
+test('рентгенограмма, ИВЛ, начало курса — найдены, дата из заголовка раздела, время — не event_time', () => {
+  const r = ex(T);
+  const g = f => r.candidates.find(c => c.field === f);
+  assert.equal(g('xrays').value[0].at, '2026-04-13T13:30+05:00');
+  assert.deepEqual(g('vent_changes').value, [{ at: '2026-04-13T14:20+05:00', parameter: 'PIP', from: 18, to: 16 }]);
+  assert.equal(g('abx_course_started_at').value, '2026-04-13T15:00+05:00');
+  for (const f of ['xrays', 'vent_changes']) for (const i of g(f).time_basis_items) { assert.notEqual(i.time_basis, 'event_time'); assert.match(i.time_source, /заголовка раздела/); }
+  assert.notEqual(g('abx_course_started_at').time_basis, 'event_time');
+});
+
+test('цитаты — только реальный текст записи (без подставленной даты)', () => {
+  const r = ex(T);
+  for (const c of r.candidates) for (const f of c.fragments || [c]) assert.equal(T.slice(f.start, f.end), f.text, c.field);
+  assert.ok(!r.candidates.some(c => (c.fragments || [c]).some(f => /13\.04\.2026 1[345]/.test(f.text))));
+});
+
+test('после перехода через полночь дата раздела не подставляется (предупреждение, как и раньше)', () => {
+  const r = ex('Дневник 13.04.2026\n23:30 — Осмотр.\n00:30 — рентгенография в горизонтальном положении: пневматоз кишечника.');
+  assert.equal(r.candidates.find(c => c.field === 'xrays'), undefined);
+  assert.ok(r.warnings.some(w => /переход через полночь/.test(w)));
+});
+
+test('своё время в записи раздела — не время записи: либо своё, либо предупреждение', () => {
+  const r = ex('Дневник 13.04.2026\n14:20 — PIP снижен с 18 до 16 см H2O в 13:20.');
+  const c = r.candidates.find(x => x.field === 'vent_changes');
+  assert.ok(!c || !JSON.stringify(c.value).includes('T14:20'));
+  assert.ok(c || r.warnings.some(w => /неоднозначн/.test(w)));
+});
+
+test('запись с полной датой не обрабатывается дважды', () => {
+  const r = ex('Дневник 13.04.2026\n13.04.2026 13:30 — рентгенография в горизонтальном положении: пневматоз кишечника.');
+  assert.equal(r.candidates.find(c => c.field === 'xrays').value.length, 1);
+});
