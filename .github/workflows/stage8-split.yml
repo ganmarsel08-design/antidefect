@@ -66,6 +66,8 @@ jobs:
         with: { node-version: '20' }
       - name: Генератор эквивалентности совпадает с эталоном
         run: node engine/test/tools/build-stage8eq.js --check
+      - name: Матрица 249 значений 13a21b3 ↔ кандидат (поэлементно, ноль неожиданных)
+        run: node engine/test/tools/matrix-249.js --check
       - name: Все тесты, кроме трёх замороженных файлов этапа 7 (их выполняет legacy-control)
         run: |
           set -uo pipefail

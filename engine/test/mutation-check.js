@@ -82,7 +82,7 @@ function runTests(dir) {
     files = files.filter(f => !FROZEN.includes(f));
   }
   files = files.map(f => path.join('engine', 'test', f));
-  return spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { cwd: dir, encoding: 'utf8', timeout: 1500000, env: Object.assign({}, process.env, { NODE_TEST_CONTEXT: undefined }) });
+  return spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { cwd: dir, encoding: 'utf8', timeout: 1500000, env: Object.assign({}, process.env, { NODE_TEST_CONTEXT: undefined, ANTIDEFECT_GIT_ROOT: ROOT }) });
 }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'antidefect-mut-'));
