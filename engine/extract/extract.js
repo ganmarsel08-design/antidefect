@@ -162,8 +162,11 @@
    * 5) Время, к которому относится «назначена в», «после …», «через …», «ошибочно», событием не считается.
    * Возвращает {value, index, end} — фрагмент должен покрывать и событие, и использованное время.
    */
+  const RELDAY = /(?:^|[^А-Яа-яЁё])(?:вчера|накануне|позавчера|прошл[а-яё]* ноч[а-яё]*)(?![А-Яа-яЁё])/i;
   function eventDT(line, idx, tz, ctx, evEnd) {
     const h = headerDT(line, idx, ctx), cl = clause(line, idx);
+    // «вчера/накануне/позавчера/прошлой ночью» в той же части — дата события не равна дате записи: не угадываем
+    if (RELDAY.test(line.slice(cl.s, cl.e))) return null;
     const own = []; const pe = parenAt(line, idx), seg = commaSeg(line, idx); let elsewhere = false;
     for (const t of timesIn(line)) {
       if (t.tIndex < cl.s || t.tIndex >= cl.e) continue;
@@ -937,7 +940,7 @@
     if (typeof text !== 'string') throw new TypeError('extract: нужен текст');
     const tz = opts.tz;
     if (!/^[+-]\d\d:\d\d$/.test(tz || '')) throw new Error('extract: не задан часовой пояс организации (opts.tz, например "+05:00")');
-    const hits = [], superseded = [];
+    const hits = [], superseded = [], ambiguous = [];
     const ctx = { date: null, ok: false, last: null }; let section = null;
     for (const rec of records(text)) {
       const line = rec.line;
@@ -976,6 +979,21 @@
             // явные дата и время сразу после глагола действия в той же фразе — время события, если во фразе одно время,
             // нет плана/условия, отрицания, неопределённости, другого пациента (разрешено рецензентом 26.11, ответ 2)
             if (isTimeHit(hit) && !hit.tb && rule.inline && inlineEvent(line, m.index, m.index + m[0].length)) { hit.tb = 'event_time'; hit.ts = 'явные дата и время сразу после действия в той же фразе'; }
+            // правило этапа 7 берёт время заголовка записи; если в той же части записано своё время события
+            // («кровь на посев взята в 08:25») — значение берётся из него; если время неоднозначно («вчера в 23:40»,
+            // время позже записи) — сведение не выдаётся с временем заголовка, а уходит в предупреждения
+            if (/_at$/.test(o.f) && typeof hit.v === 'string' && !hit.tb && !rule.inline && o.s === undefined) {
+              const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e);
+              const hd = headerDT(line, m.index, c.ctx);
+              const otherTime = timesIn(line).some(t => t.tIndex >= cl.s && t.tIndex < cl.e && !(hd && t.tIndex === hd.tIndex));
+              if (otherTime || RELDAY.test(ct)) {
+                const dash = m[0].indexOf(' — '), ev = dash >= 0 ? m.index + dash + 3 : m.index;
+                const d = eventDT(line, ev, tz, c.ctx, m.index + m[0].length);
+                if (d && d.value === hit.v) { /* своё время совпадает с заголовком — прежнее поведение (тип не повышается) */ }
+                else if (d && d.basis === 'event_time') Object.assign(hit, { v: d.value, tb: d.basis, ts: d.source, start: rec.start + Math.min(d.index, m.index), end: rec.start + Math.max(d.end, m.index + m[0].length) });
+                else { ambiguous.push(`${o.f}: в записи «${ct.trim().slice(0, 80)}» своё время события неоднозначно — время записи не подставлено, решает врач`); continue; }
+              }
+            }
             if (isTimeHit(hit) && !hit.tb) { hit.tb = 'unknown'; hit.ts = 'тип времени не определён (правило без привязки времени)'; }
             if (old) superseded.push(hit); else hits.push(hit);
           }
@@ -1048,7 +1066,7 @@
     }
     candidates.sort((a, b) => a.start - b.start);
     candidates.forEach((c, i) => { c.id = 'c' + (i + 1); });
-    return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings), medication_events: medicationEvents(text, tz),
+    return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings, ambiguous), medication_events: medicationEvents(text, tz),
       // наблюдения из таблиц вне клинического словаря: в случай не входят, только для сведения врача
       table_observations: { observations: tinfo.observations, changes: tinfo.changes } };
   }
