@@ -959,7 +959,13 @@
       }
       // переход через полночь в пределах одной даты контекста: время «назад» → контекст больше не надёжен
       const lt = /^\s*([01]\d|2[0-3]):([0-5]\d)\s*(?:—|–)/.exec(line);
-      if (lt && ctx.ok) { const t = lt[1] + ':' + lt[2]; if (ctx.last && t < ctx.last) ctx.ok = false; else ctx.last = t; }
+      if (lt && ctx.ok) {
+        const t = lt[1] + ':' + lt[2];
+        if (ctx.last && t < ctx.last) {
+          ctx.ok = false; // дата записи неизвестна — сведения со временем из таких записей не выдаются; врачу — предупреждение, а не молчание
+          ambiguous.push(`запись «${line.trim().slice(0, 80)}» идёт после ${ctx.last} под заголовком с одной датой (${ctx.date}): возможен переход через полночь, дата не определена — время событий из этой и следующих записей раздела без даты не подставлено, проверьте вручную`);
+        } else ctx.last = t;
+      }
       const spans = guardSpans(line);
       const c = { line, tz, ctx: Object.assign({}, ctx), section, text };
       for (const rule of RULES) {
