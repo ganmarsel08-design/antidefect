@@ -261,12 +261,13 @@
     // antibiotics_started — даёт только схему (abx_regimen, правило ниже); поле отсутствует (не false). Начало — «начата АБТ» / введённая первая доза.
     { re: /[Аа]нтибактериальная терапия не назначалась/g, emit: () => [{ f: 'antibiotics_started', v: false }] },
     { inline: true, re: /[Кк]ровь на посев взята (\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)/g, emit: (m, c) => [{ f: 'blood_culture_drawn_at', v: iso(m, 1, c.tz) }] },
-    { inline: true, re: /[Пп]ервая доза (?!антибиотик)[а-яё]+ введена (\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)/g, emit: (m, c) => [{ f: 'first_abx_dose_administered_at', v: iso(m, 1, c.tz) }] },
+    // только названный антибактериальный препарат (ABX): «Первая доза кофеина/сурфактанта/парацетамола введена …» — не первая доза АБ
+    { inline: true, re: new RegExp('[Пп]ервая доза (?:' + ABX + ')[а-яё]* введена (\\d\\d)\\.(\\d\\d)\\.(\\d{4}) (\\d\\d):(\\d\\d)', 'g'), emit: (m, c) => [{ f: 'first_abx_dose_administered_at', v: iso(m, 1, c.tz) }] },
     { re: new RegExp(DT + ' — кровь на посев взята', 'g'), emit: (m, c) => [{ f: 'blood_culture_drawn_at', v: iso(m, 1, c.tz) }] },
     // «из периферической вены» не доказывает отдельную вену (ревью ChatGPT к PR №13) — только явное «отдельной»
     { re: /из отдельной (?:периферической )?вены/g, when: l => /посев/.test(l), emit: () => [{ f: 'sample_site', v: 'separate_vein' }] },
     { re: /кровь на посев взята[^.]*?(\d+,\d+) мл/g, emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'sample_volume_ml', v: num(m[1]), s, e: s + m[1].length + 3 }]; } },
-    { re: new RegExp(DT + ' — введена первая доза антибиотик(?:а|ов)', 'g'), emit: (m, c) => [{ f: 'antibiotics_started', v: true }, { f: 'first_abx_dose_administered_at', v: iso(m, 1, c.tz) }, { f: 'abx_course_started_at', v: iso(m, 1, c.tz) }] },
+    { re: new RegExp(DT + ' — введена первая доза (?:антибиотик(?:а|ов)|(?:' + ABX + ')[а-яё]*)(?![А-Яа-яЁё])', 'g'), emit: (m, c) => [{ f: 'antibiotics_started', v: true }, { f: 'first_abx_dose_administered_at', v: iso(m, 1, c.tz) }, { f: 'abx_course_started_at', v: iso(m, 1, c.tz) }] },
     { re: new RegExp(DT + ' — первая доза антибиотик(?:а|ов)', 'g'), emit: (m, c) => [{ f: 'antibiotics_started', v: true }, { f: 'abx_course_started_at', v: iso(m, 1, c.tz) }] },
     { re: new RegExp(DT + ' — последняя доза антибиотик(?:а|ов)', 'g'), emit: (m, c) => [{ f: 'abx_course_ended_at', v: iso(m, 1, c.tz) }] },
     { re: /курс завершён/g, emit: () => [{ f: 'course_completed', v: true }] },
@@ -518,7 +519,7 @@
     цефотаксим: 'цефотаксим', цефтриаксон: 'цефтриаксон', амикацин: 'амикацин', ванкомицин: 'ванкомицин', меропенем: 'меропенем', цефтазидим: 'цефтазидим', амоксициллин: 'амоксициллин' };
   const DRUG_ALT = 'ампициллин|гентамицин|метронидазол|бензилпенициллин|цефотаксим|цефтриаксон|амикацин|ванкомицин|меропенем|цефтазидим|амоксициллин|БП';
   const DRUG_RE = LW + '(' + DRUG_ALT + ')' + RW;
-  const drugName = w => DRUGS[w] || DRUGS[w.toLowerCase()] || null;
+  const drugName = w => DRUGS[w] || DRUGS[w.toLowerCase()] || DRUGS[w.toLowerCase().replace(/(?:а|у|ом|е)$/, '')] || null;
   const tm = (f, val) => (m, c) => { const r = val === undefined ? [] : [{ f: val[0], v: val[1] }]; const d = eventDT(c.line, m.index, c.tz, c.ctx, m.index + m[0].length); if (d) r.push(atField(f, d, m)); return r; };
   const T = (f, v) => () => [{ f, v }];
   const TIME_LISTS = { crp_samples: 'drawn_at', blood_gases: 'drawn_at', vent_changes: 'at', xrays: 'at' };
@@ -667,7 +668,8 @@
    * что сказано в словаре («назначен», «включён», «введён»), а время фактического введения — только
    * first_abx_dose_administered_at и подобные поля «…_administered_at».
    */
-  const MED_RE = new RegExp(LW + '(' + DRUG_ALT + '|иммуноглобулин[а-яё]*|сурфактант[а-яё]*|' + SURF + ')' + RW, 'gi');
+  // названия АБ — и в косвенных падежах («первая доза ампициллина», «гентамицином»); имя нормализуется в drugName
+  const MED_RE = new RegExp(LW + '((?:' + DRUG_ALT.replace('|БП', '') + ')(?:а|у|ом|е)?|БП|иммуноглобулин[а-яё]*|сурфактант[а-яё]*|' + SURF + ')' + RW, 'gi');
   /*
    * Статус привязывается к КОНКРЕТНОМУ препарату (ревью ChatGPT к 8622515): предложение делится на части по «,», «;»,
    * «а», «но», «однако», «затем»; у препарата — статус маркеров своей части. Часть без маркера наследует статус
