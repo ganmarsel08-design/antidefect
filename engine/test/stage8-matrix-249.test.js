@@ -14,12 +14,13 @@ const CONTRACT = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage
 const RECORDED = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/stage8/matrix-249.json'), 'utf8'));
 const CUR = require('../extract/extract.js');
 
-let dir;
+let dir, G;
 test.before(() => {
+  G = M.gitRoot(); // без истории git — отказ (не пропуск)
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ad-m249-'));
-  execFileSync('git', ['-C', ROOT, 'worktree', 'add', '--detach', dir, M.LEGACY_SHA], { stdio: 'ignore' });
+  execFileSync('git', ['-C', G, 'worktree', 'add', '--detach', dir, M.LEGACY_SHA], { stdio: 'ignore' });
 });
-test.after(() => { try { execFileSync('git', ['-C', ROOT, 'worktree', 'remove', '--force', dir], { stdio: 'ignore' }); } catch (_) {} });
+test.after(() => { try { execFileSync('git', ['-C', G, 'worktree', 'remove', '--force', dir], { stdio: 'ignore' }); } catch (_) {} });
 
 const legacy = () => require(path.join(dir, 'engine/extract/extract.js'));
 const clone = o => JSON.parse(JSON.stringify(o));

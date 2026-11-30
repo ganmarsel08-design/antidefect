@@ -31,6 +31,15 @@ const OUT_JSON = path.join(ROOT, 'engine/test/fixtures/stage8/matrix-249.json');
 const OUT_MD = path.join(ROOT, 'docs/stage8/matrix-249.md');
 const SCHEMA = 'stage8-matrix-249-1';
 
+/** Репозиторий с историей git для исходного SHA: сам ROOT, либо ANTIDEFECT_GIT_ROOT (копия без .git в мутационной проверке). */
+function gitRoot() {
+  const cands = [ROOT, process.env.ANTIDEFECT_GIT_ROOT].filter(Boolean);
+  for (const r of cands) {
+    try { execFileSync('git', ['-C', r, 'cat-file', '-e', LEGACY_SHA + '^{commit}'], { stdio: 'ignore' }); return r; } catch (_) {}
+  }
+  throw new Error('нет истории git с исходным SHA ' + LEGACY_SHA + ' (нужен checkout с fetch-depth: 0 или ANTIDEFECT_GIT_ROOT)');
+}
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sha256 = s => require('crypto').createHash('sha256').update(s).digest('hex');
 
@@ -216,8 +225,9 @@ function legacyTree(argv) {
   const i = argv.indexOf('--legacy-dir');
   if (i >= 0) return { dir: path.resolve(argv[i + 1]), cleanup() {} };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ad-legacy-'));
-  execFileSync('git', ['-C', ROOT, 'worktree', 'add', '--detach', dir, LEGACY_SHA], { stdio: 'ignore' });
-  return { dir, cleanup() { try { execFileSync('git', ['-C', ROOT, 'worktree', 'remove', '--force', dir], { stdio: 'ignore' }); } catch (_) {} } };
+  const g = gitRoot();
+  execFileSync('git', ['-C', g, 'worktree', 'add', '--detach', dir, LEGACY_SHA], { stdio: 'ignore' });
+  return { dir, cleanup() { try { execFileSync('git', ['-C', g, 'worktree', 'remove', '--force', dir], { stdio: 'ignore' }); } catch (_) {} } };
 }
 
 function main(argv) {
@@ -237,5 +247,5 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { build, render, snapshot, matchesGold, diffVersions, LEGACY_SHA };
+module.exports = { build, render, snapshot, matchesGold, diffVersions, gitRoot, LEGACY_SHA };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
