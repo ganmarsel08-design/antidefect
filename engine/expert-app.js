@@ -174,6 +174,7 @@
     $('cnt').textContent = `Найдено: ${s.items.filter(x => !x.candidate.manual).length} · решено ${b.completeness.decided} из ${b.completeness.total}`;
     const dw = clear($('docxwarn'));
     if (s.warnings.length) dw.appendChild(h('div', { class: 'warnbox' }, 'Извлечение неполное — часть документа не прочитана: ' + s.warnings.join('; ')));
+    if ((s.time_warnings || []).length) dw.appendChild(h('div', { class: 'warnbox', 'data-test': 'time-warnings' }, 'События без автоматически определённого времени (время записи не подставлено) — проверьте вручную: ' + s.time_warnings.join('; ')));
     // этап 3 issue #10: статус препаратов — только для сведения врача, в случай не входит
     const me = (S.extraction && S.extraction.medication_events) || [];
     if (me.length) dw.appendChild(h('details', { class: 'muted', 'data-test': 'med-status' }, h('summary', null, `Препараты в тексте: план / назначено / введено / отменено (${me.length}) — для сведения, в случай не входит`),
@@ -229,8 +230,11 @@
     $('expn').textContent = e.allowed ? '' : 'Выгрузка недоступна: ' + e.reasons.join('; ') + '.';
   }
   function sourceNote(b) {
-    return b.completeness.source_complete ? null : h('div', { class: 'warnbox', 'data-source-incomplete': '' },
+    const tw = b.completeness.time_warnings || [];
+    const t = tw.length ? h('div', { class: 'warnbox', 'data-time-warnings': '' }, 'События без автоматически определённого времени — проверьте по тексту вручную: ' + tw.join('; ') + '. Правила, зависящие от этих событий, могли не сработать.') : null;
+    const sN = b.completeness.source_complete ? null : h('div', { class: 'warnbox', 'data-source-incomplete': '' },
       'Исходный документ прочитан НЕ полностью: ' + b.completeness.source_warnings.join('; ') + '. Это не полная проверка всего документа — сведения из непрочитанных частей не проверялись.');
+    return sN && t ? h('div', null, sN, t) : (sN || t);
   }
   function modeBar(b) {
     const m = $('mode'), st = RP.auditState(b);
