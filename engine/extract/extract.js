@@ -701,13 +701,16 @@
    * предложения без препарата. «Начат» — не введение дозы. Таблица — по заголовку («назнач» / «введ»), иначе
    * «упомянуто». Скопированный и названный ошибочным текст не используется (guardSpans).
    */
+  /** Пометка, что ошибочна сама запись о препарате/введении (не другой объект). Перенос из PR #16. */
+  const MED_ERR = /(?:введ[её]н[аоы]?|назнач[\wА-Яа-яЁё]*)\s+(?:ошибочно|по\s+ошибке)|запис[\wА-Яа-яЁё]*\s+(?:[А-Яа-яЁё]+\s+){0,2}(?:аннулир|ошибочн|неверн|недействит)[\wА-Яа-яЁё]*/i;
   const MED_MARK = [
     ['not_administered', /не\s+вводил[\wА-Яа-яЁё]*|не\s+введ[её]н[\wА-Яа-яЁё]*|не\s+получал[\wА-Яа-яЁё]*|фактически\s+не(?![а-яё])|введ[её]н[оаы]?\s+не\s+был[оаи]?|не\s+был[оаи]?\s+введ[\wА-Яа-яЁё]*/i],
     ['withheld', /не\s+вводить|не\s+назначать|воздерж[\wА-Яа-яЁё]*/i],
     ['not_prescribed', /не\s+назнач[\wА-Яа-яЁё]*/i],
     // «не отменён», «продолжен», «возобновлён» — не отмена (раньше «не отменён» давал «отменено»)
-    ['continued', /не\s+отмен[\wА-Яа-яЁё]*|не\s+прекращ[\wА-Яа-яЁё]*|продолж[\wА-Яа-яЁё]*|возобновл[\wА-Яа-яЁё]*/i],
-    ['cancelled', /(?<!не\s)(?:отмен[её]н[\wА-Яа-яЁё]*|отменены|прекращ[её]н[\wА-Яа-яЁё]*)|снят[аоы]?\s+с\s/i],
+    // «отменён не был», «прекращён не был» — тоже не отмена (перенос из PR #16)
+    ['continued', /(?:отмен[её]н|прекращ[её]н)[аоы]?\s+не\s+был[аои]?(?![а-яё])|не\s+отмен[\wА-Яа-яЁё]*|не\s+прекращ[\wА-Яа-яЁё]*|продолж[\wА-Яа-яЁё]*|возобновл[\wА-Яа-яЁё]*/i],
+    ['cancelled', /(?<!не\s)(?:отмен[её]н[\wА-Яа-яЁё]*|отменены|прекращ[её]н[\wА-Яа-яЁё]*)(?!\s+не\s+был)|снят[аоы]?\s+с\s/i],
     ['planned', PLAN],
     ['administered', /введ[её]н(?:а|о|ы)?(?![а-яё])|вводил(?:ся|ась|ись|и)?(?![а-яё])|получа(?:ет|л|ла|ли)(?![а-яё])/i],
     ['started', /начат[аыо]?(?![а-яё])|начаты(?![а-яё])/i],
@@ -766,6 +769,7 @@
         if (COND_CLAUSE.test(line.slice(sn.s, sn.e))) for (const u of us) if (u.drugs.length) u.mark = { status: 'planned', index: u.s, end: u.s };
         // сомнение («введён?», «уточнить») — статус не определён, а не «введено»
         const doubt = line[sn.e] === '?' || /(?:^|[\s,;(])уточн[\wА-Яа-яЁё]*|под вопросом/i.test(line.slice(sn.s, sn.e)) || /^\s*[Уу]точн/.test(line.slice(sn.e + 1));
+        const medErr = MED_ERR.test(line.slice(sn.s, sn.e)); // запись о введении/назначении названа ошибочной
         const sentStatuses = [...new Set(us.filter(u => u.mark).map(u => u.mark.status))];
         const evs = [];
         let lastDrugUnit = null;
@@ -791,8 +795,8 @@
           }
           else if (sentStatuses.length > 1) { st = 'unknown'; mk = null; }
           else st = 'mentioned';
-          if (doubt && st !== 'mentioned') { st = 'unknown'; mk = null; }
-          lastDrugUnit = { evs: u.drugs.map(d => ({ d, u, status: st, mark: mk, ambiguous: st === 'unknown' ? (doubt ? 'в записи сомнение («?», «уточнить») — статус не определён' : 'в предложении несколько статусов, у этого препарата своего нет') : null })) };
+          if ((doubt || medErr) && st !== 'mentioned') { st = 'unknown'; mk = null; }
+          lastDrugUnit = { evs: u.drugs.map(d => ({ d, u, status: st, mark: mk, ambiguous: st === 'unknown' ? (doubt ? 'в записи сомнение («?», «уточнить») — статус не определён' : medErr ? 'запись названа ошибочной / аннулированной — статус не определён' : 'в предложении несколько статусов, у этого препарата своего нет') : null })) };
           evs.push(...lastDrugUnit.evs);
         }
         // предложение без препарата, но со статусом — уточняет предыдущее предложение с одним препаратом
@@ -801,6 +805,8 @@
           if (prev.length === 1 && sentStatuses.length === 1) Object.assign(prev[0], { status: mk.status, mark: mk, carried: true });
           else for (const e of prev) Object.assign(e, { status: 'unknown', mark: null, ambiguous: 'следующее предложение без названия препарата относится к нескольким препаратам' });
         }
+        // следующее предложение без препарата: «Запись о введении аннулирована» — предыдущие события не определены (перенос из PR #16)
+        if (!evs.length && prev && prev.length && medErr) for (const e of prev) Object.assign(e, { status: 'unknown', mark: null, ambiguous: 'запись названа ошибочной / аннулированной — статус не определён' });
         if (evs.length) { prev = evs; out.push({ line, rec, sn, evs }); }
       }
     }
@@ -861,7 +867,11 @@
   const XRAY = /рентген|\brg\b|r-?графи|рентгеногр/i, NOT_XRAY = /узи|\bуз\b|ультразв|\bкт\b|компьютерн|мрт|магнитно/i;
   const PLAN_ROW = /план(?:ируется|ово\s+на|\s+на)|назнач(?:ен|ено|ить)|запланир|будет\s+выполн|выполнить|не\s+выполн|отмен[её]н|отмена|не\s+проводил|не\s+сделан|отложен|не\s+состоял/i;
   /** Источник пробы: только однозначно артериальная; отрицание («не артериальная»), противоречие и неизвестность → не артериальная. */
-  const SRC = t => { t = String(t || ''); if (!t.trim()) return null; const neg = /(?:^|[^а-яё])не\s*-?\s*артериальн|неартериальн/i.test(t), art = /артериальн|артер/i.test(t.replace(/(?:^|[^а-яё])не\s*-?\s*артериальн\S*/gi, ' ')), non = /вен|капил|смешанн|неизвест|неопредел|не\s+указан/i.test(t); return neg || non ? (art && !neg ? 'conflict' : 'nonarterial') : art ? 'arterial' : 'nonarterial'; };
+  /** Сомнение или непригодность пробы/результата в строке таблицы. Перенос из PR #18. */
+  const ROW_DOUBT = /\?|предполож|возможн|вероятн|уточн|сомнит|под\s+вопрос|недостовер|ошибочн|неверн|аннулир|гемолиз|сгуст|не\s+пригод|непригод|забракован/i;
+  /** Строка таблицы о другом человеке (мать, другой ребёнок). Перенос из PR #18. */
+  const OTHER_ROW = t => (t = t.replace(/материал[а-яё]*/gi, ' '), OTHER.test(t)) || /(?:^|[^а-яё])(?:мат(?:ь|ери)|рожениц[\wа-яё]*|мамы)(?![а-яё])/i.test(t);
+  const SRC = t => { t = String(t || ''); if (!t.trim()) return null; if (ROW_DOUBT.test(t)) return 'uncertain'; const neg = /(?:^|[^а-яё])не\s*-?\s*артериальн|неартериальн/i.test(t), art = /артериальн|артер/i.test(t.replace(/(?:^|[^а-яё])не\s*-?\s*артериальн\S*/gi, ' ')), non = /вен|капил|смешанн|неизвест|неопредел|не\s+указан/i.test(t); return neg || non ? (art && !neg ? 'conflict' : 'nonarterial') : art ? 'arterial' : 'nonarterial'; };
   function tableHits(text, tz, info) {
     const recs = records(text), out = [];
     for (let i = 0; i < recs.length; i++) {
@@ -892,7 +902,7 @@
           const cell = 'sample' in map ? String(r.c[map.sample] || '').trim() : '';
           const src = cell ? SRC(cell) : capSrc; // конкретная проба важнее подписи; непустая ячейка не наследует подпись
           const ph = cellNum(r.c[map.ph]), pc = cellNum(r.c[map.paco2]);
-          if (src === 'arterial' && !isNaN(ph) && !isNaN(pc))
+          if (src === 'arterial' && !ROW_DOUBT.test(r.c.join(' ')) && !OTHER_ROW(r.c.join(' ')) && !isNaN(ph) && !isNaN(pc))
             out.push({ f: 'blood_gases', tbl: true, v: { drawn_at: r.at, ph, paco2_mmhg: pc }, start: r.start, end: r.end, list: 'blood_gases',
               tb: atKind === 'draw' ? 'event_time' : 'unknown', ts: atKind === 'draw' ? 'колонка «время забора» таблицы' : 'общая колонка даты/времени таблицы — не доказывает время забора' });
         }
@@ -900,7 +910,8 @@
         if ('study' in map && XRAY.test(r.c[map.study]) && !NOT_XRAY.test(r.c[map.study])) {
           const all = r.c.join(' ');
           if (planCap || PLAN_ROW.test(all)) continue;
-          if ('result' in map && !String(r.c[map.result] || '').trim()) continue; // заключения нет → выполнение исследования не доказано // план / назначение / «не выполнено» — не факт исследования
+          if (OTHER_ROW(all)) continue; // исследование другого человека
+          if ('result' in map && /^[\s\-—–.]*(?:н\/д|нет\s+данных)?[\s\-—–.]*$/i.test(String(r.c[map.result] || ''))) continue; // заключения нет → выполнение исследования не доказано // план / назначение / «не выполнено» — не факт исследования
           const pos = 'position' in map ? r.c[map.position] : r.c[map.study];
           const position = /не\s+(?:в\s+)?(?:вертик|латер|горизонт|на\s+боку|лёжа|лежа)/i.test(pos) ? null
             : /вертик/i.test(pos) ? 'vertical' : /латер|на боку/i.test(pos) ? 'lateral' : /горизонт|лёжа|лежа/i.test(pos) ? 'horizontal' : null;
