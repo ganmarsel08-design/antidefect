@@ -205,6 +205,21 @@
     return m && m.index <= idx ? { date: `${m[3]}-${m[2]}-${m[1]}`, index: m.index } : null;
   }
 
+  /**
+   * Источник пробы КОС назван неартериальным — только в той же части записи (до «;» / конца предложения) и только как
+   * характеристика самой пробы/крови: «кровь капиллярная», «капиллярная проба», «(венозная проба)», «смешанная кровь».
+   * «Венозный доступ», «капиллярное наполнение» и т. п. — не источник пробы (ревью к #33).
+   */
+  const NONART = /(?:кров[\wА-Яа-яЁё]*|проб[\wА-Яа-яЁё]*|образ[\wА-Яа-яЁё]*)\s+(?:из\s+)?(?:капилляр|венозн|вены|смешанн)|(?:капилляр|венозн|смешанн)[\wА-Яа-яЁё]*\s+(?:кров|проб|образ)|(?:капилляр|венозн|смешанн)[А-Яа-яЁё]*\s*(?:[.,;)]|$)/i;
+  function nonArterialSample(line, idx, end) {
+    const before = line.slice(0, idx), after = line.slice(end);
+    const bs = before.search(/(?:;|[.!?]\s+(?=[А-ЯЁA-Z]))[^;.!?]*$/);
+    const s = bs < 0 ? 0 : bs + 1;
+    // m[0] кончается на «ст.»: следующее предложение с заглавной буквы начинается сразу после совпадения
+    const ae = /[.]$/.test(line.slice(idx, end)) && /^\s+[А-ЯЁA-Z(]/.test(after) && !/^\s+\(/.test(after) ? 0 : after.search(/;|[.!?](?:\s+[А-ЯЁA-Z]|\s*$)/);
+    const e = ae < 0 ? line.length : end + ae;
+    return NONART.test(line.slice(s, e));
+  }
   /*
    * Правила. Каждое: re — выражение по одной записи; emit(m, ctx) → список {f, v, s?, e?} где s/e — смещения
    * фрагмента внутри строки (по умолчанию — всё совпадение).
@@ -251,7 +266,7 @@
     // обозначение артериальной крови, единица мм рт. ст. обязательна (кПа и без единицы — нет). Если в той же записи источник
     // назван капиллярным/венозным/смешанным — противоречие, значение не извлекается (как в таблицах, блокер 1 этапа 6).
     { re: new RegExp(DT + ' — (?:КОС(?: артериальной крови)?: )?pH (\\d[,.]\\d+), PaCO2 (\\d+(?:[,.]\\d+)?) (?:мм рт\\. ?ст\\.|мм рт ст)', 'g'), list: 'blood_gases',
-      emit: (m, c) => /капилляр|венозн|смешанн/i.test(c.line) ? [] : [{ f: 'blood_gases', v: { drawn_at: iso(m, 1, c.tz), ph: num(m[6]), paco2_mmhg: num(m[7]) } }] },
+      emit: (m, c) => nonArterialSample(c.line, m.index, m.index + m[0].length) ? [] : [{ f: 'blood_gases', v: { drawn_at: iso(m, 1, c.tz), ph: num(m[6]), paco2_mmhg: num(m[7]) } }] },
     { re: new RegExp(DT + ' — (PIP|PEEP|FiO2|Частота) (?:снижен|снижена|повышен|повышена|уменьшен|уменьшена|увеличен|увеличена) с (\\d+(?:,\\d+)?) до (\\d+(?:,\\d+)?)', 'g'), list: 'vent_changes',
       emit: (m, c) => [{ f: 'vent_changes', v: { at: iso(m, 1, c.tz), parameter: m[6], from: num(m[7]), to: num(m[8]) } }] },
 
@@ -682,7 +697,9 @@
     ['not_administered', /не\s+вводил[\wА-Яа-яЁё]*|не\s+введ[её]н[\wА-Яа-яЁё]*|не\s+получал[\wА-Яа-яЁё]*|фактически\s+не(?![а-яё])|введ[её]н[оаы]?\s+не\s+был[оаи]?|не\s+был[оаи]?\s+введ[\wА-Яа-яЁё]*/i],
     ['withheld', /не\s+вводить|не\s+назначать|воздерж[\wА-Яа-яЁё]*/i],
     ['not_prescribed', /не\s+назнач[\wА-Яа-яЁё]*/i],
-    ['cancelled', /отмен[её]н[\wА-Яа-яЁё]*|отменены|прекращ[её]н[\wА-Яа-яЁё]*|снят[аоы]?\s+с\s/i],
+    // «не отменён», «продолжен», «возобновлён» — не отмена (раньше «не отменён» давал «отменено»)
+    ['continued', /не\s+отмен[\wА-Яа-яЁё]*|не\s+прекращ[\wА-Яа-яЁё]*|продолж[\wА-Яа-яЁё]*|возобновл[\wА-Яа-яЁё]*/i],
+    ['cancelled', /(?<!не\s)(?:отмен[её]н[\wА-Яа-яЁё]*|отменены|прекращ[её]н[\wА-Яа-яЁё]*)|снят[аоы]?\s+с\s/i],
     ['planned', PLAN],
     ['administered', /введ[её]н(?:а|о|ы)?(?![а-яё])|вводил(?:ся|ась|ись|и)?(?![а-яё])|получа(?:ет|л|ла|ли)(?![а-яё])/i],
     ['started', /начат[аыо]?(?![а-яё])|начаты(?![а-яё])/i],
@@ -690,7 +707,7 @@
   ];
   const MED_RANK = Object.fromEntries(MED_MARK.map(([k], i) => [k, i]));
   const MED_LABEL = { not_administered: 'не введено', withheld: 'указание не вводить', not_prescribed: 'не назначено', cancelled: 'отменено',
-    planned: 'план / условие', administered: 'введено', started: 'начато (введение дозы не подтверждено)', prescribed: 'назначено',
+    continued: 'продолжено / не отменено / возобновлено', planned: 'план / условие', administered: 'введено', started: 'начато (введение дозы не подтверждено)', prescribed: 'назначено',
     mentioned: 'упомянуто', unknown: 'не определён' };
   /** Маркер с наивысшим приоритетом в тексте части: {status, index (в строке), end} или null. */
   function medMark(line, s, e) {
@@ -739,6 +756,8 @@
           return Object.assign(u, { drugs, other: OTHER.test(t), mark: medMark(line, u.s, u.e) });
         });
         if (COND_CLAUSE.test(line.slice(sn.s, sn.e))) for (const u of us) if (u.drugs.length) u.mark = { status: 'planned', index: u.s, end: u.s };
+        // сомнение («введён?», «уточнить») — статус не определён, а не «введено»
+        const doubt = line[sn.e] === '?' || /(?:^|[\s,;(])уточн[\wА-Яа-яЁё]*|под вопросом/i.test(line.slice(sn.s, sn.e)) || /^\s*[Уу]точн/.test(line.slice(sn.e + 1));
         const sentStatuses = [...new Set(us.filter(u => u.mark).map(u => u.mark.status))];
         const evs = [];
         let lastDrugUnit = null;
@@ -755,10 +774,17 @@
           let st, mk = u.mark;
           if (mk) st = mk.status;
           else if (table) { st = table.kind; mk = null; }
-          else if (sentStatuses.length === 1) { mk = us.find(x => x.mark).mark; st = mk.status; }
+          else if (sentStatuses.length === 1) {
+            // статус соседней части наследуется, только если он стоит перед списком («назначено: А …; Б …») или в части без
+            // препарата; статус, записанный после своего препарата («гентамицин отменён; ампициллин …»), к другому не переходит
+            const src = us.find(x => x.mark);
+            const own = src.drugs.length && src.drugs[0].index < src.mark.index;
+            if (own) { st = 'mentioned'; mk = null; } else { mk = src.mark; st = mk.status; }
+          }
           else if (sentStatuses.length > 1) { st = 'unknown'; mk = null; }
           else st = 'mentioned';
-          lastDrugUnit = { evs: u.drugs.map(d => ({ d, u, status: st, mark: mk, ambiguous: st === 'unknown' ? 'в предложении несколько статусов, у этого препарата своего нет' : null })) };
+          if (doubt && st !== 'mentioned') { st = 'unknown'; mk = null; }
+          lastDrugUnit = { evs: u.drugs.map(d => ({ d, u, status: st, mark: mk, ambiguous: st === 'unknown' ? (doubt ? 'в записи сомнение («?», «уточнить») — статус не определён' : 'в предложении несколько статусов, у этого препарата своего нет') : null })) };
           evs.push(...lastDrugUnit.evs);
         }
         // предложение без препарата, но со статусом — уточняет предыдущее предложение с одним препаратом
