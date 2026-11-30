@@ -1,0 +1,8626 @@
+{
+ "schema": "stage8-matrix-249-1",
+ "legacy_sha": "13a21b3b78832385e8a49be5be95c7cb9addfef6",
+ "gold_sha256": "904a3f7d89a975496134f5815261037d45395b29b149d5c98ce421e2abfce75c",
+ "tz": "+05:00",
+ "counts": {
+  "values": 249,
+  "same": 242,
+  "expected": 7,
+  "unexpected": 0,
+  "legacy_gold": 249,
+  "current_gold": 246,
+  "timeline_elements": 3
+ },
+ "expected_not_observed": [],
+ "extras_differ": [],
+ "rows": [
+  {
+   "history": "СИН-РДС-01",
+   "field": "antenatal_steroids_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "получила полный курс антенатальных стероидов",
+      "start": 122,
+      "end": 166
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "получила полный курс антенатальных стероидов",
+      "start": 122,
+      "end": 166
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Срок гестации 29 недель",
+      "start": 223,
+      "end": 246
+     }
+    ],
+    "value": 29
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Срок гестации 29 недель",
+      "start": 223,
+      "end": 246
+     }
+    ],
+    "value": 29
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "birth_weight_g",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Масса при рождении 1180 г",
+      "start": 248,
+      "end": 273
+     }
+    ],
+    "value": 1180
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Масса при рождении 1180 г",
+      "start": 248,
+      "end": 273
+     }
+    ],
+    "value": 1180
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "rds_risk",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "отнесён к группе риска развития РДС",
+      "start": 283,
+      "end": 318
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "отнесён к группе риска развития РДС",
+      "start": 283,
+      "end": 318
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "condition_allows_delayed_clamping",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Состояние позволяло отсроченное пережатие пуповины",
+      "start": 336,
+      "end": 386
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Состояние позволяло отсроченное пережатие пуповины",
+      "start": 336,
+      "end": 386
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "cord_clamp_delay_s",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "пуповина пережата через 60 секунд",
+      "start": 388,
+      "end": 421
+     }
+    ],
+    "value": 60
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "пуповина пережата через 60 секунд",
+      "start": 388,
+      "end": 421
+     }
+    ],
+    "value": 60
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "cpap_from_birth",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "СРАР начат с момента рождения",
+      "start": 423,
+      "end": 452
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "СРАР начат с момента рождения",
+      "start": 423,
+      "end": 452
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "cpap_pressure_cmh2o",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "давление 6 см H2O",
+      "start": 454,
+      "end": 471
+     }
+    ],
+    "value": 6
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "давление 6 см H2O",
+      "start": 454,
+      "end": 471
+     }
+    ],
+    "value": 6
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "oxygen_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кислород подавался через кислородно-воздушный смеситель",
+      "start": 473,
+      "end": 528
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кислород подавался через кислородно-воздушный смеситель",
+      "start": 473,
+      "end": 528
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "oxygen_via_blender",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кислород подавался через кислородно-воздушный смеситель",
+      "start": 473,
+      "end": 528
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кислород подавался через кислородно-воздушный смеситель",
+      "start": 473,
+      "end": 528
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "fio2",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "FiO2 при стабилизации до 0,45",
+      "start": 530,
+      "end": 559
+     }
+    ],
+    "value": 0.45
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "FiO2 при стабилизации до 0,45",
+      "start": 530,
+      "end": 559
+     }
+    ],
+    "value": 0.45
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "intubation_needed_for_stabilization",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "для стабилизации потребовалась интубация",
+      "start": 616,
+      "end": 656
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "для стабилизации потребовалась интубация",
+      "start": 616,
+      "end": 656
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "intubated",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "для стабилизации потребовалась интубация",
+      "start": 616,
+      "end": 656
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "для стабилизации потребовалась интубация",
+      "start": 616,
+      "end": 656
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "surfactant_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Сурфактант введён в родильном зале",
+      "start": 658,
+      "end": 692
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Сурфактант введён в родильном зале",
+      "start": 658,
+      "end": 692
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "surfactant_in_delivery_room",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Сурфактант введён в родильном зале",
+      "start": 658,
+      "end": 692
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Сурфактант введён в родильном зале",
+      "start": 658,
+      "end": 692
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "surfactant_drug",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 200 мг/кг",
+      "start": 694,
+      "end": 719
+     }
+    ],
+    "value": "порактант альфа"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 200 мг/кг",
+      "start": 694,
+      "end": 719
+     }
+    ],
+    "value": "порактант альфа"
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "surfactant_initial_dose_mg_kg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 200 мг/кг",
+      "start": 694,
+      "end": 719
+     }
+    ],
+    "value": 200
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 200 мг/кг",
+      "start": 694,
+      "end": 719
+     }
+    ],
+    "value": 200
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "rds_diagnosed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Диагноз: РДС",
+      "start": 767,
+      "end": 779
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Диагноз: РДС",
+      "start": 767,
+      "end": 779
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "mechanical_ventilation",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ИВЛ (SIMV)",
+      "start": 781,
+      "end": 791
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ИВЛ (SIMV)",
+      "start": 781,
+      "end": 791
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "oxygen_after_stabilization",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Оксигенотерапия после начальной стабилизации продолжена",
+      "start": 793,
+      "end": 848
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Оксигенотерапия после начальной стабилизации продолжена",
+      "start": 793,
+      "end": 848
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "spo2_target_low",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "целевая SpO2 90–95%",
+      "start": 861,
+      "end": 880
+     }
+    ],
+    "value": 90
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "целевая SpO2 90–95%",
+      "start": 861,
+      "end": 880
+     }
+    ],
+    "value": 90
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "spo2_target_high",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "целевая SpO2 90–95%",
+      "start": 861,
+      "end": 880
+     }
+    ],
+    "value": 95
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "целевая SpO2 90–95%",
+      "start": 861,
+      "end": 880
+     }
+    ],
+    "value": 95
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "paco2_hypocapnia_threshold",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "PaCO2 ниже 35 мм рт. ст.",
+      "start": 912,
+      "end": 936
+     }
+    ],
+    "value": 35
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "PaCO2 ниже 35 мм рт. ст.",
+      "start": 912,
+      "end": 936
+     }
+    ],
+    "value": 35
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "threshold_source",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "СОП ОРИТН «Респираторная поддержка», п. 4.2",
+      "start": 938,
+      "end": 981
+     }
+    ],
+    "value": "СОП ОРИТН «Респираторная поддержка», п. 4.2"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "СОП ОРИТН «Респираторная поддержка», п. 4.2",
+      "start": 938,
+      "end": 981
+     }
+    ],
+    "value": "СОП ОРИТН «Респираторная поддержка», п. 4.2"
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "blood_gases",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "02.03.2026 08:00 — pH 7,31, PaCO2 48 мм рт. ст.",
+      "start": 996,
+      "end": 1043
+     },
+     {
+      "text": "02.03.2026 14:00 — pH 7,44, PaCO2 32 мм рт. ст.",
+      "start": 1045,
+      "end": 1092
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-03-02T08:00+05:00",
+      "ph": 7.31,
+      "paco2_mmhg": 48
+     },
+     {
+      "drawn_at": "2026-03-02T14:00+05:00",
+      "ph": 7.44,
+      "paco2_mmhg": 32
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "02.03.2026 08:00 — pH 7,31, PaCO2 48 мм рт. ст.",
+      "start": 996,
+      "end": 1043
+     },
+     {
+      "text": "02.03.2026 14:00 — pH 7,44, PaCO2 32 мм рт. ст.",
+      "start": 1045,
+      "end": 1092
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-03-02T08:00+05:00",
+      "ph": 7.31,
+      "paco2_mmhg": 48
+     },
+     {
+      "drawn_at": "2026-03-02T14:00+05:00",
+      "ph": 7.44,
+      "paco2_mmhg": 32
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "vent_changes",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "02.03.2026 14:20 — PIP снижен с 18 до 16",
+      "start": 1093,
+      "end": 1133
+     }
+    ],
+    "value": [
+     {
+      "at": "2026-03-02T14:20+05:00",
+      "parameter": "PIP",
+      "from": 18,
+      "to": 16
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "02.03.2026 14:20 — PIP снижен с 18 до 16",
+      "start": 1093,
+      "end": 1133
+     }
+    ],
+    "value": [
+     {
+      "at": "2026-03-02T14:20+05:00",
+      "parameter": "PIP",
+      "from": 18,
+      "to": 16
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "начата антибактериальная терапия",
+      "start": 1215,
+      "end": 1247
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "начата антибактериальная терапия",
+      "start": 1215,
+      "end": 1247
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "blood_culture_drawn_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кровь на посев взята 02.03.2026 07:30",
+      "start": 1274,
+      "end": 1311
+     }
+    ],
+    "value": "2026-03-02T07:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кровь на посев взята 02.03.2026 07:30",
+      "start": 1274,
+      "end": 1311
+     }
+    ],
+    "value": "2026-03-02T07:30+05:00",
+    "time_basis": "event_time"
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "first_abx_dose_administered_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Первая доза ампициллина введена 02.03.2026 07:50",
+      "start": 1313,
+      "end": 1361
+     }
+    ],
+    "value": "2026-03-02T07:50+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Первая доза ампициллина введена 02.03.2026 07:50",
+      "start": 1313,
+      "end": 1361
+     }
+    ],
+    "value": "2026-03-02T07:50+05:00",
+    "time_basis": "event_time"
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "blood_culture_result",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "посев крови отрицательный",
+      "start": 1382,
+      "end": 1407
+     }
+    ],
+    "value": "отрицательный"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "посев крови отрицательный",
+      "start": 1382,
+      "end": 1407
+     }
+    ],
+    "value": "отрицательный"
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "culture_result_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "04.03.2026 08:00 — посев крови отрицательный",
+      "start": 1363,
+      "end": 1407
+     }
+    ],
+    "value": "2026-03-04T08:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "04.03.2026 08:00 — посев крови отрицательный",
+      "start": 1363,
+      "end": 1407
+     }
+    ],
+    "value": "2026-03-04T08:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "serious_bacterial_infection_excluded",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "тяжёлая бактериальная инфекция исключена",
+      "start": 1409,
+      "end": 1449
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "тяжёлая бактериальная инфекция исключена",
+      "start": 1409,
+      "end": 1449
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "sbi_excluded_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "04.03.2026 08:00 — посев крови отрицательный, тяжёлая бактериальная инфекция исключена",
+      "start": 1363,
+      "end": 1449
+     }
+    ],
+    "value": "2026-03-04T08:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "04.03.2026 08:00 — посев крови отрицательный, тяжёлая бактериальная инфекция исключена",
+      "start": 1363,
+      "end": 1449
+     }
+    ],
+    "value": "2026-03-04T08:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-РДС-01",
+   "field": "antibiotics_stopped_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "04.03.2026 10:00 — антибиотики отменены",
+      "start": 1451,
+      "end": 1490
+     }
+    ],
+    "value": "2026-03-04T10:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "04.03.2026 10:00 — антибиотики отменены",
+      "start": 1451,
+      "end": 1490
+     }
+    ],
+    "value": "2026-03-04T10:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "antenatal_steroids_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Антенатальные стероиды не вводились",
+      "start": 117,
+      "end": 152
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Антенатальные стероиды не вводились",
+      "start": 117,
+      "end": 152
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Срок гестации 31 неделя",
+      "start": 213,
+      "end": 236
+     }
+    ],
+    "value": 31
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Срок гестации 31 неделя",
+      "start": 213,
+      "end": 236
+     }
+    ],
+    "value": 31
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "birth_weight_g",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Масса при рождении 1520 г",
+      "start": 238,
+      "end": 263
+     }
+    ],
+    "value": 1520
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Масса при рождении 1520 г",
+      "start": 238,
+      "end": 263
+     }
+    ],
+    "value": 1520
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "rds_risk",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "отнесён к группе риска развития РДС",
+      "start": 273,
+      "end": 308
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "отнесён к группе риска развития РДС",
+      "start": 273,
+      "end": 308
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "condition_allows_delayed_clamping",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "состояние позволяло отсроченное пережатие пуповины",
+      "start": 342,
+      "end": 392
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "состояние позволяло отсроченное пережатие пуповины",
+      "start": 342,
+      "end": 392
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "cord_clamp_delay_s",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Пуповина пережата через 20 секунд",
+      "start": 394,
+      "end": 427
+     }
+    ],
+    "value": 20
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Пуповина пережата через 20 секунд",
+      "start": 394,
+      "end": 427
+     }
+    ],
+    "value": 20
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "cpap_from_birth",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "СРАР с момента рождения",
+      "start": 429,
+      "end": 452
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "СРАР с момента рождения",
+      "start": 429,
+      "end": 452
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "cpap_pressure_cmh2o",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "давление 5 см H2O",
+      "start": 454,
+      "end": 471
+     }
+    ],
+    "value": 5
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "давление 5 см H2O",
+      "start": 454,
+      "end": 471
+     }
+    ],
+    "value": 5
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "oxygen_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кислород подавался без кислородно-воздушного смесителя",
+      "start": 473,
+      "end": 527
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кислород подавался без кислородно-воздушного смесителя",
+      "start": 473,
+      "end": 527
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "oxygen_via_blender",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кислород подавался без кислородно-воздушного смесителя",
+      "start": 473,
+      "end": 527
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Кислород подавался без кислородно-воздушного смесителя",
+      "start": 473,
+      "end": 527
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "intubation_needed_for_stabilization",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Интубация для стабилизации не потребовалась",
+      "start": 581,
+      "end": 624
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Интубация для стабилизации не потребовалась",
+      "start": 581,
+      "end": 624
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "surfactant_in_delivery_room",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Сурфактант в родильном зале не вводился",
+      "start": 626,
+      "end": 665
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Сурфактант в родильном зале не вводился",
+      "start": 626,
+      "end": 665
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "rds_diagnosed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Диагноз: РДС",
+      "start": 705,
+      "end": 717
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Диагноз: РДС",
+      "start": 705,
+      "end": 717
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "oxygen_after_stabilization",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Оксигенотерапия после начальной стабилизации продолжена",
+      "start": 719,
+      "end": 774
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Оксигенотерапия после начальной стабилизации продолжена",
+      "start": 719,
+      "end": 774
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "spo2_target_low",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "целевая SpO2 88–95%",
+      "start": 787,
+      "end": 806
+     }
+    ],
+    "value": 88
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "целевая SpO2 88–95%",
+      "start": 787,
+      "end": 806
+     }
+    ],
+    "value": 88
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "spo2_target_high",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "целевая SpO2 88–95%",
+      "start": 787,
+      "end": 806
+     }
+    ],
+    "value": 95
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "целевая SpO2 88–95%",
+      "start": 787,
+      "end": 806
+     }
+    ],
+    "value": 95
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "intubated",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "интубирован, ИВЛ",
+      "start": 878,
+      "end": 894
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "интубирован, ИВЛ",
+      "start": 878,
+      "end": 894
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "mechanical_ventilation",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "интубирован, ИВЛ",
+      "start": 878,
+      "end": 894
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "интубирован, ИВЛ",
+      "start": 878,
+      "end": 894
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "surfactant_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Введён сурфактант",
+      "start": 896,
+      "end": 913
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Введён сурфактант",
+      "start": 896,
+      "end": 913
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "surfactant_drug",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 200 мг/кг",
+      "start": 915,
+      "end": 940
+     }
+    ],
+    "value": "порактант альфа"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 200 мг/кг",
+      "start": 915,
+      "end": 940
+     }
+    ],
+    "value": "порактант альфа"
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "surfactant_initial_dose_mg_kg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 200 мг/кг",
+      "start": 915,
+      "end": 940
+     }
+    ],
+    "value": 200
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 200 мг/кг",
+      "start": 915,
+      "end": 940
+     }
+    ],
+    "value": 200
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "blood_gases",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "11.03.2026 03:30 — pH 7,38, PaCO2 30 мм рт. ст.",
+      "start": 954,
+      "end": 1001
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-03-11T03:30+05:00",
+      "ph": 7.38,
+      "paco2_mmhg": 30
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "11.03.2026 03:30 — pH 7,38, PaCO2 30 мм рт. ст.",
+      "start": 954,
+      "end": 1001
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-03-11T03:30+05:00",
+      "ph": 7.38,
+      "paco2_mmhg": 30
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-РДС-02",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Антибактериальная терапия не назначалась",
+      "start": 1002,
+      "end": 1042
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Антибактериальная терапия не назначалась",
+      "start": 1002,
+      "end": 1042
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Срок гестации 34 недели",
+      "start": 226,
+      "end": 249
+     }
+    ],
+    "value": 34
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Срок гестации 34 недели",
+      "start": 226,
+      "end": 249
+     }
+    ],
+    "value": 34
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "birth_weight_g",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Масса при рождении 2150 г",
+      "start": 251,
+      "end": 276
+     }
+    ],
+    "value": 2150
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Масса при рождении 2150 г",
+      "start": 251,
+      "end": 276
+     }
+    ],
+    "value": 2150
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "rds_risk",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "отнесён к группе риска развития РДС",
+      "start": 286,
+      "end": 321
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "отнесён к группе риска развития РДС",
+      "start": 286,
+      "end": 321
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "cpap_from_birth",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "СРАР начат с момента рождения",
+      "start": 376,
+      "end": 405
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "СРАР начат с момента рождения",
+      "start": 376,
+      "end": 405
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "oxygen_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "В родильном зале подавался кислород",
+      "start": 407,
+      "end": 442
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "В родильном зале подавался кислород",
+      "start": 407,
+      "end": 442
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "fio2",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "В родильном зале подавался кислород, FiO2 0,35",
+      "start": 407,
+      "end": 453
+     }
+    ],
+    "value": 0.35
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "В родильном зале подавался кислород, FiO2 0,35",
+      "start": 407,
+      "end": 453
+     }
+    ],
+    "value": 0.35
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "rds_diagnosed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Диагноз: РДС",
+      "start": 493,
+      "end": 505
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Диагноз: РДС",
+      "start": 493,
+      "end": 505
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "oxygen_after_stabilization",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Оксигенотерапия после начальной стабилизации продолжена",
+      "start": 507,
+      "end": 562
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Оксигенотерапия после начальной стабилизации продолжена",
+      "start": 507,
+      "end": 562
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Начата антибактериальная терапия",
+      "start": 608,
+      "end": 640
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Начата антибактериальная терапия",
+      "start": 608,
+      "end": 640
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "first_abx_dose_administered_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Первая доза ампициллина введена 18.03.2026 14:30",
+      "start": 689,
+      "end": 737
+     }
+    ],
+    "value": "2026-03-18T14:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Первая доза ампициллина введена 18.03.2026 14:30",
+      "start": 689,
+      "end": 737
+     }
+    ],
+    "value": "2026-03-18T14:30+05:00",
+    "time_basis": "event_time"
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "intubated",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "интубирован, ИВЛ",
+      "start": 758,
+      "end": 774
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "интубирован, ИВЛ",
+      "start": 758,
+      "end": 774
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "mechanical_ventilation",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "интубирован, ИВЛ",
+      "start": 758,
+      "end": 774
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "интубирован, ИВЛ",
+      "start": 758,
+      "end": 774
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "surfactant_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Эндотрахеально введён сурфактант",
+      "start": 776,
+      "end": 808
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Эндотрахеально введён сурфактант",
+      "start": 776,
+      "end": 808
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "surfactant_drug",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 2,6 мл",
+      "start": 810,
+      "end": 832
+     }
+    ],
+    "value": "порактант альфа"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "порактант альфа 2,6 мл",
+      "start": 810,
+      "end": 832
+     }
+    ],
+    "value": "порактант альфа"
+   }
+  },
+  {
+   "history": "СИН-РДС-03",
+   "field": "blood_gases",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "19.03.2026 03:00 — pH 7,29, PaCO2 41 мм рт. ст.",
+      "start": 846,
+      "end": 893
+     },
+     {
+      "text": "19.03.2026 09:00 — pH 7,41, PaCO2 33 мм рт. ст.",
+      "start": 895,
+      "end": 942
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-03-19T03:00+05:00",
+      "ph": 7.29,
+      "paco2_mmhg": 41
+     },
+     {
+      "drawn_at": "2026-03-19T09:00+05:00",
+      "ph": 7.41,
+      "paco2_mmhg": 33
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "19.03.2026 03:00 — pH 7,29, PaCO2 41 мм рт. ст.",
+      "start": 846,
+      "end": 893
+     },
+     {
+      "text": "19.03.2026 09:00 — pH 7,41, PaCO2 33 мм рт. ст.",
+      "start": 895,
+      "end": 942
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-03-19T03:00+05:00",
+      "ph": 7.29,
+      "paco2_mmhg": 41
+     },
+     {
+      "drawn_at": "2026-03-19T09:00+05:00",
+      "ph": 7.41,
+      "paco2_mmhg": 33
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "facility_level",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "организация 3-го уровня",
+      "start": 129,
+      "end": 152
+     }
+    ],
+    "value": 3
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "организация 3-го уровня",
+      "start": 129,
+      "end": 152
+     }
+    ],
+    "value": 3
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 30 недель",
+      "start": 175,
+      "end": 198
+     }
+    ],
+    "value": 30
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 30 недель",
+      "start": 175,
+      "end": 198
+     }
+    ],
+    "value": 30
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "birth_weight_g",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса при рождении 1350 г",
+      "start": 200,
+      "end": 225
+     }
+    ],
+    "value": 1350
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса при рождении 1350 г",
+      "start": 200,
+      "end": 225
+     }
+    ],
+    "value": 1350
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "nec_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на НЭК",
+      "start": 292,
+      "end": 309
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на НЭК",
+      "start": 292,
+      "end": 309
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "nec_suspected_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 10:20 — вздутие живота, срыгивание с примесью желчи. Подозрение на НЭК",
+      "start": 228,
+      "end": 309
+     }
+    ],
+    "value": "2026-04-13T10:20+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 10:20 — вздутие живота, срыгивание с примесью желчи. Подозрение на НЭК",
+      "start": 228,
+      "end": 309
+     }
+    ],
+    "value": "2026-04-13T10:20+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "nec_onset_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Начало заболевания — 13.04.2026 10:20",
+      "start": 311,
+      "end": 348
+     }
+    ],
+    "value": "2026-04-13T10:20+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Начало заболевания — 13.04.2026 10:20",
+      "start": 311,
+      "end": 348
+     }
+    ],
+    "value": "2026-04-13T10:20+05:00",
+    "time_basis": "unknown"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "feeding_at_nec_suspicion",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Энтеральное кормление на момент подозрения проводилось",
+      "start": 350,
+      "end": 404
+     }
+    ],
+    "value": "active"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Энтеральное кормление на момент подозрения проводилось",
+      "start": 350,
+      "end": 404
+     }
+    ],
+    "value": "active"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "enteral_feeding_stopped",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "кормление прекращено",
+      "start": 442,
+      "end": 462
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "кормление прекращено",
+      "start": 442,
+      "end": 462
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "enteral_feeding_stopped_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 10:30 — кормление прекращено",
+      "start": 423,
+      "end": 462
+     }
+    ],
+    "value": "2026-04-13T10:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 10:30 — кормление прекращено",
+      "start": 423,
+      "end": 462
+     }
+    ],
+    "value": "2026-04-13T10:30+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "ng_tube_placed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "установлен назогастральный зонд 6 Fr",
+      "start": 483,
+      "end": 519
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "установлен назогастральный зонд 6 Fr",
+      "start": 483,
+      "end": 519
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "ng_tube_placed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 10:40 — установлен назогастральный зонд 6 Fr",
+      "start": 464,
+      "end": 519
+     }
+    ],
+    "value": "2026-04-13T10:40+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 10:40 — установлен назогастральный зонд 6 Fr",
+      "start": 464,
+      "end": 519
+     }
+    ],
+    "value": "2026-04-13T10:40+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "ng_tube_size_f",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "установлен назогастральный зонд 6 Fr",
+      "start": 483,
+      "end": 519
+     }
+    ],
+    "value": 6
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "установлен назогастральный зонд 6 Fr",
+      "start": 483,
+      "end": 519
+     }
+    ],
+    "value": 6
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "uvc_present",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "стоял пупочный венозный катетер",
+      "start": 559,
+      "end": 590
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "стоял пупочный венозный катетер",
+      "start": 559,
+      "end": 590
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "uvc_removed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ПВК удалён 13.04.2026 11:30",
+      "start": 592,
+      "end": 619
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ПВК удалён 13.04.2026 11:30",
+      "start": 592,
+      "end": 619
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "uvc_removed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ПВК удалён 13.04.2026 11:30",
+      "start": 592,
+      "end": 619
+     }
+    ],
+    "value": "2026-04-13T11:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ПВК удалён 13.04.2026 11:30",
+      "start": 592,
+      "end": 619
+     }
+    ],
+    "value": "2026-04-13T11:30+05:00",
+    "time_basis": "event_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "uac_present",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Пупочный артериальный катетер не устанавливался",
+      "start": 621,
+      "end": 668
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Пупочный артериальный катетер не устанавливался",
+      "start": 621,
+      "end": 668
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "pn_running_at_nec_onset",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Полное парентеральное питание (глюкоза, аминокислоты, липиды) проводилось на момент начала заболевания",
+      "start": 670,
+      "end": 772
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Полное парентеральное питание (глюкоза, аминокислоты, липиды) проводилось на момент начала заболевания",
+      "start": 670,
+      "end": 772
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "pn_type",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Полное парентеральное питание (глюкоза, аминокислоты, липиды)",
+      "start": 670,
+      "end": 731
+     }
+    ],
+    "value": "full"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Полное парентеральное питание (глюкоза, аминокислоты, липиды)",
+      "start": 670,
+      "end": 731
+     }
+    ],
+    "value": "full"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 11:00 — первая доза антибиотиков",
+      "start": 774,
+      "end": 817
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 11:00 — первая доза антибиотиков",
+      "start": 774,
+      "end": 817
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "abx_course_started_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 11:00 — первая доза антибиотиков",
+      "start": 774,
+      "end": 817
+     }
+    ],
+    "value": "2026-04-13T11:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 11:00 — первая доза антибиотиков",
+      "start": 774,
+      "end": 817
+     }
+    ],
+    "value": "2026-04-13T11:00+05:00",
+    "time_basis": "unknown"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "abx_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин, метронидазол",
+      "start": 819,
+      "end": 855
+     }
+    ],
+    "value": [
+     "ампициллин",
+     "гентамицин",
+     "метронидазол"
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин, метронидазол",
+      "start": 819,
+      "end": 855
+     }
+    ],
+    "value": [
+     "ампициллин",
+     "гентамицин",
+     "метронидазол"
+    ]
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "metronidazole_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин, метронидазол",
+      "start": 819,
+      "end": 855
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин, метронидазол",
+      "start": 819,
+      "end": 855
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "metronidazole_given_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 11:00 — первая доза антибиотиков: ампициллин, гентамицин, метронидазол",
+      "start": 774,
+      "end": 855
+     }
+    ],
+    "value": "2026-04-13T11:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 11:00 — первая доза антибиотиков: ампициллин, гентамицин, метронидазол",
+      "start": 774,
+      "end": 855
+     }
+    ],
+    "value": "2026-04-13T11:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "nec_stage",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "НЭК 2а",
+      "start": 967,
+      "end": 973
+     }
+    ],
+    "value": "2а"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "НЭК 2а",
+      "start": 967,
+      "end": 973
+     }
+    ],
+    "value": "2а"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "nec_confirmed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 14:00 — диагноз НЭК 2а",
+      "start": 940,
+      "end": 973
+     }
+    ],
+    "value": "2026-04-13T14:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 14:00 — диагноз НЭК 2а",
+      "start": 940,
+      "end": 973
+     }
+    ],
+    "value": "2026-04-13T14:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "nec_diagnosed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 14:00 — диагноз НЭК 2а",
+      "start": 940,
+      "end": 973
+     }
+    ],
+    "value": "2026-04-13T14:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 14:00 — диагноз НЭК 2а",
+      "start": 940,
+      "end": 973
+     }
+    ],
+    "value": "2026-04-13T14:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "surgeon_consult_status",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "очная консультация детского хирурга: оперативное лечение не показано.",
+      "start": 1006,
+      "end": 1075
+     }
+    ],
+    "value": "done"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "очная консультация детского хирурга: оперативное лечение не показано.",
+      "start": 1006,
+      "end": 1075
+     }
+    ],
+    "value": "done"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "surgeon_consult_format",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "очная консультация детского хирурга: оперативное лечение не показано.",
+      "start": 1006,
+      "end": 1075
+     }
+    ],
+    "value": "in_person"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "очная консультация детского хирурга: оперативное лечение не показано.",
+      "start": 1006,
+      "end": 1075
+     }
+    ],
+    "value": "in_person"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "surgeon_consult_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 15:00 — очная консультация детского хирурга: оперативное лечение не показано.",
+      "start": 987,
+      "end": 1075
+     }
+    ],
+    "value": "2026-04-13T15:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 15:00 — очная консультация детского хирурга: оперативное лечение не показано.",
+      "start": 987,
+      "end": 1075
+     }
+    ],
+    "value": "2026-04-13T15:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "surgeon_conclusion",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "оперативное лечение не показано",
+      "start": 1043,
+      "end": 1074
+     }
+    ],
+    "value": "оперативное лечение не показано"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "оперативное лечение не показано",
+      "start": 1043,
+      "end": 1074
+     }
+    ],
+    "value": "оперативное лечение не показано"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "xrays",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 13:30 — рентгенография в горизонтальном положении: пневматоз кишечника",
+      "start": 857,
+      "end": 938
+     },
+     {
+      "text": "15.04.2026 14:00 — контрольная рентгенография в горизонтальном положении: без отрицательной динамики",
+      "start": 1076,
+      "end": 1176
+     },
+     {
+      "text": "22.04.2026 10:00 — плановая рентгенография в горизонтальном положении: норма",
+      "start": 1343,
+      "end": 1419
+     }
+    ],
+    "value": [
+     {
+      "at": "2026-04-13T13:30+05:00",
+      "position": "horizontal",
+      "reason": null,
+      "result": "пневматоз кишечника"
+     },
+     {
+      "at": "2026-04-15T14:00+05:00",
+      "position": "horizontal",
+      "reason": "planned",
+      "result": "без отрицательной динамики"
+     },
+     {
+      "at": "2026-04-22T10:00+05:00",
+      "position": "horizontal",
+      "reason": "planned",
+      "result": "норма"
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.04.2026 13:30 — рентгенография в горизонтальном положении: пневматоз кишечника",
+      "start": 857,
+      "end": 938
+     },
+     {
+      "text": "15.04.2026 14:00 — контрольная рентгенография в горизонтальном положении: без отрицательной динамики",
+      "start": 1076,
+      "end": 1176
+     },
+     {
+      "text": "22.04.2026 10:00 — плановая рентгенография в горизонтальном положении: норма",
+      "start": 1343,
+      "end": 1419
+     }
+    ],
+    "value": [
+     {
+      "at": "2026-04-13T13:30+05:00",
+      "position": "horizontal",
+      "reason": null,
+      "result": "пневматоз кишечника"
+     },
+     {
+      "at": "2026-04-15T14:00+05:00",
+      "position": "horizontal",
+      "reason": "planned",
+      "result": "без отрицательной динамики"
+     },
+     {
+      "at": "2026-04-22T10:00+05:00",
+      "position": "horizontal",
+      "reason": "planned",
+      "result": "норма"
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "clinical_deterioration",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Клинического ухудшения не было",
+      "start": 1178,
+      "end": 1208
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Клинического ухудшения не было",
+      "start": 1178,
+      "end": 1208
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "clinical_lab_improvement_documented",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "клинико-лабораторное улучшение",
+      "start": 1229,
+      "end": 1259
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "клинико-лабораторное улучшение",
+      "start": 1229,
+      "end": 1259
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "gi_passage_restored",
+   "kind": "timeline",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "20.04.2026 09:00 — клинико-лабораторное улучшение: живот мягкий, пассаж восстановлен",
+      "start": 1210,
+      "end": 1294
+     }
+    ],
+    "timeline": [
+     {
+      "v": true,
+      "at": "2026-04-20T09:00+05:00",
+      "date": "2026-04-20",
+      "fragment": {
+       "text": "20.04.2026 09:00 — клинико-лабораторное улучшение: живот мягкий, пассаж восстановлен",
+       "start": 1210,
+       "end": 1294
+      },
+      "time_basis": null
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "20.04.2026 09:00 — клинико-лабораторное улучшение: живот мягкий, пассаж восстановлен",
+      "start": 1210,
+      "end": 1294
+     }
+    ],
+    "timeline": [
+     {
+      "v": true,
+      "at": "2026-04-20T09:00+05:00",
+      "date": "2026-04-20",
+      "fragment": {
+       "text": "20.04.2026 09:00 — клинико-лабораторное улучшение: живот мягкий, пассаж восстановлен",
+       "start": 1210,
+       "end": 1294
+      },
+      "time_basis": "document_time"
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "gi_passage_restored_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "20.04.2026 09:00 — клинико-лабораторное улучшение: живот мягкий, пассаж восстановлен",
+      "start": 1210,
+      "end": 1294
+     }
+    ],
+    "value": "2026-04-20T09:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "20.04.2026 09:00 — клинико-лабораторное улучшение: живот мягкий, пассаж восстановлен",
+      "start": 1210,
+      "end": 1294
+     }
+    ],
+    "value": "2026-04-20T09:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "enteral_feeding_resumed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "20.04.2026 09:00 — клинико-лабораторное улучшение: живот мягкий, пассаж восстановлен, СРБ 4 мг/л. Энтеральная нагрузка возобновлена",
+      "start": 1210,
+      "end": 1341
+     }
+    ],
+    "value": "2026-04-20T09:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "20.04.2026 09:00 — клинико-лабораторное улучшение: живот мягкий, пассаж восстановлен, СРБ 4 мг/л. Энтеральная нагрузка возобновлена",
+      "start": 1210,
+      "end": 1341
+     }
+    ],
+    "value": "2026-04-20T09:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "abx_course_ended_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "23.04.2026 11:00 — последняя доза антибиотиков",
+      "start": 1421,
+      "end": 1467
+     }
+    ],
+    "value": "2026-04-23T11:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "23.04.2026 11:00 — последняя доза антибиотиков",
+      "start": 1421,
+      "end": 1467
+     }
+    ],
+    "value": "2026-04-23T11:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-01",
+   "field": "course_completed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "курс завершён",
+      "start": 1469,
+      "end": 1482
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "курс завершён",
+      "start": 1469,
+      "end": 1482
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "facility_level",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "организация 3-го уровня",
+      "start": 118,
+      "end": 141
+     }
+    ],
+    "value": 3
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "организация 3-го уровня",
+      "start": 118,
+      "end": 141
+     }
+    ],
+    "value": 3
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "surgical_department_available",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Детской хирургической службы в организации нет",
+      "start": 144,
+      "end": 190
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Детской хирургической службы в организации нет",
+      "start": 144,
+      "end": 190
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 32 недели",
+      "start": 212,
+      "end": 235
+     }
+    ],
+    "value": 32
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 32 недели",
+      "start": 212,
+      "end": 235
+     }
+    ],
+    "value": 32
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "birth_weight_g",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса при рождении 1600 г",
+      "start": 237,
+      "end": 262
+     }
+    ],
+    "value": 1600
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса при рождении 1600 г",
+      "start": 237,
+      "end": 262
+     }
+    ],
+    "value": 1600
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "nec_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на НЭК",
+      "start": 307,
+      "end": 324
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на НЭК",
+      "start": 307,
+      "end": 324
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "nec_suspected_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 08:00 — вздутие живота, рвота. Подозрение на НЭК",
+      "start": 265,
+      "end": 324
+     }
+    ],
+    "value": "2026-05-16T08:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 08:00 — вздутие живота, рвота. Подозрение на НЭК",
+      "start": 265,
+      "end": 324
+     }
+    ],
+    "value": "2026-05-16T08:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "nec_onset_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Начало заболевания — 16.05.2026 08:00",
+      "start": 326,
+      "end": 363
+     }
+    ],
+    "value": "2026-05-16T08:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Начало заболевания — 16.05.2026 08:00",
+      "start": 326,
+      "end": 363
+     }
+    ],
+    "value": "2026-05-16T08:00+05:00",
+    "time_basis": "unknown"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "feeding_at_nec_suspicion",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Энтеральное кормление на момент подозрения проводилось",
+      "start": 365,
+      "end": 419
+     }
+    ],
+    "value": "active"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Энтеральное кормление на момент подозрения проводилось",
+      "start": 365,
+      "end": 419
+     }
+    ],
+    "value": "active"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "enteral_feeding_stopped",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "кормление не прекращено",
+      "start": 421,
+      "end": 444
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "кормление не прекращено",
+      "start": 421,
+      "end": 444
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "ng_tube_present_at_suspicion",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Назогастральный зонд стоял",
+      "start": 480,
+      "end": 506
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Назогастральный зонд стоял",
+      "start": 480,
+      "end": 506
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "ng_tube_functioning_at_suspicion",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "исправно функционировал",
+      "start": 508,
+      "end": 531
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "исправно функционировал",
+      "start": 508,
+      "end": 531
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "uvc_present",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "стоял пупочный венозный катетер",
+      "start": 579,
+      "end": 610
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "стоял пупочный венозный катетер",
+      "start": 579,
+      "end": 610
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "uvc_removed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ПВК сохранён",
+      "start": 612,
+      "end": 624
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ПВК сохранён",
+      "start": 612,
+      "end": 624
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "pn_type",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "только 10% глюкоза",
+      "start": 635,
+      "end": 653
+     }
+    ],
+    "value": "glucose_only"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "только 10% глюкоза",
+      "start": 635,
+      "end": 653
+     }
+    ],
+    "value": "glucose_only"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "pn_running_at_nec_onset",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Парентеральное питание не проводилось",
+      "start": 655,
+      "end": 692
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Парентеральное питание не проводилось",
+      "start": 655,
+      "end": 692
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "xrays",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 12:00 — рентгенография в горизонтальном положении: пневматоз, газ в воротной вене",
+      "start": 694,
+      "end": 786
+     },
+     {
+      "text": "18.05.2026 13:00 — контрольная рентгенография в горизонтальном положении: без динамики",
+      "start": 929,
+      "end": 1015
+     },
+     {
+      "text": "27.05.2026 10:00 — рентгенография в горизонтальном положении: пневматоз регрессирует",
+      "start": 1248,
+      "end": 1332
+     }
+    ],
+    "value": [
+     {
+      "at": "2026-05-16T12:00+05:00",
+      "position": "horizontal",
+      "reason": null,
+      "result": "пневматоз, газ в воротной вене"
+     },
+     {
+      "at": "2026-05-18T13:00+05:00",
+      "position": "horizontal",
+      "reason": "planned",
+      "result": "без динамики"
+     },
+     {
+      "at": "2026-05-27T10:00+05:00",
+      "position": "horizontal",
+      "reason": null,
+      "result": "пневматоз регрессирует"
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 12:00 — рентгенография в горизонтальном положении: пневматоз, газ в воротной вене",
+      "start": 694,
+      "end": 786
+     },
+     {
+      "text": "18.05.2026 13:00 — контрольная рентгенография в горизонтальном положении: без динамики",
+      "start": 929,
+      "end": 1015
+     },
+     {
+      "text": "27.05.2026 10:00 — рентгенография в горизонтальном положении: пневматоз регрессирует",
+      "start": 1248,
+      "end": 1332
+     }
+    ],
+    "value": [
+     {
+      "at": "2026-05-16T12:00+05:00",
+      "position": "horizontal",
+      "reason": null,
+      "result": "пневматоз, газ в воротной вене"
+     },
+     {
+      "at": "2026-05-18T13:00+05:00",
+      "position": "horizontal",
+      "reason": "planned",
+      "result": "без динамики"
+     },
+     {
+      "at": "2026-05-27T10:00+05:00",
+      "position": "horizontal",
+      "reason": null,
+      "result": "пневматоз регрессирует"
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "nec_stage",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "НЭК 2б",
+      "start": 826,
+      "end": 832
+     }
+    ],
+    "value": "2б"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "НЭК 2б",
+      "start": 826,
+      "end": 832
+     }
+    ],
+    "value": "2б"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "nec_diagnosed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 12:30 — установлен диагноз НЭК 2б",
+      "start": 788,
+      "end": 832
+     }
+    ],
+    "value": "2026-05-16T12:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 12:30 — установлен диагноз НЭК 2б",
+      "start": 788,
+      "end": 832
+     }
+    ],
+    "value": "2026-05-16T12:30+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "nec_confirmed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 12:30 — установлен диагноз НЭК 2б",
+      "start": 788,
+      "end": 832
+     }
+    ],
+    "value": "2026-05-16T12:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 12:30 — установлен диагноз НЭК 2б",
+      "start": 788,
+      "end": 832
+     }
+    ],
+    "value": "2026-05-16T12:30+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 13:00 — первая доза антибиотиков",
+      "start": 834,
+      "end": 877
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 13:00 — первая доза антибиотиков",
+      "start": 834,
+      "end": 877
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "abx_course_started_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 13:00 — первая доза антибиотиков",
+      "start": 834,
+      "end": 877
+     }
+    ],
+    "value": "2026-05-16T13:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "16.05.2026 13:00 — первая доза антибиотиков",
+      "start": 834,
+      "end": 877
+     }
+    ],
+    "value": "2026-05-16T13:00+05:00",
+    "time_basis": "unknown"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "abx_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин",
+      "start": 879,
+      "end": 901
+     }
+    ],
+    "value": [
+     "ампициллин",
+     "гентамицин"
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин",
+      "start": 879,
+      "end": 901
+     }
+    ],
+    "value": [
+     "ампициллин",
+     "гентамицин"
+    ]
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "metronidazole_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Метронидазол не назначен",
+      "start": 903,
+      "end": 927
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Метронидазол не назначен",
+      "start": 903,
+      "end": 927
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "clinical_deterioration",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "клиническое ухудшение",
+      "start": 1036,
+      "end": 1057
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "клиническое ухудшение",
+      "start": 1036,
+      "end": 1057
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "deterioration_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "18.05.2026 22:00 — клиническое ухудшение",
+      "start": 1017,
+      "end": 1057
+     }
+    ],
+    "value": "2026-05-18T22:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "18.05.2026 22:00 — клиническое ухудшение",
+      "start": 1017,
+      "end": 1057
+     }
+    ],
+    "value": "2026-05-18T22:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "enteral_feeding_resumed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "19.05.2026 09:00 — энтеральная нагрузка возобновлена",
+      "start": 1131,
+      "end": 1183
+     }
+    ],
+    "value": "2026-05-19T09:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "19.05.2026 09:00 — энтеральная нагрузка возобновлена",
+      "start": 1131,
+      "end": 1183
+     }
+    ],
+    "value": "2026-05-19T09:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "abx_course_ended_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "23.05.2026 13:00 — последняя доза антибиотиков",
+      "start": 1185,
+      "end": 1231
+     }
+    ],
+    "value": "2026-05-23T13:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "23.05.2026 13:00 — последняя доза антибиотиков",
+      "start": 1185,
+      "end": 1231
+     }
+    ],
+    "value": "2026-05-23T13:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "course_completed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "курс завершён",
+      "start": 1233,
+      "end": 1246
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "курс завершён",
+      "start": 1233,
+      "end": 1246
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "current_department",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Ребёнок находится в ОРИТН",
+      "start": 1334,
+      "end": 1359
+     }
+    ],
+    "value": "nicu"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Ребёнок находится в ОРИТН",
+      "start": 1334,
+      "end": 1359
+     }
+    ],
+    "value": "nicu"
+   }
+  },
+  {
+   "history": "СИН-НЭК-02",
+   "field": "transferred_to_surgery",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "в хирургический стационар не переведён",
+      "start": 1361,
+      "end": 1399
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "в хирургический стационар не переведён",
+      "start": 1361,
+      "end": 1399
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "facility_level",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "организация 2-го уровня",
+      "start": 159,
+      "end": 182
+     }
+    ],
+    "value": 2
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "организация 2-го уровня",
+      "start": 159,
+      "end": 182
+     }
+    ],
+    "value": 2
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 34 недели",
+      "start": 205,
+      "end": 228
+     }
+    ],
+    "value": 34
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 34 недели",
+      "start": 205,
+      "end": 228
+     }
+    ],
+    "value": 34
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "birth_weight_g",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса при рождении 2200 г",
+      "start": 230,
+      "end": 255
+     }
+    ],
+    "value": 2200
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса при рождении 2200 г",
+      "start": 230,
+      "end": 255
+     }
+    ],
+    "value": 2200
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "nec_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на НЭК",
+      "start": 308,
+      "end": 325
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на НЭК",
+      "start": 308,
+      "end": 325
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "feeding_at_nec_suspicion",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Энтеральное кормление проводилось",
+      "start": 327,
+      "end": 360
+     }
+    ],
+    "value": "active"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Энтеральное кормление проводилось",
+      "start": 327,
+      "end": 360
+     }
+    ],
+    "value": "active"
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "enteral_feeding_stopped",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "кормление прекращено",
+      "start": 362,
+      "end": 382
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "кормление прекращено",
+      "start": 362,
+      "end": 382
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "nec_stage",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "НЭК 1б",
+      "start": 393,
+      "end": 399
+     }
+    ],
+    "value": "1б"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "НЭК 1б",
+      "start": 393,
+      "end": 399
+     }
+    ],
+    "value": "1б"
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "gi_passage_restored",
+   "kind": "timeline",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": ". 08.06.2026 — пассаж по ЖКТ не восстановлен",
+      "start": 399,
+      "end": 443
+     },
+     {
+      "text": "10.06.2026 16:00 — стул самостоятельно, пассаж восстановлен",
+      "start": 746,
+      "end": 805
+     }
+    ],
+    "timeline": [
+     {
+      "v": false,
+      "at": null,
+      "date": "2026-06-08",
+      "fragment": {
+       "text": ". 08.06.2026 — пассаж по ЖКТ не восстановлен",
+       "start": 399,
+       "end": 443
+      },
+      "time_basis": null
+     },
+     {
+      "v": true,
+      "at": "2026-06-10T16:00+05:00",
+      "date": "2026-06-10",
+      "fragment": {
+       "text": "10.06.2026 16:00 — стул самостоятельно, пассаж восстановлен",
+       "start": 746,
+       "end": 805
+      },
+      "time_basis": null
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": ". 08.06.2026 — пассаж по ЖКТ не восстановлен",
+      "start": 399,
+      "end": 443
+     },
+     {
+      "text": "10.06.2026 16:00 — стул самостоятельно, пассаж восстановлен",
+      "start": 746,
+      "end": 805
+     }
+    ],
+    "timeline": [
+     {
+      "v": false,
+      "at": null,
+      "date": "2026-06-08",
+      "fragment": {
+       "text": ". 08.06.2026 — пассаж по ЖКТ не восстановлен",
+       "start": 399,
+       "end": 443
+      },
+      "time_basis": "unknown"
+     },
+     {
+      "v": true,
+      "at": "2026-06-10T16:00+05:00",
+      "date": "2026-06-10",
+      "fragment": {
+       "text": "10.06.2026 16:00 — стул самостоятельно, пассаж восстановлен",
+       "start": 746,
+       "end": 805
+      },
+      "time_basis": "document_time"
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "pn_type",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "частичное парентеральное питание",
+      "start": 452,
+      "end": 484
+     }
+    ],
+    "value": "partial"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "частичное парентеральное питание",
+      "start": 452,
+      "end": 484
+     }
+    ],
+    "value": "partial"
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "expected:S8-5",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "нет значения",
+   "differs_in": [
+    "присутствие"
+   ],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Антибактериальная терапия: ",
+      "start": 533,
+      "end": 560
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": false
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "abx_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин, метронидазол",
+      "start": 560,
+      "end": 596
+     }
+    ],
+    "value": [
+     "ампициллин",
+     "гентамицин",
+     "метронидазол"
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин, метронидазол",
+      "start": 560,
+      "end": 596
+     }
+    ],
+    "value": [
+     "ампициллин",
+     "гентамицин",
+     "метронидазол"
+    ]
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "metronidazole_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин, метронидазол",
+      "start": 560,
+      "end": 596
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "ампициллин, гентамицин, метронидазол",
+      "start": 560,
+      "end": 596
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "surgeon_consult_status",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "дистанционная консультация детского хирурга областной больницы (телемедицина): наблюдение, повторная консультация при ухудшении.",
+      "start": 617,
+      "end": 745
+     }
+    ],
+    "value": "done"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "дистанционная консультация детского хирурга областной больницы (телемедицина): наблюдение, повторная консультация при ухудшении.",
+      "start": 617,
+      "end": 745
+     }
+    ],
+    "value": "done"
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "surgeon_consult_format",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "дистанционная консультация детского хирурга областной больницы (телемедицина): наблюдение, повторная консультация при ухудшении.",
+      "start": 617,
+      "end": 745
+     }
+    ],
+    "value": "remote"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "дистанционная консультация детского хирурга областной больницы (телемедицина): наблюдение, повторная консультация при ухудшении.",
+      "start": 617,
+      "end": 745
+     }
+    ],
+    "value": "remote"
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "surgeon_consult_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "08.06.2026 18:00 — дистанционная консультация детского хирурга областной больницы (телемедицина): наблюдение, повторная консультация при ухудшении.",
+      "start": 598,
+      "end": 745
+     }
+    ],
+    "value": "2026-06-08T18:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "08.06.2026 18:00 — дистанционная консультация детского хирурга областной больницы (телемедицина): наблюдение, повторная консультация при ухудшении.",
+      "start": 598,
+      "end": 745
+     }
+    ],
+    "value": "2026-06-08T18:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "surgeon_recommendations",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "наблюдение, повторная консультация при ухудшении",
+      "start": 696,
+      "end": 744
+     }
+    ],
+    "value": "наблюдение, повторная консультация при ухудшении"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "наблюдение, повторная консультация при ухудшении",
+      "start": 696,
+      "end": 744
+     }
+    ],
+    "value": "наблюдение, повторная консультация при ухудшении"
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "gi_passage_restored_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "10.06.2026 16:00 — стул самостоятельно, пассаж восстановлен",
+      "start": 746,
+      "end": 805
+     }
+    ],
+    "value": "2026-06-10T16:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "10.06.2026 16:00 — стул самостоятельно, пассаж восстановлен",
+      "start": 746,
+      "end": 805
+     }
+    ],
+    "value": "2026-06-10T16:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-НЭК-03",
+   "field": "enteral_feeding_resumed_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "11.06.2026 10:00 — энтеральная нагрузка возобновлена",
+      "start": 807,
+      "end": 859
+     }
+    ],
+    "value": "2026-06-11T10:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "11.06.2026 10:00 — энтеральная нагрузка возобновлена",
+      "start": 807,
+      "end": 859
+     }
+    ],
+    "value": "2026-06-11T10:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 39 недель",
+      "start": 135,
+      "end": 158
+     }
+    ],
+    "value": 39
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 39 недель",
+      "start": 135,
+      "end": 158
+     }
+    ],
+    "value": 39
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "weight_kg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса 3,40 кг",
+      "start": 179,
+      "end": 192
+     }
+    ],
+    "value": 3.4
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса 3,40 кг",
+      "start": 179,
+      "end": 192
+     }
+    ],
+    "value": 3.4
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "weight_measured_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 05:10 — масса 3,40 кг",
+      "start": 160,
+      "end": 192
+     }
+    ],
+    "value": "2026-07-03T05:10+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 05:10 — масса 3,40 кг",
+      "start": 160,
+      "end": 192
+     }
+    ],
+    "value": "2026-07-03T05:10+05:00",
+    "time_basis": "unknown"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "sepsis_indication_identified_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:10 — показание к антибактериальной терапии",
+      "start": 195,
+      "end": 251
+     }
+    ],
+    "value": "2026-07-03T08:10+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:10 — показание к антибактериальной терапии",
+      "start": 195,
+      "end": 251
+     }
+    ],
+    "value": "2026-07-03T08:10+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "risk_factor_or_sign_count",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "факторов риска и клинических признаков сепсиса — 2",
+      "start": 253,
+      "end": 303
+     }
+    ],
+    "value": 2
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "факторов риска и клинических признаков сепсиса — 2",
+      "start": 253,
+      "end": 303
+     }
+    ],
+    "value": 2
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "red_flag_count",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "признаков «Красного флага» нет",
+      "start": 348,
+      "end": 378
+     }
+    ],
+    "value": 0
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "признаков «Красного флага» нет",
+      "start": 348,
+      "end": 378
+     }
+    ],
+    "value": 0
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "sepsis_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 380,
+      "end": 420
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 380,
+      "end": 420
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "early_onset_sepsis_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 380,
+      "end": 420
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 380,
+      "end": 420
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "crp_samples",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:20 — исходный СРБ взят",
+      "start": 422,
+      "end": 458
+     },
+     {
+      "text": "04.07.2026 05:00 — контрольный СРБ взят",
+      "start": 799,
+      "end": 838
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-07-03T08:20+05:00",
+      "purpose": "baseline"
+     },
+     {
+      "drawn_at": "2026-07-04T05:00+05:00",
+      "purpose": "control"
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:20 — исходный СРБ взят",
+      "start": 422,
+      "end": 458
+     },
+     {
+      "text": "04.07.2026 05:00 — контрольный СРБ взят",
+      "start": 799,
+      "end": 838
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-07-03T08:20+05:00",
+      "purpose": "baseline"
+     },
+     {
+      "drawn_at": "2026-07-04T05:00+05:00",
+      "purpose": "control"
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "blood_culture_drawn_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:25 — кровь на посев взята",
+      "start": 460,
+      "end": 499
+     }
+    ],
+    "value": "2026-07-03T08:25+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:25 — кровь на посев взята",
+      "start": 460,
+      "end": 499
+     }
+    ],
+    "value": "2026-07-03T08:25+05:00",
+    "time_basis": "unknown"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "sample_site",
+   "kind": "value",
+   "class": "expected:S8-1",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "нет значения",
+   "differs_in": [
+    "присутствие"
+   ],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "из периферической вены",
+      "start": 500,
+      "end": 522
+     }
+    ],
+    "value": "separate_vein"
+   },
+   "current": {
+    "present": false
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "sample_volume_ml",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "1,0 мл",
+      "start": 524,
+      "end": 530
+     }
+    ],
+    "value": 1
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "1,0 мл",
+      "start": 524,
+      "end": 530
+     }
+    ],
+    "value": 1
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "postnatal_age_days",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "постнатальный возраст 0 суток",
+      "start": 562,
+      "end": 591
+     }
+    ],
+    "value": 0
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "постнатальный возраст 0 суток",
+      "start": 562,
+      "end": 591
+     }
+    ],
+    "value": 0
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "benzylpenicillin_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 85 мг (25 мг/кг) в/в каждые 12 ч",
+      "start": 594,
+      "end": 643
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 85 мг (25 мг/кг) в/в каждые 12 ч",
+      "start": 594,
+      "end": 643
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "benzylpenicillin_prescribed_at",
+   "kind": "value",
+   "class": "expected:S8-6",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [
+    "фрагменты"
+   ],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:30",
+      "start": 532,
+      "end": 548
+     }
+    ],
+    "value": "2026-07-03T08:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:30 — назначено (постнатальный возраст 0 суток): бензилпенициллин 85 мг (25 мг/кг) в/в каждые 12 ч",
+      "start": 532,
+      "end": 643
+     }
+    ],
+    "value": "2026-07-03T08:30+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "benzylpenicillin_dose_mg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 85 мг",
+      "start": 594,
+      "end": 616
+     }
+    ],
+    "value": 85
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 85 мг",
+      "start": 594,
+      "end": 616
+     }
+    ],
+    "value": 85
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "benzylpenicillin_dose_mg_kg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "(25 мг/кг",
+      "start": 617,
+      "end": 626
+     }
+    ],
+    "value": 25
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "(25 мг/кг",
+      "start": 617,
+      "end": 626
+     }
+    ],
+    "value": 25
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "benzylpenicillin_interval_h",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "каждые 12 ч",
+      "start": 632,
+      "end": 643
+     }
+    ],
+    "value": 12
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "каждые 12 ч",
+      "start": 632,
+      "end": 643
+     }
+    ],
+    "value": 12
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "gentamicin_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "гентамицин 17 мг (5 мг/кг) в/в, вторая доза через 36 ч",
+      "start": 645,
+      "end": 699
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "гентамицин 17 мг (5 мг/кг) в/в, вторая доза через 36 ч",
+      "start": 645,
+      "end": 699
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "gentamicin_prescribed_at",
+   "kind": "value",
+   "class": "expected:S8-6",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [
+    "фрагменты"
+   ],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:30",
+      "start": 532,
+      "end": 548
+     }
+    ],
+    "value": "2026-07-03T08:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:30 — назначено (постнатальный возраст 0 суток): бензилпенициллин 85 мг (25 мг/кг) в/в каждые 12 ч; гентамицин 17 мг (5 мг/кг) в/в, вторая доза через 36 ч",
+      "start": 532,
+      "end": 699
+     }
+    ],
+    "value": "2026-07-03T08:30+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "gentamicin_dose_mg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "гентамицин 17 мг",
+      "start": 645,
+      "end": 661
+     }
+    ],
+    "value": 17
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "гентамицин 17 мг",
+      "start": 645,
+      "end": 661
+     }
+    ],
+    "value": 17
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "gentamicin_initial_dose_mg_kg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "(5 мг/кг",
+      "start": 662,
+      "end": 670
+     }
+    ],
+    "value": 5
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "(5 мг/кг",
+      "start": 662,
+      "end": 670
+     }
+    ],
+    "value": 5
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "gentamicin_interval_h",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "вторая доза через 36 ч",
+      "start": 677,
+      "end": 699
+     }
+    ],
+    "value": 36
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "вторая доза через 36 ч",
+      "start": 677,
+      "end": 699
+     }
+    ],
+    "value": 36
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "initial_empirical_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 85 мг (25 мг/кг) в/в каждые 12 ч; гентамицин 17 мг",
+      "start": 594,
+      "end": 661
+     }
+    ],
+    "value": "benzylpenicillin+gentamicin"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 85 мг (25 мг/кг) в/в каждые 12 ч; гентамицин 17 мг",
+      "start": 594,
+      "end": 661
+     }
+    ],
+    "value": "benzylpenicillin+gentamicin"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "empirical_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 85 мг (25 мг/кг) в/в каждые 12 ч; гентамицин 17 мг",
+      "start": 594,
+      "end": 661
+     }
+    ],
+    "value": "benzylpenicillin+gentamicin"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 85 мг (25 мг/кг) в/в каждые 12 ч; гентамицин 17 мг",
+      "start": 594,
+      "end": 661
+     }
+    ],
+    "value": "benzylpenicillin+gentamicin"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:45 — введена первая доза антибиотика",
+      "start": 701,
+      "end": 751
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:45 — введена первая доза антибиотика",
+      "start": 701,
+      "end": 751
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "first_abx_dose_administered_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:45 — введена первая доза антибиотика",
+      "start": 701,
+      "end": 751
+     }
+    ],
+    "value": "2026-07-03T08:45+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:45 — введена первая доза антибиотика",
+      "start": 701,
+      "end": 751
+     }
+    ],
+    "value": "2026-07-03T08:45+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "abx_course_started_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:45 — введена первая доза антибиотика",
+      "start": 701,
+      "end": 751
+     }
+    ],
+    "value": "2026-07-03T08:45+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "03.07.2026 08:45 — введена первая доза антибиотика",
+      "start": 701,
+      "end": 751
+     }
+    ],
+    "value": "2026-07-03T08:45+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "meningitis",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Менингит не подозревается",
+      "start": 772,
+      "end": 797
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Менингит не подозревается",
+      "start": 772,
+      "end": 797
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "abx_course_ended_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "05.07.2026 08:45 — последняя доза антибиотиков",
+      "start": 840,
+      "end": 886
+     }
+    ],
+    "value": "2026-07-05T08:45+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "05.07.2026 08:45 — последняя доза антибиотиков",
+      "start": 840,
+      "end": 886
+     }
+    ],
+    "value": "2026-07-05T08:45+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "course_completed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "курс завершён",
+      "start": 888,
+      "end": 901
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "курс завершён",
+      "start": 888,
+      "end": 901
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "blood_culture_result",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "посев крови отрицательный",
+      "start": 922,
+      "end": 947
+     }
+    ],
+    "value": "отрицательный"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "посев крови отрицательный",
+      "start": 922,
+      "end": 947
+     }
+    ],
+    "value": "отрицательный"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "culture_result_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "05.07.2026 09:00 — посев крови отрицательный",
+      "start": 903,
+      "end": 947
+     }
+    ],
+    "value": "2026-07-05T09:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "05.07.2026 09:00 — посев крови отрицательный",
+      "start": 903,
+      "end": 947
+     }
+    ],
+    "value": "2026-07-05T09:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "improving",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Состояние улучшается",
+      "start": 949,
+      "end": 969
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Состояние улучшается",
+      "start": 949,
+      "end": 969
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "antibiotics_stopped_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "05.07.2026 09:00 — посев крови отрицательный. Состояние улучшается. Факторов высокого риска реализации сепсиса нет. Антибактериальная терапия отменена",
+      "start": 903,
+      "end": 1053
+     }
+    ],
+    "value": "2026-07-05T09:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "05.07.2026 09:00 — посев крови отрицательный. Состояние улучшается. Факторов высокого риска реализации сепсиса нет. Антибактериальная терапия отменена",
+      "start": 903,
+      "end": 1053
+     }
+    ],
+    "value": "2026-07-05T09:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "high_risk_factors",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Факторов высокого риска реализации сепсиса нет",
+      "start": 971,
+      "end": 1017
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Факторов высокого риска реализации сепсиса нет",
+      "start": 971,
+      "end": 1017
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-СЕП-01",
+   "field": "immunoglobulin_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Иммуноглобулин не вводился",
+      "start": 1055,
+      "end": 1081
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Иммуноглобулин не вводился",
+      "start": 1055,
+      "end": 1081
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 37 недель",
+      "start": 135,
+      "end": 158
+     }
+    ],
+    "value": 37
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 37 недель",
+      "start": 135,
+      "end": 158
+     }
+    ],
+    "value": 37
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "birth_weight_g",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса при рождении 2900 г",
+      "start": 160,
+      "end": 185
+     }
+    ],
+    "value": 2900
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса при рождении 2900 г",
+      "start": 160,
+      "end": 185
+     }
+    ],
+    "value": 2900
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "sepsis_indication_identified_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 02:00 — показание к антибактериальной терапии",
+      "start": 188,
+      "end": 244
+     }
+    ],
+    "value": "2026-08-13T02:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 02:00 — показание к антибактериальной терапии",
+      "start": 188,
+      "end": 244
+     }
+    ],
+    "value": "2026-08-13T02:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "red_flag_count",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "«Красный флаг» — 1",
+      "start": 246,
+      "end": 264
+     }
+    ],
+    "value": 1
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "«Красный флаг» — 1",
+      "start": 246,
+      "end": 264
+     }
+    ],
+    "value": 1
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "sepsis_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 282,
+      "end": 322
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 282,
+      "end": 322
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "early_onset_sepsis_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 282,
+      "end": 322
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 282,
+      "end": 322
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 02:40 — введена первая доза антибиотиков",
+      "start": 324,
+      "end": 375
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 02:40 — введена первая доза антибиотиков",
+      "start": 324,
+      "end": 375
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "first_abx_dose_administered_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 02:40 — введена первая доза антибиотиков",
+      "start": 324,
+      "end": 375
+     }
+    ],
+    "value": "2026-08-13T02:40+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 02:40 — введена первая доза антибиотиков",
+      "start": 324,
+      "end": 375
+     }
+    ],
+    "value": "2026-08-13T02:40+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "abx_course_started_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 02:40 — введена первая доза антибиотиков",
+      "start": 324,
+      "end": 375
+     }
+    ],
+    "value": "2026-08-13T02:40+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 02:40 — введена первая доза антибиотиков",
+      "start": 324,
+      "end": 375
+     }
+    ],
+    "value": "2026-08-13T02:40+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "initial_empirical_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Первичная схема: цефотаксим + амикацин",
+      "start": 377,
+      "end": 415
+     }
+    ],
+    "value": "другое"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Первичная схема: цефотаксим + амикацин",
+      "start": 377,
+      "end": 415
+     }
+    ],
+    "value": "другое"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "empirical_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Первичная схема: цефотаксим + амикацин",
+      "start": 377,
+      "end": 415
+     }
+    ],
+    "value": "другое"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Первичная схема: цефотаксим + амикацин",
+      "start": 377,
+      "end": 415
+     }
+    ],
+    "value": "другое"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "abx_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "цефотаксим + амикацин",
+      "start": 394,
+      "end": 415
+     }
+    ],
+    "value": [
+     "цефотаксим",
+     "амикацин"
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "цефотаксим + амикацин",
+      "start": 394,
+      "end": 415
+     }
+    ],
+    "value": [
+     "цефотаксим",
+     "амикацин"
+    ]
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "blood_culture_drawn_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 03:15 — кровь на посев взята",
+      "start": 417,
+      "end": 456
+     }
+    ],
+    "value": "2026-08-13T03:15+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "13.08.2026 03:15 — кровь на посев взята",
+      "start": 417,
+      "end": 456
+     }
+    ],
+    "value": "2026-08-13T03:15+05:00",
+    "time_basis": "unknown"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "immunoglobulin_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "введён иммуноглобулин человека нормальный",
+      "start": 509,
+      "end": 550
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "введён иммуноглобулин человека нормальный",
+      "start": 509,
+      "end": 550
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "immunoglobulin_purpose",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "с целью лечения сепсиса",
+      "start": 551,
+      "end": 574
+     }
+    ],
+    "value": "sepsis_treatment_or_prophylaxis"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "с целью лечения сепсиса",
+      "start": 551,
+      "end": 574
+     }
+    ],
+    "value": "sepsis_treatment_or_prophylaxis"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "immunoglobulin_use_type",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "рутинно по схеме отделения",
+      "start": 576,
+      "end": 602
+     }
+    ],
+    "value": "routine"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "рутинно по схеме отделения",
+      "start": 576,
+      "end": 602
+     }
+    ],
+    "value": "routine"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "crp_samples",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "14.08.2026 15:00 — контрольный СРБ взят",
+      "start": 604,
+      "end": 643
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-08-14T15:00+05:00",
+      "purpose": "control"
+     }
+    ]
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "14.08.2026 15:00 — контрольный СРБ взят",
+      "start": 604,
+      "end": 643
+     }
+    ],
+    "value": [
+     {
+      "drawn_at": "2026-08-14T15:00+05:00",
+      "purpose": "control"
+     }
+    ]
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "blood_culture_result",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "посев крови положительный",
+      "start": 664,
+      "end": 689
+     }
+    ],
+    "value": "положительный"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "посев крови положительный",
+      "start": 664,
+      "end": 689
+     }
+    ],
+    "value": "положительный"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "culture_result_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "15.08.2026 11:00 — посев крови положительный",
+      "start": 645,
+      "end": 689
+     }
+    ],
+    "value": "2026-08-15T11:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "15.08.2026 11:00 — посев крови положительный",
+      "start": 645,
+      "end": 689
+     }
+    ],
+    "value": "2026-08-15T11:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "pathogen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "E. coli",
+      "start": 691,
+      "end": 698
+     }
+    ],
+    "value": "E. coli"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "E. coli",
+      "start": 691,
+      "end": 698
+     }
+    ],
+    "value": "E. coli"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "gram_negative_culture",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "посев крови положительный: E. coli",
+      "start": 664,
+      "end": 698
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "посев крови положительный: E. coli",
+      "start": 664,
+      "end": 698
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "meningitis",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "менингит исключён",
+      "start": 761,
+      "end": 778
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "менингит исключён",
+      "start": 761,
+      "end": 778
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "improving",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Состояние улучшается",
+      "start": 780,
+      "end": 800
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Состояние улучшается",
+      "start": 780,
+      "end": 800
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "abx_course_ended_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "22.08.2026 02:40 — последняя доза антибиотиков",
+      "start": 802,
+      "end": 848
+     }
+    ],
+    "value": "2026-08-22T02:40+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "22.08.2026 02:40 — последняя доза антибиотиков",
+      "start": 802,
+      "end": 848
+     }
+    ],
+    "value": "2026-08-22T02:40+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-02",
+   "field": "course_completed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "курс завершён",
+      "start": 850,
+      "end": 863
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "курс завершён",
+      "start": 850,
+      "end": 863
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "gestational_age_weeks",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 33 недели",
+      "start": 135,
+      "end": 158
+     }
+    ],
+    "value": 33
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "срок гестации 33 недели",
+      "start": 135,
+      "end": 158
+     }
+    ],
+    "value": 33
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "weight_kg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса 1,90 кг",
+      "start": 179,
+      "end": 192
+     }
+    ],
+    "value": 1.9
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "масса 1,90 кг",
+      "start": 179,
+      "end": 192
+     }
+    ],
+    "value": 1.9
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "weight_measured_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "20.09.2026 18:20 — масса 1,90 кг",
+      "start": 160,
+      "end": 192
+     }
+    ],
+    "value": "2026-09-20T18:20+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "20.09.2026 18:20 — масса 1,90 кг",
+      "start": 160,
+      "end": 192
+     }
+    ],
+    "value": "2026-09-20T18:20+05:00",
+    "time_basis": "unknown"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "risk_factor_or_sign_count",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "факторов риска — 1",
+      "start": 253,
+      "end": 271
+     }
+    ],
+    "value": 1
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "факторов риска — 1",
+      "start": 253,
+      "end": 271
+     }
+    ],
+    "value": 1
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "red_flag_count",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "признаков «Красного флага» нет",
+      "start": 290,
+      "end": 320
+     }
+    ],
+    "value": 0
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "признаков «Красного флага» нет",
+      "start": 290,
+      "end": 320
+     }
+    ],
+    "value": 0
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "sepsis_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 322,
+      "end": 362
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 322,
+      "end": 362
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "early_onset_sepsis_suspected",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 322,
+      "end": 362
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Подозрение на ранний неонатальный сепсис",
+      "start": 322,
+      "end": 362
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "postnatal_age_days",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "возраст 1 сутки",
+      "start": 416,
+      "end": 431
+     }
+    ],
+    "value": 1
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "возраст 1 сутки",
+      "start": 416,
+      "end": 431
+     }
+    ],
+    "value": 1
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "benzylpenicillin_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 95 000 ЕД (50 000 ЕД/кг) в/в каждые 8 ч",
+      "start": 434,
+      "end": 490
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 95 000 ЕД (50 000 ЕД/кг) в/в каждые 8 ч",
+      "start": 434,
+      "end": 490
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "benzylpenicillin_prescribed_at",
+   "kind": "value",
+   "class": "expected:S8-6",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [
+    "фрагменты"
+   ],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:00",
+      "start": 386,
+      "end": 402
+     }
+    ],
+    "value": "2026-09-21T09:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:00 — назначено (возраст 1 сутки): бензилпенициллин 95 000 ЕД (50 000 ЕД/кг) в/в каждые 8 ч",
+      "start": 386,
+      "end": 490
+     }
+    ],
+    "value": "2026-09-21T09:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "benzylpenicillin_dose_units_per_kg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "(50 000 ЕД/кг",
+      "start": 461,
+      "end": 474
+     }
+    ],
+    "value": 50000
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "(50 000 ЕД/кг",
+      "start": 461,
+      "end": 474
+     }
+    ],
+    "value": 50000
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "benzylpenicillin_interval_h",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "каждые 8 ч",
+      "start": 480,
+      "end": 490
+     }
+    ],
+    "value": 8
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "каждые 8 ч",
+      "start": 480,
+      "end": 490
+     }
+    ],
+    "value": 8
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "gentamicin_given",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "гентамицин 7,6 мг (4 мг/кг) в/в каждые 24 ч",
+      "start": 492,
+      "end": 535
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "гентамицин 7,6 мг (4 мг/кг) в/в каждые 24 ч",
+      "start": 492,
+      "end": 535
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "gentamicin_prescribed_at",
+   "kind": "value",
+   "class": "expected:S8-6",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [
+    "фрагменты"
+   ],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:00",
+      "start": 386,
+      "end": 402
+     }
+    ],
+    "value": "2026-09-21T09:00+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:00 — назначено (возраст 1 сутки): бензилпенициллин 95 000 ЕД (50 000 ЕД/кг) в/в каждые 8 ч; гентамицин 7,6 мг (4 мг/кг) в/в каждые 24 ч",
+      "start": 386,
+      "end": 535
+     }
+    ],
+    "value": "2026-09-21T09:00+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "gentamicin_dose_mg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "гентамицин 7,6 мг",
+      "start": 492,
+      "end": 509
+     }
+    ],
+    "value": 7.6
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "гентамицин 7,6 мг",
+      "start": 492,
+      "end": 509
+     }
+    ],
+    "value": 7.6
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "gentamicin_initial_dose_mg_kg",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "(4 мг/кг",
+      "start": 510,
+      "end": 518
+     }
+    ],
+    "value": 4
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "(4 мг/кг",
+      "start": 510,
+      "end": 518
+     }
+    ],
+    "value": 4
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "gentamicin_interval_h",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "каждые 24 ч",
+      "start": 524,
+      "end": 535
+     }
+    ],
+    "value": 24
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "каждые 24 ч",
+      "start": 524,
+      "end": 535
+     }
+    ],
+    "value": 24
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "initial_empirical_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 95 000 ЕД (50 000 ЕД/кг) в/в каждые 8 ч; гентамицин 7,6 мг",
+      "start": 434,
+      "end": 509
+     }
+    ],
+    "value": "benzylpenicillin+gentamicin"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 95 000 ЕД (50 000 ЕД/кг) в/в каждые 8 ч; гентамицин 7,6 мг",
+      "start": 434,
+      "end": 509
+     }
+    ],
+    "value": "benzylpenicillin+gentamicin"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "empirical_regimen",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 95 000 ЕД (50 000 ЕД/кг) в/в каждые 8 ч; гентамицин 7,6 мг",
+      "start": 434,
+      "end": 509
+     }
+    ],
+    "value": "benzylpenicillin+gentamicin"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "бензилпенициллин 95 000 ЕД (50 000 ЕД/кг) в/в каждые 8 ч; гентамицин 7,6 мг",
+      "start": 434,
+      "end": 509
+     }
+    ],
+    "value": "benzylpenicillin+gentamicin"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "antibiotics_started",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:30 — введена первая доза антибиотика",
+      "start": 537,
+      "end": 587
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:30 — введена первая доза антибиотика",
+      "start": 537,
+      "end": 587
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "first_abx_dose_administered_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:30 — введена первая доза антибиотика",
+      "start": 537,
+      "end": 587
+     }
+    ],
+    "value": "2026-09-21T09:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:30 — введена первая доза антибиотика",
+      "start": 537,
+      "end": 587
+     }
+    ],
+    "value": "2026-09-21T09:30+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "abx_course_started_at",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:30 — введена первая доза антибиотика",
+      "start": 537,
+      "end": 587
+     }
+    ],
+    "value": "2026-09-21T09:30+05:00"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "21.09.2026 09:30 — введена первая доза антибиотика",
+      "start": 537,
+      "end": 587
+     }
+    ],
+    "value": "2026-09-21T09:30+05:00",
+    "time_basis": "document_time"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "meningitis",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Менингит не подозревается",
+      "start": 608,
+      "end": 633
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Менингит не подозревается",
+      "start": 608,
+      "end": 633
+     }
+    ],
+    "value": false
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "immunoglobulin_given",
+   "kind": "value",
+   "class": "expected:S8-2",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "нет значения",
+   "differs_in": [
+    "присутствие"
+   ],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "иммуноглобулин назначен индивидуально",
+      "start": 744,
+      "end": 781
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": false
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "immunoglobulin_purpose",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "с целью лечения сепсиса",
+      "start": 782,
+      "end": 805
+     }
+    ],
+    "value": "sepsis_treatment_or_prophylaxis"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "с целью лечения сепсиса",
+      "start": 782,
+      "end": 805
+     }
+    ],
+    "value": "sepsis_treatment_or_prophylaxis"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "immunoglobulin_use_type",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "иммуноглобулин назначен индивидуально",
+      "start": 744,
+      "end": 781
+     }
+    ],
+    "value": "individualized"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "иммуноглобулин назначен индивидуально",
+      "start": 744,
+      "end": 781
+     }
+    ],
+    "value": "individualized"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "consilium_documented",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "по решению консилиума (протокол консилиума от 22.09.2026)",
+      "start": 686,
+      "end": 743
+     }
+    ],
+    "value": true
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "по решению консилиума (протокол консилиума от 22.09.2026)",
+      "start": 686,
+      "end": 743
+     }
+    ],
+    "value": true
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "clinical_evidence",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "тяжёлая нейтропения 0,4×10⁹/л",
+      "start": 818,
+      "end": 847
+     }
+    ],
+    "value": "тяжёлая нейтропения 0,4×10⁹/л"
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "тяжёлая нейтропения 0,4×10⁹/л",
+      "start": 818,
+      "end": 847
+     }
+    ],
+    "value": "тяжёлая нейтропения 0,4×10⁹/л"
+   }
+  },
+  {
+   "history": "СИН-СЕП-03",
+   "field": "course_completed",
+   "kind": "value",
+   "class": "same",
+   "legacy_vs_gold": "ok",
+   "current_vs_gold": "ok",
+   "differs_in": [],
+   "legacy": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Антибактериальная терапия продолжается",
+      "start": 873,
+      "end": 911
+     }
+    ],
+    "value": false
+   },
+   "current": {
+    "present": true,
+    "status": "не подтверждено",
+    "fragments": [
+     {
+      "text": "Антибактериальная терапия продолжается",
+      "start": 873,
+      "end": 911
+     }
+    ],
+    "value": false
+   }
+  }
+ ]
+}
