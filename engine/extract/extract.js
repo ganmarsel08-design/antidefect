@@ -247,8 +247,12 @@
     { re: /[Пп]орог гипокапнии[^:]*: (PaCO2 ниже (\d+) мм рт\. ст\.)(?: \(([^)]+)\))?/g,
       emit: m => { const s = m.index + m[0].indexOf(m[1]); const r = [{ f: 'paco2_hypocapnia_threshold', v: +m[2], s, e: s + m[1].length }];
         if (m[3]) { const s2 = m.index + m[0].indexOf(m[3]); r.push({ f: 'threshold_source', v: m[3], s: s2, e: s2 + m[3].length }); } return r; } },
-    { re: new RegExp(DT + ' — pH (\\d,\\d+), PaCO2 (\\d+) мм рт\\. ст\\.', 'g'), list: 'blood_gases', emit: (m, c) => [{ f: 'blood_gases', v: { drawn_at: iso(m, 1, c.tz), ph: num(m[6]), paco2_mmhg: +m[7] } }] },
-    { re: new RegExp(DT + ' — (PIP|PEEP|FiO2|Частота) (?:снижен|снижена|повышен|повышена) с (\\d+(?:,\\d+)?) до (\\d+(?:,\\d+)?)', 'g'), list: 'vent_changes',
+    // газы крови в тексте записи: «ДД.ММ.ГГГГ ЧЧ:ММ — [КОС[ артериальной крови]: ]pH 7,31, PaCO2 48 мм рт. ст.»; PaCO2 — явное
+    // обозначение артериальной крови, единица мм рт. ст. обязательна (кПа и без единицы — нет). Если в той же записи источник
+    // назван капиллярным/венозным/смешанным — противоречие, значение не извлекается (как в таблицах, блокер 1 этапа 6).
+    { re: new RegExp(DT + ' — (?:КОС(?: артериальной крови)?: )?pH (\\d[,.]\\d+), PaCO2 (\\d+(?:[,.]\\d+)?) (?:мм рт\\. ?ст\\.|мм рт ст)', 'g'), list: 'blood_gases',
+      emit: (m, c) => /капилляр|венозн|смешанн/i.test(c.line) ? [] : [{ f: 'blood_gases', v: { drawn_at: iso(m, 1, c.tz), ph: num(m[6]), paco2_mmhg: num(m[7]) } }] },
+    { re: new RegExp(DT + ' — (PIP|PEEP|FiO2|Частота) (?:снижен|снижена|повышен|повышена|уменьшен|уменьшена|увеличен|увеличена) с (\\d+(?:,\\d+)?) до (\\d+(?:,\\d+)?)', 'g'), list: 'vent_changes',
       emit: (m, c) => [{ f: 'vent_changes', v: { at: iso(m, 1, c.tz), parameter: m[6], from: num(m[7]), to: num(m[8]) } }] },
 
     // ── антибактериальная терапия (общие)
