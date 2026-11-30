@@ -134,7 +134,9 @@
       now: o.now || (() => new Date().toISOString()),
       items: o.extraction.candidates.map(c => ({ candidate: clone(c), status: STATUS.NEW, value: 'value' in c ? clone(c.value) : undefined, choice: null })),
       journal: [],
-      warnings: (o.extraction.warnings || []).slice(),
+      // неполнота прочтения документа и события без определённого времени — разные признаки (не смешиваются в отчёте)
+      warnings: (o.extraction.warnings || []).filter(w => !(o.extraction.time_warnings || []).includes(w)),
+      time_warnings: (o.extraction.time_warnings || []).slice(),
     };
     return s;
   }
@@ -298,7 +300,8 @@
       // статус, выставленный в обход подтверждения, не делает проверку завершённой и не открывает выгрузку
       completeness: { total, decided, pending: pending.length, rejected: rejected.length, used: used.length, complete: decided === total && pending.length === 0,
         time_unconfirmed: unconfirmed,
-        source_complete: s.warnings.length === 0, source_warnings: s.warnings.slice() },
+        source_complete: s.warnings.length === 0, source_warnings: s.warnings.slice(),
+        time_warnings: (s.time_warnings || []).slice() },
       pending_fields: pending, rejected_fields: rejected,
       version: s.version,
     };

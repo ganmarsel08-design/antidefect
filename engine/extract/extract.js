@@ -1112,7 +1112,9 @@
       if (ambiguous.some(w => w.includes(ct.slice(0, 80)))) continue;
       ambiguous.push(`в записи «${ct.slice(0, 80)}» найдено событие, но его время неоднозначно (другое время, «вчера», время намного раньше записи или в скобках) — время записи не подставлено, проверьте вручную`);
     }
-    return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings, ambiguous), medication_events: medicationEvents(text, tz),
+    return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings, ambiguous),
+      // предупреждения о времени событий (событие найдено, время не подставлено) — отдельно от неполноты прочтения документа
+      time_warnings: ambiguous.slice(), medication_events: medicationEvents(text, tz),
       // наблюдения из таблиц вне клинического словаря: в случай не входят, только для сведения врача
       table_observations: { observations: tinfo.observations, changes: tinfo.changes } };
   }

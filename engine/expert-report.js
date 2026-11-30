@@ -23,7 +23,7 @@
     return {
       review_complete: !!c.complete,          // по каждому извлечённому сведению есть решение врача
       source_complete: !!c.source_complete,   // исходный документ прочитан полностью
-      full: !!c.complete && !!c.source_complete,
+      full: !!c.complete && !!c.source_complete && !(c.time_warnings || []).length, // и нет событий без определённого времени
     };
   }
 
@@ -97,6 +97,7 @@ ${rows.join('\n')}</table>`;
     for (const k of Object.keys(o.comments || {}).concat(Object.keys(o.justifications || {}))) if (!rules.includes(k)) rules.push(k);
     const warn = [];
     if (!st.source_complete) warn.push(`ИСХОДНЫЙ ДОКУМЕНТ ПРОЧИТАН НЕ ПОЛНОСТЬЮ: ${(o.sourceWarnings || []).join('; ')}. Это не полная проверка всего документа — сведения из непрочитанных частей не проверялись.`);
+    if ((o.built.completeness.time_warnings || []).length) warn.push(`СОБЫТИЯ БЕЗ АВТОМАТИЧЕСКИ ОПРЕДЕЛЁННОГО ВРЕМЕНИ — проверьте по тексту вручную: ${o.built.completeness.time_warnings.join('; ')}. Правила, зависящие от этих событий, могли не сработать.`);
     if (!st.review_complete) warn.push('Решение есть не по всем сведениям.');
     const row = id => {
       const r = v.rules.find(x => x.rule_id === id) || { label: '—' };

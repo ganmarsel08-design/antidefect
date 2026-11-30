@@ -194,6 +194,13 @@ jobs:
           node engine/test/ui/stage8-tables.scenario.js 2>&1 | tee tb.log
           n=$(sed -nE 's/^этап 8, таблицы в браузере: ([0-9]+)\/\1$/\1/p' tb.log); test -n "$n" && [ "$n" -ge 11 ]
           { echo "- tables: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Этап 8 — события без определённого времени, отдельный обязательный шаг
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-time-warnings.scenario.js 2>&1 | tee tw.log
+          n=$(sed -nE 's/^этап 8, время событий в браузере: ([0-9]+)\/\1$/\1/p' tw.log); test -n "$n" && [ "$n" -ge 4 ]
+          { echo "- time-warnings: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Этап 8 — полный сценарий эксперта на текущей программе (S8-4, расчёт, правка, пересчёт, выгрузка)
         run: |
           set -uo pipefail
