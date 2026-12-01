@@ -287,9 +287,11 @@
     // газы крови в тексте записи: «ДД.ММ.ГГГГ ЧЧ:ММ — [КОС[ артериальной крови]: ]pH 7,31, PaCO2 48 мм рт. ст.»; PaCO2 — явное
     // обозначение артериальной крови, единица мм рт. ст. обязательна (кПа и без единицы — нет). Если в той же записи источник
     // назван капиллярным/венозным/смешанным — противоречие, значение не извлекается (как в таблицах, блокер 1 этапа 6).
-    { re: new RegExp(DT + ' — (?:КОС(?: артериальной крови)?: )?pH (\\d[,.]\\d+), PaCO2 (\\d+(?:[,.]\\d+)?) (?:мм рт\\. ?ст\\.|мм рт ст)', 'g'), list: 'blood_gases',
+    // стресс 02.12: «КОС (артериальная[ кровь]):», «Газы артериальной крови:», «pH=…», «;» между значениями, pCO2 при явной
+    // артериальной крови в той же записи
+    { re: new RegExp(DT + ' — (?:(?:КОС|[Гг]азы)(?: артериальной крови| \\(артериальн(?:ая|ой)(?: кровь| крови)?\\)| артериальн(?:ая|ой)(?: кровь| крови)?)?: )?pH ?=? ?(\\d[,.]\\d+)[,;] (?:PaCO2|pCO2(?=[^;\\n]*артериальн)) ?=? ?(\\d+(?:[,.]\\d+)?) (?:мм рт\\. ?ст\\.|мм рт ст)', 'g'), list: 'blood_gases',
       emit: (m, c) => nonArterialSample(c.line, m.index, m.index + m[0].length) ? [] : [{ f: 'blood_gases', v: { drawn_at: iso(m, 1, c.tz), ph: num(m[6]), paco2_mmhg: num(m[7]) } }] },
-    { re: new RegExp(DT + ' — (PIP|PEEP|FiO2|Частота) (?:снижен|снижена|повышен|повышена|уменьшен|уменьшена|увеличен|увеличена) с (\\d+(?:,\\d+)?) до (\\d+(?:,\\d+)?)', 'g'), list: 'vent_changes',
+    { re: new RegExp(DT + ' — (PIP|PEEP|FiO2|Частота) (?:снижен[ао]?|повышен[ао]?|уменьшен[ао]?|увеличен[ао]?) с (\\d+(?:,\\d+)?) до (\\d+(?:,\\d+)?)', 'g'), list: 'vent_changes',
       emit: (m, c) => [{ f: 'vent_changes', v: { at: iso(m, 1, c.tz), parameter: m[6], from: num(m[7]), to: num(m[8]) } }] },
 
     // ── антибактериальная терапия (общие)
@@ -1147,7 +1149,30 @@
       if (ambiguous.some(w => w.includes(ct.slice(0, 80)))) continue;
       ambiguous.push(`в записи «${ct.slice(0, 80)}» найдено событие, но его время неоднозначно (другое время, «вчера», время намного раньше записи или в скобках) — время записи не подставлено, проверьте вручную`);
     }
-    return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings, ambiguous),
+    // газы крови в записи, не распознанные ни одним правилом (кПа, mmHg, другой порядок) и не названные неартериальными, —
+    // предупреждение о неполном прочтении, а не молчаливый пропуск (стресс 02.12)
+    const gasWarn = [];
+    { let off = 0;
+      for (const ln of text.split('\n')) {
+        const st = off; off += ln.length + 1;
+        if (!new RegExp('^\\s*' + DT + ' — ').test(ln) || !/(?:^|[^A-Za-z])pH(?:[^A-Za-z]|$)/.test(ln) || !/[Pp][Aa]?CO2/.test(ln)) continue;
+        if (candidates.some(c => c.field === 'blood_gases' && (c.fragments || [c]).some(f => f.start >= st && f.start < st + ln.length))) continue;
+        if (NONART.test(ln) || /неартериальн|не\s*-?\s*артериальн|капилляр|венозн|пятк/i.test(ln)) continue;
+        gasWarn.push(`газы крови в записи «${ln.trim().slice(0, 80)}» не распознаны (форма записи или единицы не мм рт. ст.) — значение не извлечено, проверьте вручную`);
+      }
+    }
+    // изменение параметров ИВЛ в записи, не распознанное правилом (другой порядок слов, %, «→», без исходного значения,
+    // параметр вне словаря) — тоже предупреждение, а не молчаливый пропуск (стресс 02.12)
+    { let off = 0;
+      for (const ln of text.split('\n')) {
+        const st = off; off += ln.length + 1;
+        if (!new RegExp('^\\s*' + DT + ' — ').test(ln) || !/(?:^|[^A-Za-zА-Яа-яЁё])(?:PIP|PEEP|FiO2|MAP|Tin|Частота)(?:[^A-Za-zА-Яа-яЁё]|$)/.test(ln)) continue;
+        if (!/(?:сниж|повыш|уменьш|увелич)[а-яё]*|→|->/i.test(ln)) continue;
+        if (candidates.some(c => c.field === 'vent_changes' && (c.fragments || [c]).some(f => f.start >= st && f.start < st + ln.length))) continue;
+        gasWarn.push(`изменение параметров ИВЛ в записи «${ln.trim().slice(0, 80)}» не распознано — значение не извлечено, проверьте вручную`);
+      }
+    }
+    return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings, ambiguous, gasWarn),
       // предупреждения о времени событий (событие найдено, время не подставлено) — отдельно от неполноты прочтения документа
       time_warnings: ambiguous.slice(), medication_events: medicationEvents(text, tz),
       // наблюдения из таблиц вне клинического словаря: в случай не входят, только для сведения врача
