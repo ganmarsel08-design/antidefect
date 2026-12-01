@@ -524,6 +524,22 @@
     if (g.includes('o') && OTHER.test(cls)) return true;
     return false;
   }
+  /** Отметка у события в той же части записи, что событие не состоялось: «не выполнено», «не …» сразу перед
+   *  событием, «ошибочная запись». План, сомнение и другой человек сюда не входят: такие события и раньше
+   *  оставались «не подтверждено», врач видит их как неподтверждённые. */
+  const EV_NOTDONE = /не\s+(?:был[аио]?\s+)?(?:выполн|проведен|проводил|сделан|состоял)[\wА-Яа-яЁё]*/i;
+  const EV_ERR = /ошибочн[\wа-яё]*\s+запис|запис[\wа-яё]*\s+ошибочн|аннулир|недействит/i;
+  const EV_ERR_TAIL = /ошибочн|аннулир|недействит/i;
+  function eventNegated(line, s, e) {
+    const cl = clause(line, s);
+    const head = line.slice(cl.s, s), body = line.slice(s, e), tail = line.slice(e, Math.min(line.length, cl.e + 1));
+    // «— не установлен …» сразу после тире записи (в совпадении правила или перед ним)
+    const dash = body.search(/\s[—–]\s/), lead = dash >= 0 ? body.slice(dash + 3, dash + 40) : '';
+    if (/^не\s+[а-яё]/i.test(lead) || /(?:^|[—–:])\s*не\s+[^—–:,;]*$|(?:^|[—–:])\s*не\s*$/i.test(head)) return true;
+    const after = dash >= 0 ? body.slice(dash + 3) : body;
+    const rest = line.slice(e).split(/[.;]|\s[—–]\s\d/)[0];   // до конца фразы: «(ошибочная запись)» относится ко всей записи
+    return EV_NOTDONE.test(head + ' ' + tail) || EV_NOTDONE.test(after) || EV_ERR_TAIL.test(tail) || EV_ERR.test(head + ' ' + after + ' ' + rest);
+  }
   /** Участки строки: скопированный текст (до «фактически»/«исправленному верить») и значение, названное ошибочным. */
   function guardSpans(line) {
     const copy = [], wrong = []; let m;
@@ -1011,7 +1027,10 @@
             if (m[0].length === 0) { rule.re.lastIndex++; continue; }
             if (inSpan(spans.copy, m.index)) continue; // скопированный фрагмент — не источник
             if (rule.g && blocked(rule.g, line, m.index, m.index + m[0].length)) continue;
-            const out = rule.special ? special(rule.special, m, c) : rule.emit(m, c);
+            let out = rule.special ? special(rule.special, m, c) : rule.emit(m, c);
+            // событие со временем, отмеченное в той же части записи как невыполненное или как ошибочная запись,
+            // не выдаётся (стресс отрицаний 01.12: правила этапа 7 этого не проверяли)
+            if (out.some(o => isTimeHit(o)) && eventNegated(line, m.index, m.index + m[0].length)) out = [];
             const old = inSpan(spans.wrong, m.index);
             for (const o of out) {
               if (o.v === null && /_at$/.test(o.f)) continue; // недопустимая календарная дата/время
