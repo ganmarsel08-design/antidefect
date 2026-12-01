@@ -91,6 +91,23 @@
 ${rows.join('\n')}</table>`;
   }
 
+  /**
+   * Счёт суток жизни (решение владельца 01.12.2026): после обновления Дамумеда день рождения — 1-е сутки жизни,
+   * поэтому «N суток» в записи может означать N полных суток или N−1. Если по двум прочтениям полосы таблицы
+   * гентамицина (стр. 18) различаются, выдаётся предупреждение «граница — проверьте вручную». Движок, пороги
+   * таблицы и эталоны не меняются: сверка берётся из derive.gentamicinTableRows для обоих прочтений.
+   */
+  function dayCountWarning(data, Derive) {
+    if (!data || !Derive || typeof Derive.gentamicinTableRows !== 'function') return null;
+    const ga = typeof data.gestational_age_weeks === 'number' ? data.gestational_age_weeks : null;
+    const p = typeof data.postnatal_age_days === 'number' ? Math.floor(data.postnatal_age_days) : null;
+    if (ga === null || p === null || p < 1) return null;
+    const txt = x => Derive.gentamicinTableRows(ga, x).rows.map(r => r.text);
+    const a = txt(p), b = txt(p - 1);
+    if (a.length === b.length && a.every(t => b.includes(t))) return null;
+    return `возраст ${p} сут.: если сутки считаются с рождения как 1-е (Дамумед), полных суток ${p - 1}; полоса таблицы гентамицина (стр. 18) при ${p} сут. — ${a.join(' или ') || 'нет'}, при ${p - 1} сут. — ${b.join(' или ') || 'нет'}. Граница — проверьте вручную`;
+  }
+
   function buildReport(o) {
     const st = auditState(o.built), v = o.view;
     const rules = v.shown.map(r => r.rule_id);
@@ -98,6 +115,8 @@ ${rows.join('\n')}</table>`;
     const warn = [];
     if (!st.source_complete) warn.push(`ИСХОДНЫЙ ДОКУМЕНТ ПРОЧИТАН НЕ ПОЛНОСТЬЮ: ${(o.sourceWarnings || []).join('; ')}. Это не полная проверка всего документа — сведения из непрочитанных частей не проверялись.`);
     if ((o.built.completeness.time_warnings || []).length) warn.push(`СОБЫТИЯ БЕЗ АВТОМАТИЧЕСКИ ОПРЕДЕЛЁННОГО ВРЕМЕНИ — проверьте по тексту вручную: ${o.built.completeness.time_warnings.join('; ')}. Правила, зависящие от этих событий, могли не сработать.`);
+    const dw = dayCountWarning(((o.built || {}).case || {}).data, o.derive || (typeof RulesDerive !== 'undefined' ? RulesDerive : null));
+    if (dw) warn.push(`СЧЁТ СУТОК ЖИЗНИ: ${dw}.`);
     if (!st.review_complete) warn.push('Решение есть не по всем сведениям.');
     const row = id => {
       const r = v.rules.find(x => x.rule_id === id) || { label: '—' };
@@ -129,5 +148,5 @@ ${timeSection(o)}
 </body></html>`;
   }
 
-  return { auditState, exportState, bindFragment, fragmentValid, occurrences, buildReport, esc };
+  return { auditState, exportState, bindFragment, fragmentValid, occurrences, buildReport, dayCountWarning, esc };
 }));

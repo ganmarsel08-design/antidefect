@@ -234,7 +234,10 @@
     const t = tw.length ? h('div', { class: 'warnbox', 'data-time-warnings': '' }, 'События без автоматически определённого времени — проверьте по тексту вручную: ' + tw.join('; ') + '. Правила, зависящие от этих событий, могли не сработать.') : null;
     const sN = b.completeness.source_complete ? null : h('div', { class: 'warnbox', 'data-source-incomplete': '' },
       'Исходный документ прочитан НЕ полностью: ' + b.completeness.source_warnings.join('; ') + '. Это не полная проверка всего документа — сведения из непрочитанных частей не проверялись.');
-    return sN && t ? h('div', null, sN, t) : (sN || t);
+    const dw = RP.dayCountWarning(b.case && b.case.data, window.RulesDerive);
+    const d = dw ? h('div', { class: 'warnbox', 'data-test': 'day-count-warning' }, 'Счёт суток жизни: ' + dw + '.') : null;
+    const parts = [sN, t, d].filter(Boolean);
+    return parts.length > 1 ? h('div', null, ...parts) : (parts[0] || null);
   }
   function modeBar(b) {
     const m = $('mode'), st = RP.auditState(b);
