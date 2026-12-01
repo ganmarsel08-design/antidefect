@@ -41,3 +41,20 @@ test('запись с полной датой не обрабатывается 
   const r = ex('Дневник 13.04.2026\n13.04.2026 13:30 — рентгенография в горизонтальном положении: пневматоз кишечника.');
   assert.equal(r.candidates.find(c => c.field === 'xrays').value.length, 1);
 });
+
+// ревью к #40 (f564249): признак «дата из заголовка раздела» не зависит от смещения P (при 11 пробелах P=0)
+test('отступ 0/10/11/12 пробелов: дата из заголовка раздела в источнике, цитаты точные, отказ с предупреждением', () => {
+  for (const n of [0, 10, 11, 12]) {
+    const pad = ' '.repeat(n);
+    const t = `Дневник 13.04.2026\n${pad}13:30 — рентгенография в горизонтальном положении: пневматоз кишечника.`;
+    const r = ex(t), c = r.candidates.find(x => x.field === 'xrays');
+    assert.ok(c, 'отступ ' + n);
+    assert.equal(c.value[0].at, '2026-04-13T13:30+05:00', 'отступ ' + n);
+    assert.match(c.time_basis_items[0].time_source, /заголовка раздела/, 'отступ ' + n);
+    for (const x of r.candidates) for (const f of x.fragments || [x]) assert.equal(t.slice(f.start, f.end), f.text, `отступ ${n}: ${x.field}`);
+    const t2 = `Дневник 13.04.2026\n${pad}13:30 — рентгенография в горизонтальном положении: пневматоз кишечника вчера.`;
+    const r2 = ex(t2);
+    assert.ok(!JSON.stringify((r2.candidates.find(x => x.field === 'xrays') || {}).value || []).includes('T13:30'), 'отступ ' + n);
+    assert.ok(r2.warnings.some(w => /неоднозначн/.test(w)), 'отступ ' + n);
+  }
+});

@@ -994,7 +994,7 @@
       if (lt && ctx.ok && ctx.date && !datesIn(line).length) { const [y, mo, d] = ctx.date.split('-'); const pre = `${d}.${mo}.${y} `; variants.push([pre + line.replace(/^\s+/, ''), pre.length - (line.length - line.replace(/^\s+/, '').length), true]); }
       for (const [vline, P, legacyOnly] of variants) {
         const line = vline, base = rec.start - P;
-        if (P) REFUSE = { line, start: base, list: refusals };
+        if (legacyOnly) REFUSE = { line, start: base, list: refusals }; // признак — подставленная дата раздела, не смещение P (ревью к #40)
         const spans = guardSpans(line);
         const c = { line, tz, ctx: Object.assign({}, ctx), section, text };
         for (const rule of RULES) {
@@ -1037,7 +1037,7 @@
                   else { ambiguous.push(`${o.f}: в записи «${ct.trim().slice(0, 80)}» своё время события неоднозначно — время записи не подставлено, решает врач`); continue; }
                 }
               }
-              if (isTimeHit(hit) && !hit.tb) { hit.tb = 'unknown'; hit.ts = P ? 'тип времени не определён; дата — из заголовка раздела' : 'тип времени не определён (правило без привязки времени)'; }
+              if (isTimeHit(hit) && !hit.tb) { hit.tb = 'unknown'; hit.ts = legacyOnly ? 'тип времени не определён; дата — из заголовка раздела' : 'тип времени не определён (правило без привязки времени)'; }
               if (old) superseded.push(hit); else hits.push(hit);
             }
           }
