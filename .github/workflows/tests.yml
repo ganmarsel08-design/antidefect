@@ -136,6 +136,7 @@ jobs:
           set -euo pipefail
           node engine/test/tools/build-stage7-gold.js --check
           node engine/test/tools/build-expert-data.js --check
+          node engine/test/tools/build-standalone.js --check
 
       - name: Невыполненные проверки
         if: always()
@@ -219,6 +220,15 @@ jobs:
           node engine/test/ui/stage8-time-warnings.scenario.js 2>&1 | tee tw.log
           n=$(sed -nE 's/^этап 8, время событий в браузере: ([0-9]+)\/\1$/\1/p' tw.log); test -n "$n" && [ "$n" -ge 4 ]
           { echo "- time-warnings: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Этап 8 — один файл для врачебной приёмки, отдельный обязательный шаг
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-standalone.scenario.js 2>&1 | tee sa.log
+          n=$(sed -nE 's/^этап 8, один файл для приёмки: ([0-9]+)\/\1$/\1/p' sa.log); test -n "$n" && [ "$n" -ge 5 ]
+          { echo "- standalone: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Полный 51/51 этапа 7 на замороженном 13a21b3 (исходный сценарий без контроля отличий)
         if: always()
         shell: bash
