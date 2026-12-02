@@ -332,7 +332,7 @@
     { re: /[Сс]остояние улучшается/g, emit: () => [{ f: 'improving', v: true }] },
     { re: /[Фф]акторов высокого риска[^.]*? нет/g, emit: () => [{ f: 'high_risk_factors', v: false }] },
     { re: /бензилпенициллин (\d[\d ]*?(?:,\d+)?) (мг|ЕД) \((\d[\d ]*?(?:,\d+)?) (мг\/кг|ЕД\/кг)\) в\/в каждые (\d+) ч/g, special: 'benzyl' },
-    { re: /гентамицин (\d+(?:,\d+)?) мг \((\d+(?:,\d+)?) мг\/кг\) в\/в(?:,? (?:каждые (\d+) ч|вторая доза через (\d+) ч))?/g, special: 'genta' },
+    { re: /гентамицин (\d+(?:,\d+)?) мг \((\d+(?:,\d+)?) мг\/кг(?:\/доз[ау])?\) в\/в(?:,? (?:(?:каждые|1 раз в|раз в) (\d+) ч|вторая доза через (\d+) ч))?/g, special: 'genta' },
     { re: /[Ии]ммуноглобулин не вводился/g, emit: () => [{ f: 'immunoglobulin_given', v: false }] },
     { re: /[Вв]ведён иммуноглобулин человека нормальный|[Ии]ммуноглобулин назначен индивидуально/g,
       // immunoglobulin_given в словаре — «Введён»: «назначен» даёт только вид применения, не факт введения
@@ -459,7 +459,7 @@
       const r = [...(administered(c, m.index) ? [{ f: 'gentamicin_given', v: true }] : []), { f: 'gentamicin_dose_mg', v: num(m[1]), e: L0 + ('гентамицин ' + m[1] + ' мг').length }];
       const sk = L0 + m[0].indexOf('(');
       r.push({ f: 'gentamicin_initial_dose_mg_kg', v: num(m[2]), s: sk, e: sk + m[2].length + 7 });
-      if (m[3] || m[4]) r.push({ f: 'gentamicin_interval_h', v: +(m[3] || m[4]), s: L0 + m[0].search(/каждые|вторая доза/) });
+      if (m[3] || m[4]) r.push({ f: 'gentamicin_interval_h', v: +(m[3] || m[4]), s: L0 + m[0].search(/каждые|1 раз в|раз в|вторая доза/) });
       const d = eventDT(c.line, m.index, c.tz, c.ctx, m.index + m[0].length); if (d) r.push(atField('gentamicin_prescribed_at', d, m));
       return r;
     }
@@ -1172,6 +1172,8 @@
         gasWarn.push(`изменение параметров ИВЛ в записи «${ln.trim().slice(0, 80)}» не распознано — значение не извлечено, проверьте вручную`);
       }
     }
+    // доза «мг/кг/сут» (суточная) не равна разовой и не извлекается — предупреждение, а не молчаливый пропуск (стресс 02.12)
+    for (const ln of text.split('\n')) if (/\d\s*(?:мг|Ед|ЕД)\/кг\/сут/.test(ln)) gasWarn.push(`суточная доза в записи «${ln.trim().slice(0, 80)}» не переводится в разовую — доза не извлечена, проверьте вручную`);
     return { version: VERSION, document_id: opts.documentId || null, tz, candidates, warnings: (opts.warnings ? opts.warnings.slice() : []).concat(tinfo.warnings, ambiguous, gasWarn),
       // предупреждения о времени событий (событие найдено, время не подставлено) — отдельно от неполноты прочтения документа
       time_warnings: ambiguous.slice(), medication_events: medicationEvents(text, tz),
