@@ -114,6 +114,7 @@ jobs:
           python rules/build/build_expert_decisions.py --out "$RUNNER_TEMP/expert-decisions.json"; cmp "$RUNNER_TEMP/expert-decisions.json" rules/expert-decisions.json
           node engine/test/tools/build-stage7-gold.js --check
           node engine/test/tools/build-expert-data.js --check
+          node engine/test/tools/build-standalone.js --check
 
   browser-legacy:
     name: browser-legacy — 51 шаг этапа 7 через контроль
@@ -201,6 +202,13 @@ jobs:
           node engine/test/ui/stage8-time-warnings.scenario.js 2>&1 | tee tw.log
           n=$(sed -nE 's/^этап 8, время событий в браузере: ([0-9]+)\/\1$/\1/p' tw.log); test -n "$n" && [ "$n" -ge 4 ]
           { echo "- time-warnings: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Этап 8 — один файл для врачебной приёмки, отдельный обязательный шаг
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-standalone.scenario.js 2>&1 | tee sa.log
+          n=$(sed -nE 's/^этап 8, один файл для приёмки: ([0-9]+)\/\1$/\1/p' sa.log); test -n "$n" && [ "$n" -ge 5 ]
+          { echo "- standalone: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Этап 8 — полный сценарий эксперта на текущей программе (S8-4, расчёт, правка, пересчёт, выгрузка)
         run: |
           set -uo pipefail
