@@ -276,9 +276,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "CMV",
+   "rules_count": 2
   },
   {
    "id": "nek",
@@ -381,9 +381,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "DFP",
+   "rules_count": 1
   },
   {
    "id": "giperammoniemiya",
