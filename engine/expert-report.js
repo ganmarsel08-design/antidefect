@@ -57,7 +57,7 @@
   const fragmentValid = (text, fr) => !!fr && text.slice(fr.start, fr.end) === fr.text;
 
   /**
-   * buildReport({view, built, journal, documentId, tz, text, sourceWarnings, comments, justifications, generatedAt})
+   * buildReport({view, built, journal, documentId, tz, text, realData, sourceWarnings, comments, justifications, generatedAt})
    * comments[rule] = {text, by, at}; justifications[rule] = {text, fragment:{text,start,end}|null, by, at}
    */
   /**
@@ -137,7 +137,7 @@ ${rows.join('\n')}</table>`;
     return `<html><head><meta charset="utf-8"><title>ПРЕДВАРИТЕЛЬНО</title></head><body>
 <h1>ПРЕДВАРИТЕЛЬНО — черновик, не экспертное заключение</h1>
 ${warn.map(w => `<p style="color:#a00;font-weight:bold">${esc(w)}</p>`).join('\n')}
-<p>Документ: ${esc(o.documentId)}. Данные синтетические. Часовой пояс организации: ${esc(o.tz)}. Сформировано: ${esc(o.generatedAt)}.</p>
+<p>Документ: ${esc(o.documentId)}. ${o.realData ? 'Реальная история (обработана локально; документ содержит сведения о пациенте — не пересылать).' : 'Данные синтетические.'} Часовой пояс организации: ${esc(o.tz)}. Сформировано: ${esc(o.generatedAt)}.</p>
 <p>Статус: ${st.full ? 'решение врача есть по всем извлечённым сведениям; исходный документ прочитан полностью' : st.review_complete ? 'решение врача есть по всем извлечённым сведениям; исходный документ прочитан НЕ полностью' : 'частичная проверка'}. Окончательный вывод программа не формирует.</p>
 <p>Активные конфликты протоколов: ${esc((v.active_conflicts || []).join(', ') || 'нет')}.</p>
 <p>Обоснования и комментарии эксперта не меняют результат проверки правил и не считаются клинически подтверждёнными.</p>

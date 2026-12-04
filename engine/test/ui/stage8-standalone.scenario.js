@@ -31,6 +31,13 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     const tab2 = await p.evaluate(() => document.body.innerText);
     step('извлечение выполняется (шаг 2 показывает сведения)', /Масса|масса|Гестац|гестац/.test(tab2));
     step('без ошибок страницы и сетевых обращений', errs.length === 0);
+    // 04.12: режим «реальная история» (разрешение владельца) — без выбора источника извлечение не запускается,
+    // с выбором «реальная история» запускается без отметки «синтетический». Текст — синтетический пример.
+    const r = await open('antidefect-expert.html');
+    await r.p.selectOption('#sample', v); await r.p.check('.prot[value="Сепсис"]'); await r.p.click('#go');
+    step('без выбора источника текста извлечение не запускается', /источник текста/.test(await r.p.textContent('#goerr')) && await r.p.isVisible('#s1'));
+    await r.p.check('#real'); await r.p.click('#go'); await r.p.waitForTimeout(300);
+    step('«реальная история»: извлечение запускается без отметки «синтетический»', !(await r.p.isChecked('#synth')) && /Найдено: \d+/.test(await r.p.textContent('#cnt')) && r.errs.length === 0);
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

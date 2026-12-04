@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Сетевые запросы запрещены: текст истории никуда не передаётся. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rMfkFFWoB2W1/Zx+4bgHim0WC7vKRVrq6FTeZclH1Z4=' 'sha256-T+4/2oxaoShLt+JtbkoIbQfNKPcIxq0RZIoBVv4hU7s=' 'sha256-DOwFXkKS3nTt0s+BIIyj2MeHsZ+CLg2ClUxgjMyYzTE=' 'sha256-HKhldpI73LKYlDyYWoFm8OmCPgCyPEqkw5QeTuvUfZI=' 'sha256-j0Q1JXlTgC9jsX8HxRihrkA6evhQKLeK8zbkNXMcloQ=' 'sha256-90EQHA8WDyxvxCO3m+aAYVI33MRD/ojRuhDny2eGzpc=' 'sha256-CDGu8ebihOcSuz9fmkkj3Hwn0HyQZ2HDb092ycbTak0=' 'sha256-36yRjGvBEa5EtmGu34AbZsa30/diGXXSq98TrhTbWN4=' 'sha256-OvvSp5AlcZ11Z5sN1CjtNbAc9pyPP4cwaTzNFLsboog=' 'sha256-LclzFB31WGZtY+ouvi66WUErDs2d3W7jaPpnvt4uBgY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rMfkFFWoB2W1/Zx+4bgHim0WC7vKRVrq6FTeZclH1Z4=' 'sha256-T+4/2oxaoShLt+JtbkoIbQfNKPcIxq0RZIoBVv4hU7s=' 'sha256-DOwFXkKS3nTt0s+BIIyj2MeHsZ+CLg2ClUxgjMyYzTE=' 'sha256-HKhldpI73LKYlDyYWoFm8OmCPgCyPEqkw5QeTuvUfZI=' 'sha256-j0Q1JXlTgC9jsX8HxRihrkA6evhQKLeK8zbkNXMcloQ=' 'sha256-90EQHA8WDyxvxCO3m+aAYVI33MRD/ojRuhDny2eGzpc=' 'sha256-CDGu8ebihOcSuz9fmkkj3Hwn0HyQZ2HDb092ycbTak0=' 'sha256-uriWqS+nc55DB+PaRZoJoB5Pnqtei9tzsLNJnZXQhOM=' 'sha256-OvvSp5AlcZ11Z5sN1CjtNbAc9pyPP4cwaTzNFLsboog=' 'sha256-LcvR0PN0+0NaCHYeRiE/VUMfgNS+s1j5IIE8jlsvRCs='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Антидефект — экспертиза истории (пилот, этап 7)</title>
 <style>
 body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f5f2;color:#1d2321}
@@ -30,7 +30,7 @@ mark{background:#fde68a}mark.cur{background:#f59e0b;outline:2px solid #b45309}ta
 </style>
 </head>
 <body>
-<header><b>Антидефект · экспертиза истории</b><span>пилот · только синтетические данные</span>
+<header><b>Антидефект · экспертиза истории</b><span>пилот · реальные истории — только на этом компьютере, без сети</span>
 <label style="margin-left:auto">Часовой пояс организации: <input id="tz" value="+05:00" aria-label="Часовой пояс организации"></label><span id="tzerr" class="err"></span></header>
 <div class="ban">Предварительная проверка. Это не экспертное заключение: окончательный акт программа не формирует, решения принимает эксперт.</div>
 <div id="mode" class="mode"></div>
@@ -40,14 +40,14 @@ mark{background:#fde68a}mark.cur{background:#f59e0b;outline:2px solid #b45309}ta
  <div style="display:flex;gap:16px;flex-wrap:wrap">
   <div style="flex:2;min-width:300px"><h3>Текст истории</h3>
    <p>Синтетический пример: <select id="sample"><option value="">— выбрать —</option></select></p>
-   <textarea id="text" rows="16" placeholder="Вставьте текст истории (только синтетический или обезличенный)"></textarea>
+   <textarea id="text" rows="16" placeholder="Вставьте текст истории"></textarea>
    <p><label>DOCX: <input type="file" id="docx" accept=".docx"></label> <span class="muted">Файл читается на этом компьютере без сети. До 10 МБ. PDF — отдельный этап.</span></p>
    <div id="docxmsg"></div>
   </div>
   <div style="flex:1;min-width:260px"><h3>Параметры</h3>
    <p>Протоколы истории:<br><label><input type="checkbox" class="prot" value="РДС"> РДС</label> <label><input type="checkbox" class="prot" value="НЭК"> НЭК</label> <label><input type="checkbox" class="prot" value="Сепсис"> Сепсис</label></p>
    <p class="muted">Часовой пояс устройства не используется. Отсутствующее время не подставляется.</p>
-   <p><label><input type="checkbox" id="synth"> Подтверждаю: текст синтетический. Реальные данные пациентов на этапе 7 не загружаются.</label><br><span class="muted">Программа не проверяет обезличивание — отметка не делает документ обезличенным.</span></p>
+   <p>Источник текста:<br><label><input type="radio" name="srckind" id="synth" value="synthetic"> Синтетический пример</label><br><label><input type="radio" name="srckind" id="real" value="real"> Реальная история — обрабатывается только на этом компьютере; текст никуда не передаётся и не сохраняется программой</label><br><span class="muted">Программа не проверяет обезличивание. Не пересылайте реальный текст и выгрузку по реальной истории в чаты и общие папки.</span></p>
    <button class="pri" id="go">Извлечь данные</button> <span id="goerr" class="err"></span>
   </div>
  </div>
@@ -2988,7 +2988,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const fragmentValid = (text, fr) => !!fr && text.slice(fr.start, fr.end) === fr.text;
 
   /**
-   * buildReport({view, built, journal, documentId, tz, text, sourceWarnings, comments, justifications, generatedAt})
+   * buildReport({view, built, journal, documentId, tz, text, realData, sourceWarnings, comments, justifications, generatedAt})
    * comments[rule] = {text, by, at}; justifications[rule] = {text, fragment:{text,start,end}|null, by, at}
    */
   /**
@@ -3068,7 +3068,7 @@ ${rows.join('\n')}</table>`;
     return `<html><head><meta charset="utf-8"><title>ПРЕДВАРИТЕЛЬНО</title></head><body>
 <h1>ПРЕДВАРИТЕЛЬНО — черновик, не экспертное заключение</h1>
 ${warn.map(w => `<p style="color:#a00;font-weight:bold">${esc(w)}</p>`).join('\n')}
-<p>Документ: ${esc(o.documentId)}. Данные синтетические. Часовой пояс организации: ${esc(o.tz)}. Сформировано: ${esc(o.generatedAt)}.</p>
+<p>Документ: ${esc(o.documentId)}. ${o.realData ? 'Реальная история (обработана локально; документ содержит сведения о пациенте — не пересылать).' : 'Данные синтетические.'} Часовой пояс организации: ${esc(o.tz)}. Сформировано: ${esc(o.generatedAt)}.</p>
 <p>Статус: ${st.full ? 'решение врача есть по всем извлечённым сведениям; исходный документ прочитан полностью' : st.review_complete ? 'решение врача есть по всем извлечённым сведениям; исходный документ прочитан НЕ полностью' : 'частичная проверка'}. Окончательный вывод программа не формирует.</p>
 <p>Активные конфликты протоколов: ${esc((v.active_conflicts || []).join(', ') || 'нет')}.</p>
 <p>Обоснования и комментарии эксперта не меняют результат проверки правил и не считаются клинически подтверждёнными.</p>
@@ -3149,9 +3149,9 @@ window.ANTIDEFECT_DATA = {"generated_from":["rules/pilot-rules.json","rules/expe
   $('go').addEventListener('click', () => {
     const t = $('text').value, z = tz();
     S.protocols = [...document.querySelectorAll('.prot:checked')].map(c => c.value);
-    const err = !t.trim() ? 'Нет текста.' : !z ? 'Укажите часовой пояс организации.' : !$('synth').checked ? 'Подтвердите, что текст синтетический.' : !S.protocols.length ? 'Отметьте протокол(ы) истории.' : '';
+    const err = !t.trim() ? 'Нет текста.' : !z ? 'Укажите часовой пояс организации.' : !$('synth').checked && !$('real').checked ? 'Укажите источник текста: синтетический пример или реальная история.' : !S.protocols.length ? 'Отметьте протокол(ы) истории.' : '';
     $('goerr').textContent = err; if (err) return;
-    S.text = t;
+    S.text = t; S.real = $('real').checked;
     S.extraction = X.extract(t, { tz: z, documentId: S.docx ? S.docx.name : ($('sample').value || 'вставленный текст'), warnings: S.docx ? S.docx.warnings : [] });
     S.session = CB.createSession({ extraction: S.extraction, actor: 'эксперт', synthetic: true });
     S.lastFp = null; S.lastView = null; S.comments = {}; S.justif = {};
@@ -3428,7 +3428,7 @@ window.ANTIDEFECT_DATA = {"generated_from":["rules/pilot-rules.json","rules/expe
     const b = CB.build(S.session);
     const e = RP.exportState(b, S.lastFp, !!S.lastView, CB.fingerprint);
     if (!e.allowed) { updateExport(); return; } // устаревший или неполный результат не выгружается
-    const html = RP.buildReport({ view: S.lastView, built: b, journal: S.session.journal, documentId: S.session.document_id, tz: S.session.tz, text: S.text,
+    const html = RP.buildReport({ view: S.lastView, built: b, journal: S.session.journal, documentId: S.session.document_id, tz: S.session.tz, text: S.text, realData: S.real,
       sourceWarnings: b.completeness.source_warnings, comments: S.comments, justifications: S.justif, generatedAt: new Date().toISOString() });
     // data:-ссылка; имя файла только латиницей: кириллица в имени файла может сбросить его в «download»
     const a = h('a', { href: 'data:application/msword;charset=utf-8,' + encodeURIComponent('\ufeff' + html), download: 'antidefect-PREDVARITELNO-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.doc' });

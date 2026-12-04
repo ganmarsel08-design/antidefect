@@ -62,9 +62,9 @@
   $('go').addEventListener('click', () => {
     const t = $('text').value, z = tz();
     S.protocols = [...document.querySelectorAll('.prot:checked')].map(c => c.value);
-    const err = !t.trim() ? 'Нет текста.' : !z ? 'Укажите часовой пояс организации.' : !$('synth').checked ? 'Подтвердите, что текст синтетический.' : !S.protocols.length ? 'Отметьте протокол(ы) истории.' : '';
+    const err = !t.trim() ? 'Нет текста.' : !z ? 'Укажите часовой пояс организации.' : !$('synth').checked && !$('real').checked ? 'Укажите источник текста: синтетический пример или реальная история.' : !S.protocols.length ? 'Отметьте протокол(ы) истории.' : '';
     $('goerr').textContent = err; if (err) return;
-    S.text = t;
+    S.text = t; S.real = $('real').checked;
     S.extraction = X.extract(t, { tz: z, documentId: S.docx ? S.docx.name : ($('sample').value || 'вставленный текст'), warnings: S.docx ? S.docx.warnings : [] });
     S.session = CB.createSession({ extraction: S.extraction, actor: 'эксперт', synthetic: true });
     S.lastFp = null; S.lastView = null; S.comments = {}; S.justif = {};
@@ -341,7 +341,7 @@
     const b = CB.build(S.session);
     const e = RP.exportState(b, S.lastFp, !!S.lastView, CB.fingerprint);
     if (!e.allowed) { updateExport(); return; } // устаревший или неполный результат не выгружается
-    const html = RP.buildReport({ view: S.lastView, built: b, journal: S.session.journal, documentId: S.session.document_id, tz: S.session.tz, text: S.text,
+    const html = RP.buildReport({ view: S.lastView, built: b, journal: S.session.journal, documentId: S.session.document_id, tz: S.session.tz, text: S.text, realData: S.real,
       sourceWarnings: b.completeness.source_warnings, comments: S.comments, justifications: S.justif, generatedAt: new Date().toISOString() });
     // data:-ссылка; имя файла только латиницей: кириллица в имени файла может сбросить его в «download»
     const a = h('a', { href: 'data:application/msword;charset=utf-8,' + encodeURIComponent('\ufeff' + html), download: 'antidefect-PREDVARITELNO-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.doc' });

@@ -30,7 +30,7 @@ mark{background:#fde68a}mark.cur{background:#f59e0b;outline:2px solid #b45309}ta
 </style>
 </head>
 <body>
-<header><b>Антидефект · экспертиза истории</b><span>пилот · только синтетические данные</span>
+<header><b>Антидефект · экспертиза истории</b><span>пилот · реальные истории — только на этом компьютере, без сети</span>
 <label style="margin-left:auto">Часовой пояс организации: <input id="tz" value="+05:00" aria-label="Часовой пояс организации"></label><span id="tzerr" class="err"></span></header>
 <div class="ban">Предварительная проверка. Это не экспертное заключение: окончательный акт программа не формирует, решения принимает эксперт.</div>
 <div id="mode" class="mode"></div>
@@ -40,14 +40,14 @@ mark{background:#fde68a}mark.cur{background:#f59e0b;outline:2px solid #b45309}ta
  <div style="display:flex;gap:16px;flex-wrap:wrap">
   <div style="flex:2;min-width:300px"><h3>Текст истории</h3>
    <p>Синтетический пример: <select id="sample"><option value="">— выбрать —</option></select></p>
-   <textarea id="text" rows="16" placeholder="Вставьте текст истории (только синтетический или обезличенный)"></textarea>
+   <textarea id="text" rows="16" placeholder="Вставьте текст истории"></textarea>
    <p><label>DOCX: <input type="file" id="docx" accept=".docx"></label> <span class="muted">Файл читается на этом компьютере без сети. До 10 МБ. PDF — отдельный этап.</span></p>
    <div id="docxmsg"></div>
   </div>
   <div style="flex:1;min-width:260px"><h3>Параметры</h3>
    <p>Протоколы истории:<br><label><input type="checkbox" class="prot" value="РДС"> РДС</label> <label><input type="checkbox" class="prot" value="НЭК"> НЭК</label> <label><input type="checkbox" class="prot" value="Сепсис"> Сепсис</label></p>
    <p class="muted">Часовой пояс устройства не используется. Отсутствующее время не подставляется.</p>
-   <p><label><input type="checkbox" id="synth"> Подтверждаю: текст синтетический. Реальные данные пациентов на этапе 7 не загружаются.</label><br><span class="muted">Программа не проверяет обезличивание — отметка не делает документ обезличенным.</span></p>
+   <p>Источник текста:<br><label><input type="radio" name="srckind" id="synth" value="synthetic"> Синтетический пример</label><br><label><input type="radio" name="srckind" id="real" value="real"> Реальная история — обрабатывается только на этом компьютере; текст никуда не передаётся и не сохраняется программой</label><br><span class="muted">Программа не проверяет обезличивание. Не пересылайте реальный текст и выгрузку по реальной истории в чаты и общие папки.</span></p>
    <button class="pri" id="go">Извлечь данные</button> <span id="goerr" class="err"></span>
   </div>
  </div>
