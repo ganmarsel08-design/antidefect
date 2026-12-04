@@ -43,6 +43,10 @@
       .map(p => ({ value: p.value, label: p.label, edition_note: p.edition_note, no_rules_reason: p.no_rules_reason || null }));
   }
 
+  /** Неясность, по которой до решения врача принята текущая трактовка (владелец поручил 04.12.2026 не ждать ответов).
+   *  Пометка остаётся видимой: врач может пересмотреть трактовку позже. */
+  const interimNote = date => `Принята текущая трактовка (по умолчанию, ${date}); врач может пересмотреть.`;
+
   /** Сведения карточки правила вне пилота: реквизиты протокола, пометка о редакции, оговорки и неясности из определения
    *  правила. Для пилотных правил — null (их карточки не меняются). */
   function extInfo(catalog, rule) {
@@ -53,7 +57,7 @@
       protocol: `${p.label}${p.approval && p.approval.no ? ` — протокол №${p.approval.no}` : ''}${d ? ` от ${d}` : ''}`,
       edition: p.edition_note || null,
       caveats: rule.exceptions_and_caveats || [],
-      ambiguities: (rule.ambiguities || []).map(a => a.text),
+      ambiguities: (rule.ambiguities || []).map(a => a.text + (a.interim ? ` ${interimNote(a.interim)}` : '')),
     };
   }
   /** Одна строка для выгрузки: «Протокол …; редакция …; оговорки: …; неясности (решает врач): …». */
