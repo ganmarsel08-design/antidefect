@@ -60,6 +60,11 @@ function build() {
     }
     for (const x of d.rules) {
       if (!x.rule_id.startsWith(d.prefix + '-')) throw new Error('префикс правила: ' + x.rule_id);
+      // форма, которую ждёт движок: условие применимости и проверка (или части с проверкой и условием в {description, condition})
+      if (!x.applicability || !x.applicability.condition) throw new Error(x.rule_id + ': нет applicability.condition');
+      if (!x.requirement.check && !(x.requirement.parts || []).length) throw new Error(x.rule_id + ': нет проверки');
+      for (const p of x.requirement.parts || []) if (!p.check || (p.applicability && !p.applicability.condition)) throw new Error(x.rule_id + '/' + p.part_id + ': часть без check или applicability.condition');
+      if (!x.source.quotes.length || !x.required_data.length) throw new Error(x.rule_id + ': нет цитаты или required_data');
       rules.push(Object.assign({ rule_id: x.rule_id, protocol: d.protocol, doc_id: r.doc_id }, x, {
         source: { section: x.source.section, quotes: x.source.quotes.map(q => ({ page: null, section: q.section || x.source.section, text: q.text, sha256: sha(q.text) })) },
         status: 'кандидат, ожидает экспертного подтверждения', expert_confirmation: null,

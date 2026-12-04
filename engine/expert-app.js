@@ -7,7 +7,7 @@
   'use strict';
   const D = window.ANTIDEFECT_DATA, X = window.AntidefectExtract, CB = window.AntidefectCaseBuilder, V = window.AntidefectExpertView, DX = window.AntidefectDocx, RP = window.AntidefectReport;
   const EXT = D.ext_rules || { rules: [], data_dictionary: {} }, CAT = D.catalog || null;
-  const env = { RulesEngine: window.RulesEngine, Derive: window.RulesDerive, db: D.rules, extDb: EXT, catalog: CAT, expertDecisions: D.expert_decisions };
+  const env = { RulesEngine: window.RulesEngine, Derive: window.RulesDerive, db: D.rules, extDb: EXT, catalog: CAT, ExtDerive: window.AntidefectExtDerive, expertDecisions: D.expert_decisions };
   const DD = Object.assign({}, EXT.data_dictionary, D.rules.data_dictionary);
   const ALLRULES = D.rules.rules.concat(EXT.rules);
   const RULE = Object.fromEntries(ALLRULES.map(r => [r.rule_id, r]));
@@ -42,7 +42,8 @@
   document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(+b.dataset.s)));
 
   // ── экран 1
-  for (const s of D.samples) $('sample').appendChild(h('option', { value: s.id }, s.id));
+  const SAMPLES = D.samples.concat(D.samples_ext || []);
+  for (const s of SAMPLES) $('sample').appendChild(h('option', { value: s.id }, s.id));
   // перечень протоколов РК (rules/protocols-catalog.json): флажки по группам, у каждого — число подключённых правил и пометка редакции
   if (CAT) {
     const P = clear($('prots'));
@@ -61,9 +62,9 @@
     return u.length ? h('div', { class: 'warnbox', 'data-unconnected': u.map(x => x.value).join('|') }, 'Правила по протоколам ' + u.map(x => '«' + x.label + '»').join(', ') + ' ещё не подключены — по ним проверка не выполнялась. Отсутствие замечаний по этим протоколам не означает соответствия.') : null;
   }
   $('sample').addEventListener('change', () => {
-    const s = D.samples.find(x => x.id === $('sample').value); if (!s) return;
+    const s = SAMPLES.find(x => x.id === $('sample').value); if (!s) return;
     $('text').value = s.text; S.docx = null; clear($('docxmsg'));
-    document.querySelectorAll('.prot').forEach(c => { c.checked = c.value === s.protocol; });
+    document.querySelectorAll('.prot').forEach(c => { c.checked = (s.protocols || [s.protocol]).includes(c.value); });
   });
   $('docx').addEventListener('change', async () => {
     const f = $('docx').files[0]; clear($('docxmsg')); S.docx = null; if (!f) return;
@@ -84,7 +85,10 @@
     const err = !t.trim() ? 'Нет текста.' : !z ? 'Укажите часовой пояс организации.' : !$('synth').checked && !$('real').checked ? 'Укажите источник текста: синтетический пример или реальная история.' : !S.protocols.length ? 'Отметьте протокол(ы) истории.' : '';
     $('goerr').textContent = err; if (err) return;
     S.text = t; S.real = $('real').checked;
-    S.extraction = X.extract(t, { tz: z, documentId: S.docx ? S.docx.name : ($('sample').value || 'вставленный текст'), warnings: S.docx ? S.docx.warnings : [] });
+    // правила извлечения протоколов вне пилота — только для отмеченных протоколов (без них извлечение прежнее)
+    const extIds = CAT ? S.protocols.map(v => (CAT.protocols.find(p => p.value === v) || {})).filter(p => p.rules_db === 'ext').map(p => p.id) : [];
+    const ext = window.AntidefectExtractExt ? window.AntidefectExtractExt.forProtocols(extIds) : null;
+    S.extraction = X.extract(t, Object.assign({ tz: z, documentId: S.docx ? S.docx.name : ($('sample').value || 'вставленный текст'), warnings: S.docx ? S.docx.warnings : [] }, ext ? { ext } : {}));
     S.session = CB.createSession({ extraction: S.extraction, actor: 'эксперт', synthetic: true });
     S.lastFp = null; S.lastView = null; S.comments = {}; S.justif = {};
     document.querySelectorAll('nav button').forEach(b => { b.disabled = false; });

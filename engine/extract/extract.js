@@ -989,6 +989,12 @@
     if (typeof text !== 'string') throw new TypeError('extract: нужен текст');
     const tz = opts.tz;
     if (!/^[+-]\d\d:\d\d$/.test(tz || '')) throw new Error('extract: не задан часовой пояс организации (opts.tz, например "+05:00")');
+    // правила извлечения протоколов вне пилота (engine/extract/extract-ext.js) — только для отмеченных врачом протоколов;
+    // без opts.ext результат прежний (эталоны этапов 7–8 не меняются)
+    const EXT = opts.ext && Array.isArray(opts.ext.rules) ? opts.ext : null;
+    const ALLRULES = EXT ? RULES.concat(EXT.rules) : RULES;
+    const isCrit = f => CRITICAL.test(f) || !!(EXT && EXT.critical && EXT.critical.test(f));
+    const groupOf = f => (EXT && EXT.groups && EXT.groups[f]) || group(f);
     const hits = [], superseded = [], ambiguous = [];
     const ctx = { date: null, ok: false, last: null }; let section = null;
     const refusals = [];
@@ -1021,7 +1027,7 @@
         if (legacyOnly) REFUSE = { line, start: base, list: refusals }; // признак — подставленная дата раздела, не смещение P (ревью к #40)
         const spans = guardSpans(line);
         const c = { line, tz, ctx: Object.assign({}, ctx), section, text };
-        for (const rule of RULES) {
+        for (const rule of ALLRULES) {
           if (legacyOnly && !rule.re.source.startsWith(DT)) continue;
           if (rule.when && !rule.when(line, text)) continue;
           rule.re.lastIndex = 0; let m;
@@ -1040,7 +1046,7 @@
               const e = Math.max(rec.start + 1, base + (o.e !== undefined ? o.e : m.index + m[0].length));
               if (UNCERTAIN_FIELDS.test(o.f) && uncertain(line, m.index, m.index + m[0].length, o.f)) continue; // предварительное, под вопросом, исключить
               const hit = Object.assign({}, o, { start: s, end: Math.max(e, s + 1), list: rule.list || null });
-              if (CRITICAL.test(o.f) && !/_at$/.test(o.f) && !UNCERTAIN_FIELDS.test(o.f)) { const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e + 1);
+              if (isCrit(o.f) && !/_at$/.test(o.f) && !UNCERTAIN_FIELDS.test(o.f)) { const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e + 1);
                 if (/\?/.test(ct) || UNCERTAIN_WORDS.test(ct) || /(?:^|[.;]\s*)уточнить/i.test(line.slice(cl.e))) Object.assign(hit, { doubt: true, note: (o.note ? o.note + '; ' : '') + 'в записи сомнение («?», «уточнить» и т. п.) — требует проверки' }); }
               if (o.f === 'birth_weight_g' && typeof o.v === 'number' && (o.v < BW_MIN || o.v > BW_MAX)) Object.assign(hit, { out_of_range: true, note: (hit.note ? hit.note + '; ' : '') + `масса при рождении вне диапазона правдоподобия ${BW_MIN}–${BW_MAX} г — требует проверки` });
               // тип времени обязателен у каждого временного значения; не определён правилом → unknown (не event_time)
@@ -1096,7 +1102,7 @@
     let n = 0;
     for (const [f, hs] of byField) {
       hs.sort((a, b) => a.start - b.start);
-      const base = { id: 'c' + (++n), field: f, status: 'не подтверждено', critical: CRITICAL.test(f), group: group(f) };
+      const base = { id: 'c' + (++n), field: f, status: 'не подтверждено', critical: isCrit(f), group: groupOf(f) };
       const frag = h => ({ text: text.slice(h.start, h.end), start: h.start, end: h.end });
       if (f === 'gi_passage_restored') {
         const timeline = hs.map(h => Object.assign({}, h.obs, { fragment: frag(h) }));
@@ -1181,5 +1187,7 @@
       table_observations: { observations: tinfo.observations, changes: tinfo.changes } };
   }
 
-  return { VERSION, extract, CRITICAL, group, records };
+  // для engine/extract/extract-ext.js: те же шаблон даты-времени и разбор чисел/дат, что у правил пилота
+  const helpers = { DT, iso, num, L, NOT_BEFORE };
+  return { VERSION, extract, CRITICAL, group, records, helpers };
 }));

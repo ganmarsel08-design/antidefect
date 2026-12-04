@@ -22,7 +22,7 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     step('контроль: одиночный expert.html без соседних файлов — примеров нет', (await lone.p.$$eval('#sample option', o => o.length)) === 1);
     const { p, errs } = await open('antidefect-expert.html');
     const n = await p.$$eval('#sample option', o => o.filter(x => x.value).length);
-    step('один файл: 9 синтетических примеров в списке', n === 9);
+    step('один файл: 9 синтетических примеров пилота и примеры протоколов вне пилота в списке', n >= 10 && (await p.$$eval('#sample option', o => o.some(x => x.value === 'СИН-АСФ-01'))));
     const v = await p.$$eval('#sample option', o => o.filter(x => x.value)[0].value);
     await p.selectOption('#sample', v);
     step('пример загружается в поле текста', (await p.$eval('#text', e => e.value.length)) > 200);
@@ -48,6 +48,24 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     await c.p.click('nav button[data-s="3"]');
     step('отмечен протокол без правил: на экране карточек пометка «не подключены — проверка не выполнялась»',
       /ещё не подключены — по ним проверка не выполнялась/.test(await c.p.textContent('#unconn3')) && c.errs.length === 0);
+    // 04.12: протоколы «Асфиксия» и «Реанимация» (№180/2023): пример СИН-АСФ-01 отмечает оба протокола, извлечение, явное
+    // подтверждение времени записи, завершение — карточки ASF-001–005 и REA-002/005 «соответствие»
+    const a = await open('antidefect-expert.html');
+    await a.p.selectOption('#sample', 'СИН-АСФ-01'); await a.p.check('#synth'); await a.p.click('#go');
+    step('СИН-АСФ-01: отмечены «Асфиксия» и «Реанимация», извлечено время рождения и гипотермии',
+      (await a.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'Асфиксия|Реанимация' && !!(await a.p.$('tr[data-field="birth_at"]')) && !!(await a.p.$('tr[data-field="hypothermia_started_at"]')));
+    for (let g = 0; g < 80; g++) {
+      for (const k of await a.p.$$eval('button[data-bulk]', bs => bs.filter(b => !b.disabled).map(b => b.dataset.bulk))) await a.p.click(`button[data-bulk="${k}"]`);
+      const id = await a.p.evaluate(() => { const tr = [...document.querySelectorAll('tr[data-c]')].find(t => t.querySelector('.st').textContent === 'не подтверждено'); return tr ? tr.dataset.c : null; });
+      if (!id) break;
+      const R = `tr[data-c="${id}"]`;
+      if (await a.p.$(R + ' [data-time-event]')) { await a.p.check(R + ' [data-time-event]'); await a.p.fill(R + ' [data-time-reason]', 'время события указано в записи (сценарий)'); }
+      await a.p.click(R + ' button[data-act="ok"]');
+    }
+    await a.p.click('#fin'); await a.p.click('nav button[data-s="3"]');
+    const lab = await a.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
+    step('СИН-АСФ-01: ASF-001–005, REA-002, REA-005 — соответствие; ошибок страницы нет',
+      ['ASF-001', 'ASF-002', 'ASF-003', 'ASF-004', 'ASF-005', 'REA-002', 'REA-005'].every(r => lab[r] === 'соответствие') && a.errs.length === 0);
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

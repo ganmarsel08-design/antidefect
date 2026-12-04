@@ -51,9 +51,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "REA",
+   "rules_count": 5
   },
   {
    "id": "asfiksiya-pri-rozhdenii",
@@ -66,9 +66,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "ASF",
+   "rules_count": 5
   },
   {
    "id": "reanimaciya-nedonoshennyh-detey",

@@ -29,8 +29,890 @@
   "card_labels": "Подписи карточки эксперта (card_labels) только отображаются и не меняют исход.",
   "expert_decisions": "Решения экспертизы и клинические комментарии врача хранятся отдельно: rules/expert-decisions.json."
  },
- "protocols": {},
- "data_dictionary": {},
+ "protocols": {
+  "asfiksiya-pri-rozhdenii": {
+   "protocol_id": "asfiksiya-pri-rozhdenii",
+   "doc_id": "КП-ДЛ:asfiksia-pri-rojdenii:2023-03-17",
+   "title": "Асфиксия при рождении",
+   "edition": {
+    "approval_no": "180",
+    "approval_date": "2023-03-17",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "890da176ed047f299eb89d53cd3fe1e14fd4e33c8acc01932bc85025f6788602",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "reanimaciya-novorozhdennyh": {
+   "protocol_id": "reanimaciya-novorozhdennyh",
+   "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
+   "title": "Реанимация новорожденных",
+   "edition": {
+    "approval_no": "180",
+    "approval_date": "2023-03-17",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "86b8f84a464bcbd549b97c6658e378e8bc64b611a9684666594ac8fcce921702",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  }
+ },
+ "data_dictionary": {
+  "birth_at": {
+   "description": "Дата и время рождения",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "asphyxia_diagnosed": {
+   "description": "Диагноз асфиксии при рождении в записи врача",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «нет»",
+   "since": "ext-0.1"
+  },
+  "cord_blood_gas_at": {
+   "description": "Забор крови из артерии пуповины на газы/КОС",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "cord_gas_minutes_after_birth": {
+   "description": "Минут от рождения до забора крови из артерии пуповины (вычисляется)",
+   "unit": "мин",
+   "type": "derived",
+   "derived_from": [
+    "birth_at",
+    "cord_blood_gas_at"
+   ],
+   "since": "ext-0.1"
+  },
+  "therapeutic_hypothermia": {
+   "description": "Проводилась лечебная (терапевтическая) гипотермия",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «не проводилась»",
+   "since": "ext-0.1"
+  },
+  "hypothermia_started_at": {
+   "description": "Начало лечебной гипотермии",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "hypothermia_start_hours_after_birth": {
+   "description": "Часов от рождения до начала гипотермии (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "birth_at",
+    "hypothermia_started_at"
+   ],
+   "since": "ext-0.1"
+  },
+  "rewarming_started_at": {
+   "description": "Начало согревания после гипотермии",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "hypothermia_hours_before_rewarming": {
+   "description": "Часов от начала гипотермии до начала согревания (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "hypothermia_started_at",
+    "rewarming_started_at"
+   ],
+   "since": "ext-0.1"
+  },
+  "hypothermia_criteria_documented": {
+   "description": "В истории указаны критерии (группы А/В/С), на основании которых начата гипотермия",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "отсутствие записи — нет данных",
+   "since": "ext-0.1"
+  },
+  "resuscitation_needed": {
+   "description": "Новорождённому потребовалась реанимация (запись врача)",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «не потребовалась»",
+   "since": "ext-0.1"
+  },
+  "epinephrine_iv_dose_mcg_kg": {
+   "description": "Эпинефрин внутривенно, доза в записи (мкг/кг)",
+   "unit": "мкг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "epinephrine_iv_dose_mg_kg": {
+   "description": "Эпинефрин внутривенно, доза в записи (мг/кг)",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "epinephrine_iv_mcg_kg_for_check": {
+   "description": "Эпинефрин в/в, мкг/кг для проверки (запись в мкг/кг или мг/кг × 1000; вычисляется)",
+   "unit": "мкг/кг",
+   "type": "derived",
+   "derived_from": [
+    "epinephrine_iv_dose_mcg_kg",
+    "epinephrine_iv_dose_mg_kg"
+   ],
+   "since": "ext-0.1"
+  },
+  "epinephrine_et_dose_mcg_kg": {
+   "description": "Эпинефрин эндотрахеально, доза в записи (мкг/кг)",
+   "unit": "мкг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "epinephrine_et_dose_mg_kg": {
+   "description": "Эпинефрин эндотрахеально, доза в записи (мг/кг)",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "epinephrine_et_mg_kg_for_check": {
+   "description": "Эпинефрин эндотрахеально, мг/кг для проверки (запись в мг/кг или мкг/кг ÷ 1000; вычисляется)",
+   "unit": "мг/кг",
+   "type": "derived",
+   "derived_from": [
+    "epinephrine_et_dose_mg_kg",
+    "epinephrine_et_dose_mcg_kg"
+   ],
+   "since": "ext-0.1"
+  },
+  "initial_ventilation_o2_percent": {
+   "description": "Начальная концентрация кислорода при вентиляции в родзале",
+   "unit": "%",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "volume_bolus_ml_kg": {
+   "description": "Объём болюса для восполнения ОЦК",
+   "unit": "мл/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  }
+ },
  "protocol_conflicts": [],
- "rules": []
+ "rules": [
+  {
+   "rule_id": "ASF-001",
+   "protocol": "asfiksiya-pri-rozhdenii",
+   "doc_id": "КП-ДЛ:asfiksia-pri-rojdenii:2023-03-17",
+   "source": {
+    "section": "Методы диагностики → Лабораторные исследования",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Методы диагностики → Лабораторные исследования",
+      "text": "Обязательные критерии: для подтверждения тяжести перенесенной гипоксии в течение первых 30 минут после рождения у новорожденного проводится забор крови из пережатой артерии пуповины для определения ее газового состава.",
+      "sha256": "4edabc330b1c4059171ac6b6d74821a37a8cc269779b1a07268c1c1b4baed95f"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "установлен диагноз асфиксии при рождении",
+    "condition": {
+     "field": "asphyxia_diagnosed",
+     "op": "is_true"
+    }
+   },
+   "requirement": {
+    "description": "газы крови из артерии пуповины взяты в течение первых 30 минут после рождения",
+    "check": {
+     "field": "cord_gas_minutes_after_birth",
+     "op": "lte",
+     "value": 30
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«Обязательные критерии … проводится»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Протокол допускает исследование КОС из пуповинной, капиллярной или венозной крови для критериев группы «А» гипотермии (NB! в том же разделе); правило проверяет только забор из артерии пуповины."
+   ],
+   "required_data": [
+    {
+     "field": "asphyxia_diagnosed",
+     "description": "Диагноз асфиксии при рождении",
+     "unit": "да/нет"
+    },
+    {
+     "field": "birth_at",
+     "description": "Дата и время рождения",
+     "unit": "дата-время"
+    },
+    {
+     "field": "cord_blood_gas_at",
+     "description": "Забор крови из артерии пуповины",
+     "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "ASF-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "К каким новорождённым относится требование: ко всем с подозрением на асфиксию или только при установленном диагнозе? Правило применяется только при записанном диагнозе."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "ASF-002",
+   "protocol": "asfiksiya-pri-rozhdenii",
+   "doc_id": "КП-ДЛ:asfiksia-pri-rojdenii:2023-03-17",
+   "source": {
+    "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+      "text": "Гипотермия должна быть начата в течение первых 6 ч, но проведено несколько исследований доказывающих, что при начале гипотермии в течении первых 3 ч эффективность выше.",
+      "sha256": "1e73f9a34658e2cbee0b1e44274f64e3b45ec1aabb6e042d7781ee46b4b7ae8a"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проводилась лечебная гипотермия",
+    "condition": {
+     "field": "therapeutic_hypothermia",
+     "op": "is_true"
+    }
+   },
+   "requirement": {
+    "description": "гипотермия начата не позднее 6 часов после рождения",
+    "check": {
+     "field": "hypothermia_start_hours_after_birth",
+     "op": "lte",
+     "value": 6
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«должна быть начата»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Начало в первые 3 ч в протоколе названо более эффективным; это не отдельное требование.",
+    "Пассивная гипотермия до приезда транспортной бригады в протоколе описана отдельно; правило берёт записанное время начала гипотермии."
+   ],
+   "required_data": [
+    {
+     "field": "therapeutic_hypothermia",
+     "description": "Лечебная гипотермия",
+     "unit": "да/нет"
+    },
+    {
+     "field": "birth_at",
+     "description": "Дата и время рождения",
+     "unit": "дата-время"
+    },
+    {
+     "field": "hypothermia_started_at",
+     "description": "Начало гипотермии",
+     "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "ASF-003",
+   "protocol": "asfiksiya-pri-rozhdenii",
+   "doc_id": "КП-ДЛ:asfiksia-pri-rojdenii:2023-03-17",
+   "source": {
+    "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+      "text": "В истории развития новорожденного следует указать критерии, на основании которых начата лечебная гипотермия.",
+      "sha256": "5a448d4aba407f8a2723363f71a2b145a76ff6890b0de77f7f31ed511dbca2d7"
+     },
+     {
+      "page": null,
+      "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+      "text": "Лечебную гипотермию следует проводить, только если выявлен хотя бы один критерий из группы А плюс хотя бы один критерий из группы В плюс хотя бы один критерий из группы С.",
+      "sha256": "61a24f1dc7cf2834186ac20998b84d054bb417bcbfbc87aa2dd8c758662f93a1"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проводилась лечебная гипотермия",
+    "condition": {
+     "field": "therapeutic_hypothermia",
+     "op": "is_true"
+    }
+   },
+   "requirement": {
+    "description": "в истории указаны критерии (группы А, В, С), на основании которых начата гипотермия",
+    "check": {
+     "field": "hypothermia_criteria_documented",
+     "op": "is_true"
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«следует»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "NB! протокола: при отсутствии возможности оценить критерии группы С гипотермия начинается по критериям групп А и В.",
+    "Правило проверяет только наличие записи о критериях, не их клиническую верность."
+   ],
+   "required_data": [
+    {
+     "field": "therapeutic_hypothermia",
+     "description": "Лечебная гипотермия",
+     "unit": "да/нет"
+    },
+    {
+     "field": "hypothermia_criteria_documented",
+     "description": "Критерии гипотермии указаны в истории",
+     "unit": "да/нет"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "ASF-004",
+   "protocol": "asfiksiya-pri-rozhdenii",
+   "doc_id": "КП-ДЛ:asfiksia-pri-rojdenii:2023-03-17",
+   "source": {
+    "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+      "text": "Противопоказания к общей гипотермии: • Врождённые пороки развития, требующие экстренного/срочного хирургического лечения; внутричерепные кровоизлияния; масса тела ребёнка при рождении менее 1 800 г; гестационный возраст менее 35 недель.",
+      "sha256": "d945e945cf2aaace62e057f53c40ad1a6d064fa952e4878042d55233c3412ae9"
+     }
+    ]
+   },
+   "kind": "ограничение",
+   "applicability": {
+    "description": "проводилась лечебная гипотермия",
+    "condition": {
+     "field": "therapeutic_hypothermia",
+     "op": "is_true"
+    }
+   },
+   "requirement": {
+    "description": "нет противопоказаний по массе и сроку: масса при рождении не менее 1800 г и гестационный возраст не менее 35 недель",
+    "check": {
+     "all": [
+      {
+       "field": "birth_weight_g",
+       "op": "gte",
+       "value": 1800
+      },
+      {
+       "field": "gestational_age_weeks",
+       "op": "gte",
+       "value": 35
+      }
+     ]
+    }
+   },
+   "normativity": "противопоказано",
+   "normativity_marker": "«Противопоказания»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Другие противопоказания протокола (пороки, требующие экстренной операции; внутричерепные кровоизлияния) правило не проверяет — их нет в извлекаемых сведениях."
+   ],
+   "required_data": [
+    {
+     "field": "therapeutic_hypothermia",
+     "description": "Лечебная гипотермия",
+     "unit": "да/нет"
+    },
+    {
+     "field": "birth_weight_g",
+     "description": "Масса тела при рождении",
+     "unit": "г"
+    },
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "ASF-005",
+   "protocol": "asfiksiya-pri-rozhdenii",
+   "doc_id": "КП-ДЛ:asfiksia-pri-rojdenii:2023-03-17",
+   "source": {
+    "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+      "text": "Целью лечебной общей гипотермии является: поддержание ректальной температуры в диапазоне 33,5 ± 0,5 °С в течение 72 ч путём искусственного охлаждения через наружные покровы тела при помощи специального аппарата для проведения терапевтической гипотермии.",
+      "sha256": "c96ab3f7476bb179ce7ec7e017d2b355748106d94faa817dc2debc5eece9c7af"
+     },
+     {
+      "page": null,
+      "section": "Тактика лечения на стационарном уровне → Немедикаментозное лечение (лечебная гипотермия)",
+      "text": "Через 72 ч от начала гипотермии начинается согревание.",
+      "sha256": "3ff1b6620d77f2cb411715b1c7e2c770ddd641e79582887786b7fe14278766bc"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проводилась лечебная гипотермия",
+    "condition": {
+     "field": "therapeutic_hypothermia",
+     "op": "is_true"
+    }
+   },
+   "requirement": {
+    "description": "согревание начато не раньше чем через 72 ч от начала гипотермии",
+    "check": {
+     "field": "hypothermia_hours_before_rewarming",
+     "op": "gte",
+     "value": 72
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («начинается»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Показания к преждевременному прекращению по протоколу: невозможность достичь целевой температуры, стойкая брадикардия <80 уд/мин, кровотечения, отказ родителей. Обоснование досрочного согревания врач вносит в карточку; результат правила оно не меняет.",
+    "Целевая температура правилом не проверяется (нужна динамика ректальной температуры)."
+   ],
+   "required_data": [
+    {
+     "field": "therapeutic_hypothermia",
+     "description": "Лечебная гипотермия",
+     "unit": "да/нет"
+    },
+    {
+     "field": "hypothermia_started_at",
+     "description": "Начало гипотермии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "rewarming_started_at",
+     "description": "Начало согревания",
+     "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "REA-001",
+   "protocol": "reanimaciya-novorozhdennyh",
+   "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
+   "source": {
+    "section": "Требования к проведению процедуры → начальные шаги (энергично дышит или кричит)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Требования к проведению процедуры → начальные шаги (энергично дышит или кричит)",
+      "text": "Для новорожденных, которым не требуется реанимация, рекомендуется отсроченное пережатие пуповины по меньшей мере на одну минуту.",
+      "sha256": "a185e93216e709fbe7d10c09dc43cce5996f73175506220798062d68074d3def"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "реанимация не потребовалась (запись врача)",
+    "condition": {
+     "field": "resuscitation_needed",
+     "op": "is_false"
+    }
+   },
+   "requirement": {
+    "description": "пуповина пережата не ранее чем через 60 секунд",
+    "check": {
+     "field": "cord_clamp_delay_s",
+     "op": "gte",
+     "value": 60
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«рекомендуется»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Сцеживание пуповины протокол называет альтернативой отсроченному пережатию (УД-А2); правило его не учитывает — обоснование врач вносит в карточку."
+   ],
+   "required_data": [
+    {
+     "field": "resuscitation_needed",
+     "description": "Потребовалась реанимация",
+     "unit": "да/нет"
+    },
+    {
+     "field": "cord_clamp_delay_s",
+     "description": "Время до пережатия пуповины",
+     "unit": "секунды"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "REA-002",
+   "protocol": "reanimaciya-novorozhdennyh",
+   "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
+   "source": {
+    "section": "Требования к проведению процедуры → введение эпинефрина",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Требования к проведению процедуры → введение эпинефрина",
+      "text": "Рекомендуемая доза эпинефрина при внутривенном введении новорожденным 20 мкг/кг веса (0,2 мл/кг веса в концентрации 1:10 000).",
+      "sha256": "eddcec669711565cf7d50717f2dbd355345829a9cd93740e9c404b782caf063e"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "эпинефрин введён внутривенно (записана доза)",
+    "condition": {
+     "field": "epinephrine_iv_mcg_kg_for_check",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза эпинефрина внутривенно 20 мкг/кг",
+    "check": {
+     "field": "epinephrine_iv_mcg_kg_for_check",
+     "op": "eq",
+     "value": 20
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«Рекомендуемая доза»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "epinephrine_iv_dose_mcg_kg",
+     "description": "Эпинефрин в/в, мкг/кг",
+     "unit": "мкг/кг"
+    },
+    {
+     "field": "epinephrine_iv_dose_mg_kg",
+     "description": "Эпинефрин в/в, мг/кг",
+     "unit": "мг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "REA-002-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Допуск по дозе протокол не указывает (указано одно значение 20 мкг/кг). Любое другое значение — «предварительное отличие» до решения врача о допуске."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "REA-003",
+   "protocol": "reanimaciya-novorozhdennyh",
+   "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
+   "source": {
+    "section": "Требования к проведению процедуры → введение эпинефрина",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Требования к проведению процедуры → введение эпинефрина",
+      "text": "Эндотрахеальное введение эпинефрина 0,1 мг/кг (1,0мл/кг).",
+      "sha256": "23fe42fe16a971a5ac7fe45a857db815615af68f8cc86e8df9ac8936afa2a7b4"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "эпинефрин введён эндотрахеально (записана доза)",
+    "condition": {
+     "field": "epinephrine_et_mg_kg_for_check",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза эпинефрина эндотрахеально 0,1 мг/кг",
+    "check": {
+     "field": "epinephrine_et_mg_kg_for_check",
+     "op": "eq",
+     "value": 0.1
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "epinephrine_et_dose_mg_kg",
+     "description": "Эпинефрин эндотрахеально, мг/кг",
+     "unit": "мг/кг"
+    },
+    {
+     "field": "epinephrine_et_dose_mcg_kg",
+     "description": "Эпинефрин эндотрахеально, мкг/кг",
+     "unit": "мкг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "REA-003-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Допуск по дозе протокол не указывает."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "REA-004",
+   "protocol": "reanimaciya-novorozhdennyh",
+   "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
+   "source": {
+    "section": "Требования к проведению процедуры → вентиляция под положительным давлением",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Требования к проведению процедуры → вентиляция под положительным давлением",
+      "text": "Для начальной вентиляции легких ребенка с гестационным <35 недель рекомендуется использовать воздух (21% О2).",
+      "sha256": "b453b5065bd983bec788ca168789cd06ea38d2fdc531f158c865eacc82920499"
+     },
+     {
+      "page": null,
+      "section": "Требования к проведению процедуры → вентиляция под положительным давлением",
+      "text": "Для более незрелых новорожденных (< 32 нед.) начальная концентрация О2 30%.",
+      "sha256": "725066363963c4e797f0d005f630cfe6bfca68a8af67f1d2ec9a7fe958cda4a6"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "гестационный возраст менее 35 недель и записана начальная концентрация кислорода при вентиляции",
+    "condition": {
+     "all": [
+      {
+       "field": "gestational_age_weeks",
+       "op": "lt",
+       "value": 35
+      },
+      {
+       "field": "initial_ventilation_o2_percent",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "начальная концентрация О2: срок < 32 нед — 30%; срок 32–34 нед — воздух 21%",
+    "parts": [
+     {
+      "part_id": "lt32",
+      "description": "срок < 32 нед — начальная концентрация О2 30%",
+      "applicability": {
+       "description": "срок менее 32 недель",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "lt",
+        "value": 32
+       }
+      },
+      "check": {
+       "field": "initial_ventilation_o2_percent",
+       "op": "eq",
+       "value": 30
+      }
+     },
+     {
+      "part_id": "32to34",
+      "description": "срок 32–34 нед — воздух (21% О2)",
+      "applicability": {
+       "description": "срок 32 недели и более (при общем условии < 35)",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "gte",
+        "value": 32
+       }
+      },
+      "check": {
+       "field": "initial_ventilation_o2_percent",
+       "op": "eq",
+       "value": 21
+      }
+     }
+    ]
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«рекомендуется»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    },
+    {
+     "field": "initial_ventilation_o2_percent",
+     "description": "Начальная концентрация О2 при вентиляции",
+     "unit": "%"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "REA-004-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Буквально: «<35 недель — воздух (21%)», «<32 нед. — 30%». Для ≥35 недель протокол здесь ничего не говорит (возможна опечатка «<35» вместо «≥35»). Правило применяется только к сроку <35 недель; для <32 недель — 30% как более частное положение. Нужна трактовка врача."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "REA-005",
+   "protocol": "reanimaciya-novorozhdennyh",
+   "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
+   "source": {
+    "section": "Требования к проведению процедуры → восполнение ОЦК",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Требования к проведению процедуры → восполнение ОЦК",
+      "text": "Раствор для восполнения ОЦК вводится в пупочную вену в дозе 10-20 мл/кг струйно медленно в течение около 5-10 минут.",
+      "sha256": "9da6f503beda2a298377f76e926faf27867e1c1d94a2ce5bf4f842461a931177"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "вводился болюс для восполнения ОЦК (записан объём)",
+    "condition": {
+     "field": "volume_bolus_ml_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "объём болюса 10–20 мл/кг",
+    "check": {
+     "all": [
+      {
+       "field": "volume_bolus_ml_kg",
+       "op": "gte",
+       "value": 10
+      },
+      {
+       "field": "volume_bolus_ml_kg",
+       "op": "lte",
+       "value": 20
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова («вводится»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Путь введения (пупочная вена) и скорость (5–10 минут) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "volume_bolus_ml_kg",
+     "description": "Объём болюса",
+     "unit": "мл/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  }
+ ]
 }

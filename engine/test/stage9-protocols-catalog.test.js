@@ -76,3 +76,12 @@ test('без перечня (старый вызов) — прежнее пов�
   assert.deepEqual(v.unconnected, []);
   assert.ok(v.rules.find(r => r.rule_id === 'RDS-001').own_protocol);
 });
+test('отмечены только пилотные протоколы: показанные и скрытые правила те же, что без базы вне пилота (эталон этапа 8)', () => {
+  const XD = require('../ext-derive.js');
+  for (const h of EXG.histories) {
+    const s = CB.createSession({ extraction: X.extract(h.text, { tz: '+05:00', documentId: 'т' }), actor: 'тест' });
+    const b = CB.build(s), prots = [h.protocol];
+    const a = V.view(Object.assign({}, env, { ExtDerive: XD }), b, prots), o = V.view(Object.assign({}, env, { extDb: null, catalog: null }), b, prots);
+    assert.deepEqual([a.shown.map(r => r.rule_id), a.hidden.map(r => r.rule_id)], [o.shown.map(r => r.rule_id), o.hidden.map(r => r.rule_id)], h.id);
+  }
+});

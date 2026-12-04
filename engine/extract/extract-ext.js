@@ -1,0 +1,61 @@
+/*
+ * Антидефект — извлечение сведений для протоколов вне пилота (база rules/ext-rules.json).
+ *
+ * Те же принципы, что у engine/extract/extract.js: значение только из текста с точной цитатой, «нет» только при явном
+ * отрицании, дата-время только когда в записи есть и дата, и время, единицы не пересчитываются. Правила этого модуля
+ * передаются в extract() через opts.ext и применяются только для протоколов, отмеченных врачом, — без них результат
+ * извлечения прежний (эталоны этапов 7–8 не меняются).
+ * Модуль не подключает движок правил и базу правил.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./extract.js'));
+  else root.AntidefectExtractExt = factory(root.AntidefectExtract);
+}(typeof self !== 'undefined' ? self : this, function (X) {
+  'use strict';
+  const { DT, iso, num } = X.helpers;
+  const W = '[\\wА-Яа-яЁё]*';
+  const T = (f, v) => () => [{ f, v }];
+  const RES = 'Реанимация и асфиксия';
+
+  // дата и время рождения: «Родился 03.07.2026 в 04:50», «Родилась 03.07.2026 04:50» — время события (рождение) прямо в записи
+  const BIRTH = { re: /[Рр]одил(?:ся|ась)\s+(\d\d)\.(\d\d)\.(\d{4})\s+(?:в\s+)?(\d\d):(\d\d)/g, g: 'o',
+    emit: (m, c) => [{ f: 'birth_at', v: iso(m, 1, c.tz), tb: 'event_time', ts: 'дата и время рождения в записи' }] };
+
+  const BY_PROTOCOL = {
+    'asfiksiya-pri-rozhdenii': [
+      BIRTH,
+      { re: new RegExp('(?:[Дд]иагноз' + W + ':?|[Вв]ыставлен' + W + ' диагноз:?|[Уу]становлен' + W + ' диагноз:?)[^.;\\n]{0,60}?асфикси', 'g'), g: 'unp', emit: T('asphyxia_diagnosed', true) },
+      { re: new RegExp(DT + ' — (?:КОС|[Гг]азы крови|[Кк]ровь на (?:КОС|газы))[^.;\\n]{0,15}?(?:из )?(?:пережатой )?(?:артерии пуповины|пуповинн' + W + ' (?:артериальн' + W + ' )?кров' + W + ')', 'g'), inline: true,
+        emit: (m, c) => [{ f: 'cord_blood_gas_at', v: iso(m, 1, c.tz) }] },
+      { re: new RegExp('(?:[Нн]ачат' + W + '|[Пп]роводит' + W + '|[Пп]роведен' + W + ') (?:лечебн' + W + '|терапевтическ' + W + ') (?:общ' + W + ' )?гипотерми', 'g'), g: 'unpo', emit: T('therapeutic_hypothermia', true) },
+      { re: new RegExp('(?:[Лл]ечебн' + W + '|[Тт]ерапевтическ' + W + ') гипотерми' + W + ' не (?:проводил|показан|начат)', 'g'), g: 'u', emit: T('therapeutic_hypothermia', false) },
+      { re: new RegExp(DT + ' — (?:начат' + W + '|начало) (?:лечебн' + W + '|терапевтическ' + W + ') (?:общ' + W + ' )?гипотерми', 'g'), inline: true, emit: (m, c) => [{ f: 'hypothermia_started_at', v: iso(m, 1, c.tz) }] },
+      { re: new RegExp(DT + ' — (?:начат' + W + ' |начало )?согревани', 'g'), inline: true, emit: (m, c) => [{ f: 'rewarming_started_at', v: iso(m, 1, c.tz) }] },
+      { re: new RegExp('[Кк]ритери' + W + '[^.;\\n]{0,40}?групп' + W + ' [«"]?[АA](?![\\wА-Яа-яЁё])', 'g'), g: 'unp', emit: T('hypothermia_criteria_documented', true) },
+    ],
+    'reanimaciya-novorozhdennyh': [
+      { re: /[Пп]ервичн[\wА-Яа-яЁё]* реанимаци[\wА-Яа-яЁё]* не (?:потребовал|проводил)[\wА-Яа-яЁё]*|[Рр]еанимационн[\wА-Яа-яЁё]* мероприяти[\wА-Яа-яЁё]* не (?:потребовал|проводил)[\wА-Яа-яЁё]*/g, g: 'u', emit: T('resuscitation_needed', false) },
+      { re: /[Пп]роведен[\wА-Яа-яЁё]* (?:первичн[\wА-Яа-яЁё]* )?реанимаци|[Пп]ервичн[\wА-Яа-яЁё]* реанимаци[\wА-Яа-яЁё]* в родильном зале:/g, g: 'unpo', emit: T('resuscitation_needed', true) },
+      // эпинефрин: доза и путь в одной записи; единица записи сохраняется (мкг/кг и мг/кг — разные поля)
+      { re: /(?:[Ээ]пинефрин|[Аа]дреналин)[^.;\n]{0,40}?(\d+(?:[,.]\d+)?) ?(мкг|мг)\/кг[^.;\n]{0,25}?(в\/в|внутривенно|в пупочную вену|эндотрахеально|интратрахеально|в ЭТТ)/g, g: 'unp',
+        emit: m => { const et = /трахеальн|ЭТТ/.test(m[3]); const s = m.index + m[0].indexOf(m[1]);
+          return [{ f: 'epinephrine_' + (et ? 'et' : 'iv') + '_dose_' + (m[2] === 'мкг' ? 'mcg' : 'mg') + '_kg', v: num(m[1]), s, e: s + m[1].length + m[2].length + 4 }]; } },
+      { re: /(?:[Нн]ачальн[\wА-Яа-яЁё]*|[Сс]тартов[\wА-Яа-яЁё]*) (?:концентраци[\wА-Яа-яЁё]* )?(?:O2|О2|кислорода|FiO2)[^.;\n]{0,20}?(\d{2,3}) ?%/g, g: 'unp', emit: m => [{ f: 'initial_ventilation_o2_percent', v: +m[1] }] },
+      { re: /[Вв]ентиляци[\wА-Яа-яЁё]* (?:мешком|маской|мешком и маской|Т-системой)[^.;\n]{0,30}?(?:воздухом|воздух) \(?21 ?%/g, g: 'unp', emit: m => { const s = m.index + m[0].indexOf('21'); return [{ f: 'initial_ventilation_o2_percent', v: 21, s, e: s + 3 }]; } },
+      { re: /(\d+(?:[,.]\d+)?) ?мл\/кг(?![\/\wА-Яа-яЁё])[^.;\n]{0,50}?(?:болюсно|струйно|для восполнения ОЦК|восполнени[\wА-Яа-яЁё]* ОЦК)/g, g: 'unp', emit: m => [{ f: 'volume_bolus_ml_kg', v: num(m[1]) }] },
+      { re: /(?:[Вв]осполнени[\wА-Яа-яЁё]* ОЦК|[Бб]олюс[\wА-Яа-яЁё]*)[^.;\n]{0,50}?(\d+(?:[,.]\d+)?) ?мл\/кг(?![\/\wА-Яа-яЁё])/g, g: 'unp', emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'volume_bolus_ml_kg', v: num(m[1]), s, e: s + m[1].length + 6 }]; } },
+    ],
+  };
+  const CRITICAL = /^(birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed)$/;
+  const GROUPS = { birth_at: 'Ребёнок и организация' };
+  for (const f of ['asphyxia_diagnosed', 'cord_blood_gas_at', 'therapeutic_hypothermia', 'hypothermia_started_at', 'rewarming_started_at', 'hypothermia_criteria_documented',
+    'resuscitation_needed', 'epinephrine_iv_dose_mcg_kg', 'epinephrine_iv_dose_mg_kg', 'epinephrine_et_dose_mcg_kg', 'epinephrine_et_dose_mg_kg', 'initial_ventilation_o2_percent', 'volume_bolus_ml_kg']) GROUPS[f] = RES;
+
+  /** Правила извлечения для отмеченных протоколов (id из реестра). Пусто → null (извлечение как раньше). */
+  function forProtocols(ids) {
+    const seen = new Set(), rules = [];
+    for (const id of ids || []) for (const r of BY_PROTOCOL[id] || []) if (!seen.has(r)) { seen.add(r); rules.push(r); }
+    return rules.length ? { rules, critical: CRITICAL, groups: GROUPS } : null;
+  }
+  return { forProtocols, protocols: Object.keys(BY_PROTOCOL) };
+}));
