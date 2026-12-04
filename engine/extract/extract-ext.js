@@ -75,6 +75,18 @@
   const GLU = { re: new RegExp(DT + ' — (?:[Гг]люкоза(?: (?:капиллярной |венозной )?крови)?|УГК|[Уу]ровень глюкозы(?: в крови)?|[Сс]ахар крови)[^\\d\\n]{0,12}?(\\d{1,2}(?:[,.]\\d{1,2})?) ?ммоль\\/л', 'g'), list: 'glucose_measurements',
     emit: (m, c) => [{ f: 'glucose_measurements', v: { at: iso(m, 1, c.tz), mmol: num(m[6]) } }] };
 
+  // гипераммониемия: аммиак, дезинтоксикация; пороки диафрагмы: маска/CPAP в родильном зале; уход: сеансы кенгуру
+  const NH3 = { re: /(?:[Аа]ммиак(?: крови| в крови)?|NH3)[^.;\n\d]{0,12}?(\d{2,4}(?:[,.]\d)?) ?мкмоль\/л/g, list: 'ammonia_umol_l',
+    emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'ammonia_umol_l', v: num(m[1]), s, e: s + m[1].length + 9 }]; } };
+  const DETOX = { re: /(?<![Нн]е (?:проводил[\wА-Яа-яЁё]* |назначал[\wА-Яа-яЁё]* )?)(?:[Фф]енилбутират|[Бб]ензоат натрия|[Фф]енилацетат|[Гг]емодиализ|[Гг]емодиафильтраци|[Пп]еритонеальн[\wА-Яа-яЁё]* диализ)/g, g: 'unp', emit: T('ammonia_detox_given', true) };
+  const inDR = line => /[Рр]одильн[\wА-Яа-яЁё]* зал|[Рр]одзал|[Пп]ри рождении|[Пп]осле рождения/.test(line);
+  const DRMASK = [
+    { re: /(?:ИВЛ|[Вв]ентиляци[\wА-Яа-яЁё]*) (?:мешком (?:Амбу )?(?:и|через) )?(?:лицевой )?маской|[Мм]асочн[\wА-Яа-яЁё]* (?:ИВЛ|вентиляци[\wА-Яа-яЁё]*)|(?<![\wА-Яа-яЁё])n?(?:CPAP|СРАР)(?![\wА-Яа-яЁё])/g, g: 'unp', when: inDR, emit: T('dr_mask_or_cpap', true) },
+    { re: /(?:ИВЛ|[Вв]ентиляци[\wА-Яа-яЁё]*) (?:лицевой )?маской и CPAP не проводил[\wА-Яа-яЁё]*|[Бб]ез (?:масочной (?:ИВЛ|вентиляции)|ИВЛ (?:лицевой )?маской)(?: и CPAP)?/g, when: inDR, emit: T('dr_mask_or_cpap', false) },
+  ];
+  const KMC = { re: /(?:[Мм]етод[\wА-Яа-яЁё]* кенгуру|[Кк]енгуру-уход|[Кк]онтакт кожа к коже)[^.;\n\d]{0,30}?(\d{1,3}(?:[,.]\d)?) ?(час[\wА-Яа-яЁё]*|ч\b|мин[\wА-Яа-яЁё]*)/g, list: 'kmc_sessions_minutes',
+    emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); const v = /^ч/.test(m[2]) ? Math.round(num(m[1]) * 60) : num(m[1]); return [{ f: 'kmc_sessions_minutes', v, s, e: s + m[1].length + 1 + m[2].length }]; } };
+
   const BY_PROTOCOL = {
     'neonatalnaya-zheltuha': JAU,
     'enteralnoe-pitanie': [FORT],
@@ -83,6 +95,9 @@
     bld: BPD,
     retinopatiya: ROP,
     cmv: CMV,
+    giperammoniemiya: [NH3, DETOX],
+    'poroki-razvitiya-diafragmy': DRMASK,
+    'uhod-za-malovesnymi': [KMC],
     'diabeticheskaya-fetopatiya': [BIRTH, GLU],
     'parenteralnoe-pitanie': [AA, WT],
     gbn: JAU.concat([
@@ -117,12 +132,15 @@
       { re: /(?:[Вв]осполнени[\wА-Яа-яЁё]* ОЦК|[Бб]олюс[\wА-Яа-яЁё]*)[^.;\n]{0,50}?(\d+(?:[,.]\d+)?) ?мл\/кг(?![\/\wА-Яа-яЁё])/g, g: 'unp', emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'volume_bolus_ml_kg', v: num(m[1]), s, e: s + m[1].length + 6 }]; } },
     ],
   };
-  const CRITICAL = /^(phototherapy_started_at|phototherapy_stopped_at|bilirubin_measurements|ivig_dose_g_kg|exchange_.*|gbn_hydrops|birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed|fortifier_start_volume_ml_kg|rbc_transfusion_started_at|rbc_transfusion_ended_at|ffp_dose_ml_kg|hct_capillary_percent|hct_venous_percent|caffeine_loading_dose_mg_kg|caffeine_maintenance_dose_mg_kg|rop_exam_dates|ganciclovir_dose_mg_kg|valganciclovir_dose_mg_kg|glucose_measurements|parenteral_amino_acids_g_kg_day|body_weights_g)$/;
+  const CRITICAL = /^(phototherapy_started_at|phototherapy_stopped_at|bilirubin_measurements|ivig_dose_g_kg|exchange_.*|gbn_hydrops|birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed|fortifier_start_volume_ml_kg|rbc_transfusion_started_at|rbc_transfusion_ended_at|ffp_dose_ml_kg|hct_capillary_percent|hct_venous_percent|caffeine_loading_dose_mg_kg|caffeine_maintenance_dose_mg_kg|rop_exam_dates|ganciclovir_dose_mg_kg|valganciclovir_dose_mg_kg|glucose_measurements|ammonia_umol_l|ammonia_detox_given|dr_mask_or_cpap|kmc_sessions_minutes|parenteral_amino_acids_g_kg_day|body_weights_g)$/;
   const GROUPS = { birth_at: 'Ребёнок и организация' };
   for (const f of ['caffeine_loading_dose_mg_kg', 'caffeine_maintenance_dose_mg_kg']) GROUPS[f] = 'Дыхание';
   GROUPS.rop_exam_dates = 'Осмотры специалистов';
   GROUPS.ganciclovir_dose_mg_kg = GROUPS.valganciclovir_dose_mg_kg = 'Инфекции';
   GROUPS.glucose_measurements = 'Глюкоза';
+  GROUPS.ammonia_umol_l = GROUPS.ammonia_detox_given = 'Обмен веществ';
+  GROUPS.dr_mask_or_cpap = 'Реанимация и асфиксия';
+  GROUPS.kmc_sessions_minutes = 'Уход';
   for (const f of ['rbc_transfusion_started_at', 'rbc_transfusion_ended_at', 'ffp_dose_ml_kg', 'hct_capillary_percent', 'hct_venous_percent']) GROUPS[f] = BLOOD;
   for (const f of ['fortifier_start_volume_ml_kg', 'parenteral_amino_acids_g_kg_day', 'body_weights_g']) GROUPS[f] = NUT;
   for (const f of ['phototherapy_started_at', 'phototherapy_stopped_at', 'bilirubin_measurements', 'ivig_dose_g_kg', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 'exchange_volume_ml_kg', 'gbn_hydrops']) GROUPS[f] = 'Желтуха и ГБН';

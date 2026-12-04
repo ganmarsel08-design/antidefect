@@ -396,9 +396,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "HAM",
+   "rules_count": 1
   },
   {
    "id": "poroki-razvitiya-diafragmy",
@@ -411,9 +411,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "CDH",
+   "rules_count": 1
   },
   {
    "id": "krestcovookopchikovaya-teratoma",
@@ -441,9 +441,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "LBW",
+   "rules_count": 1
   },
   {
    "id": "uhod-za-rebenkom",

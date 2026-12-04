@@ -148,6 +148,26 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     const cl = await c2.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
     step('СИН-ЦМВ-01: отмечены «ЦМВ» и «Диабетическая фетопатия»; CMV-001, CMV-002, DFP-001 — соответствие; ошибок нет',
       (await c2.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'Диабетическая фетопатия|ЦМВ' && ['CMV-001', 'CMV-002', 'DFP-001'].every(r => cl[r] === 'соответствие') && c2.errs.length === 0);
+    // сквозной прогон синтетического примера: извлечение, подтверждение (время записи — явно, по элементам), карточки
+    const e2e = async (id, prots, ok) => {
+      const x = await open('antidefect-expert.html');
+      await x.p.selectOption('#sample', id); await x.p.check('#synth'); await x.p.click('#go');
+      for (let k = 0; k < 40; k++) {
+        for (const q of await x.p.$$eval('button[data-bulk]', bs => bs.filter(b => !b.disabled).map(b => b.dataset.bulk))) await x.p.click(`button[data-bulk="${q}"]`);
+        const c = await x.p.evaluate(() => { const tr = [...document.querySelectorAll('tr[data-c]')].find(t => t.querySelector('.st').textContent === 'не подтверждено'); return tr ? tr.dataset.c : null; });
+        if (!c) break;
+        const R = `tr[data-c="${c}"]`;
+        if (await x.p.$(R + ' [data-time-event]')) { await x.p.check(R + ' [data-time-event]'); await x.p.fill(R + ' [data-time-reason]', 'время события указано в записи (сценарий)'); }
+        for (const e of await x.p.$$eval(R + ' [data-time-elem]', xs => xs.map(y => y.dataset.timeElem))) { const i = e.split(':')[1]; await x.p.check(`${R} [data-time-elem$=":${i}"]`); await x.p.fill(`${R} [data-time-elem-reason$=":${i}"]`, 'время указано в записи (сценарий)'); }
+        await x.p.click(R + ' button[data-act="ok"]');
+      }
+      await x.p.click('#fin'); await x.p.click('nav button[data-s="3"]');
+      const lb = await x.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
+      return (await x.p.$$eval('.prot:checked', y => y.map(z => z.value).sort().join('|'))) === prots && ok.every(r => lb[r] === 'соответствие') && x.errs.length === 0;
+    };
+    // 04.12: «Гипераммониемия» (№220/2024), «Уход за маловесными» (№177/2023), «Пороки диафрагмы» (№231/2025)
+    step('СИН-ГАМ-01: HAM-001, LBW-001 — соответствие; ошибок нет', await e2e('СИН-ГАМ-01', 'Гипераммониемия|Уход за маловесными', ['HAM-001', 'LBW-001']));
+    step('СИН-ДГ-01: CDH-001 — соответствие (явно «без масочной вентиляции и CPAP»); ошибок нет', await e2e('СИН-ДГ-01', 'Пороки диафрагмы', ['CDH-001']));
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

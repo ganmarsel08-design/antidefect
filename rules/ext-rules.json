@@ -126,6 +126,22 @@
    },
    "registry_status": "не проверен"
   },
+  "giperammoniemiya": {
+   "protocol_id": "giperammoniemiya",
+   "doc_id": "КП-ДЛ:giperammoniemia-narusenie-cikla-moceviny:2024-11-28",
+   "title": "Гипераммониемия. Нарушение цикла мочевины",
+   "edition": {
+    "approval_no": "220",
+    "approval_date": "2024-11-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "1a3bde0664059149ad5142cf092d5b49d5bb9f7e0c237ef0de4de64bf9edf676",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
   "ispolzovanie-preparatov-donorskoy-krovi": {
    "protocol_id": "ispolzovanie-preparatov-donorskoy-krovi",
    "doc_id": "КП-МВ:ispol-zovanie-preparatov-donorskoj-krovi-u-novorojdennyh:2023-07-28",
@@ -190,6 +206,22 @@
    },
    "registry_status": "не проверен"
   },
+  "poroki-razvitiya-diafragmy": {
+   "protocol_id": "poroki-razvitiya-diafragmy",
+   "doc_id": "КП-ДЛ:poroki-razvitia-diafragmy-u-novorojdennyh:2025-05-28",
+   "title": "Пороки развития диафрагмы у новорожденных",
+   "edition": {
+    "approval_no": "231",
+    "approval_date": "2025-05-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "0ed896a563cd3508995cf72db3ccb0057819f82911895721ba92e0ce4becffc3",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
   "reanimaciya-novorozhdennyh": {
    "protocol_id": "reanimaciya-novorozhdennyh",
    "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
@@ -218,6 +250,22 @@
    "text_source": {
     "base": "neo-pro data/protocols.json",
     "text_sha256": "cd826d9bd581ce1ae1fd25ac1106484bab1f8cf34775dc94389856b9412f990b",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "uhod-za-malovesnymi": {
+   "protocol_id": "uhod-za-malovesnymi",
+   "doc_id": "КП-МВ:uhod-za-malovesnymi-novorojdennymi:2023-01-13",
+   "title": "Уход за маловесными новорожденными",
+   "edition": {
+    "approval_no": "177",
+    "approval_date": "2023-01-13",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "3cdd11a942d291e2dc3e6ab1dc9ec157be343f95653181a312a45ce8554ba22a",
     "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
    },
    "registry_status": "не проверен"
@@ -385,6 +433,29 @@
    "false_means": "только документированное «нет»",
    "since": "ext-0.1"
   },
+  "ammonia_umol_l": {
+   "description": "Аммиак крови, значения из записей",
+   "unit": "мкмоль/л",
+   "type": "list",
+   "record_format": "число",
+   "since": "ext-0.1"
+  },
+  "ammonia_max_umol_l": {
+   "description": "Наибольший записанный уровень аммиака (вычисляется)",
+   "unit": "мкмоль/л",
+   "type": "derived",
+   "derived_from": [
+    "ammonia_umol_l"
+   ],
+   "since": "ext-0.1"
+  },
+  "ammonia_detox_given": {
+   "description": "Дезинтоксикационная терапия (фенилбутират, бензоат/фенилацетат натрия, диализ) проводилась",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «нет»",
+   "since": "ext-0.1"
+  },
   "rbc_transfusion_started_at": {
    "description": "Начало трансфузии эритроцитсодержащего компонента",
    "type": "datetime",
@@ -499,6 +570,13 @@
    "type": "number",
    "since": "ext-0.1"
   },
+  "dr_mask_or_cpap": {
+   "description": "В родильном зале проводилась ИВЛ лицевой маской или CPAP",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «нет»",
+   "since": "ext-0.1"
+  },
   "resuscitation_needed": {
    "description": "Новорождённому потребовалась реанимация (запись врача)",
    "unit": "да/нет",
@@ -587,6 +665,22 @@
     "gestational_age_weeks",
     "birth_at",
     "rop_exam_dates"
+   ],
+   "since": "ext-0.1"
+  },
+  "kmc_sessions_minutes": {
+   "description": "Длительность сеансов метода кенгуру из записей",
+   "unit": "мин",
+   "type": "list",
+   "record_format": "число",
+   "since": "ext-0.1"
+  },
+  "kmc_session_min_minutes": {
+   "description": "Самый короткий записанный сеанс метода кенгуру (вычисляется)",
+   "unit": "мин",
+   "type": "derived",
+   "derived_from": [
+    "kmc_sessions_minutes"
    ],
    "since": "ext-0.1"
   }
@@ -1738,6 +1832,65 @@
    "expert_confirmation": null
   },
   {
+   "rule_id": "HAM-001",
+   "protocol": "giperammoniemiya",
+   "doc_id": "КП-ДЛ:giperammoniemia-narusenie-cikla-moceviny:2024-11-28",
+   "source": {
+    "section": "Медикаментозное лечение",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение",
+      "text": "Медикаментозная терапия проводится в зависимости от уровня гипераммониемии: • при гипераммониемия <200 мкмоль/л – инфузионная терапия –; • при гипераммониемии >200 мкмоль/л – дезинтокикационная терапия + инфузионная терапия",
+      "sha256": "29425a3616e17cf2f57356b251a908ed76bc5be64fde2381964c82bfee64ab2f"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "аммиак крови более 200 мкмоль/л",
+    "condition": {
+     "field": "ammonia_max_umol_l",
+     "op": "gt",
+     "value": 200
+    }
+   },
+   "requirement": {
+    "description": "проводится дезинтоксикационная терапия (вместе с инфузионной)",
+    "check": {
+     "field": "ammonia_detox_given",
+     "op": "is_true"
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («проводится»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Время начала дезинтоксикации относительно измерения правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "ammonia_umol_l",
+     "description": "Аммиак крови",
+     "unit": "мкмоль/л"
+    },
+    {
+     "field": "ammonia_detox_given",
+     "description": "Дезинтоксикационная терапия",
+     "unit": "да/нет"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
    "rule_id": "TRF-001",
    "protocol": "ispolzovanie-preparatov-donorskoy-krovi",
    "doc_id": "КП-МВ:ispol-zovanie-preparatov-donorskoj-krovi-u-novorojdennyh:2023-07-28",
@@ -2302,6 +2455,60 @@
    "expert_confirmation": null
   },
   {
+   "rule_id": "CDH-001",
+   "protocol": "poroki-razvitiya-diafragmy",
+   "doc_id": "КП-ДЛ:poroki-razvitia-diafragmy-u-novorojdennyh:2025-05-28",
+   "source": {
+    "section": "Тактика в родильном зале",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика в родильном зале",
+      "text": "Тактика в родильном зале: 1. Недопустима ИВЛ лицевой маской и любая респираторная терапия методом CPAP",
+      "sha256": "ce965b211cfdb7bd0316dce3438154858caf5c615e5b0fd77a9bac1ceae9cb45"
+     }
+    ]
+   },
+   "kind": "запрет",
+   "applicability": {
+    "description": "отмечен протокол пороков диафрагмы; записана масса при рождении (запись о рождении есть)",
+    "condition": {
+     "field": "birth_weight_g",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "в родильном зале нет ИВЛ лицевой маской и CPAP",
+    "check": {
+     "field": "dr_mask_or_cpap",
+     "op": "is_false"
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«недопустима»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Если в записи нет ни упоминания маски/CPAP, ни явного «не проводилась», правило показывает «недостаточно данных» — проверьте историю вручную.",
+    "Протокол относится к врождённой диафрагмальной грыже; диагноз правило не проверяет — его подтверждает выбор протокола врачом."
+   ],
+   "required_data": [
+    {
+     "field": "dr_mask_or_cpap",
+     "description": "ИВЛ маской или CPAP в родильном зале",
+     "unit": "да/нет"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
    "rule_id": "REA-001",
    "protocol": "reanimaciya-novorozhdennyh",
    "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
@@ -2794,6 +3001,60 @@
      "text": "ПКВ считается как срок гестации в целых неделях плюс возраст; дни сверх целых недель срока в записи обычно не указаны — у границы 30/32 недель возможна ошибка до 6 суток."
     }
    ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "LBW-001",
+   "protocol": "uhod-za-malovesnymi",
+   "doc_id": "КП-МВ:uhod-za-malovesnymi-novorojdennymi:2023-01-13",
+   "source": {
+    "section": "Метод кенгуру",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Метод кенгуру",
+      "text": "Если возможно, метод кенгуру должен продолжаться не менее одного часа.",
+      "sha256": "1a49a9c0def2eebd0de2da3ae0d429df3923d8d22d6f988087c261550707ade3"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "записана длительность сеанса метода кенгуру",
+    "condition": {
+     "field": "kmc_sessions_minutes",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "каждый записанный сеанс метода кенгуру не менее 60 минут",
+    "check": {
+     "field": "kmc_session_min_minutes",
+     "op": "gte",
+     "value": 60
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«должен … если возможно»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Оговорка «если возможно»: при отличии проверьте, была ли причина прервать сеанс."
+   ],
+   "required_data": [
+    {
+     "field": "kmc_sessions_minutes",
+     "description": "Длительность сеансов кенгуру",
+     "unit": "мин"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
    "notes": null,
    "protocol_conflicts": [],
    "status": "кандидат, ожидает экспертного подтверждения",
