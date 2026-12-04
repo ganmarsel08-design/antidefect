@@ -46,6 +46,182 @@
    },
    "registry_status": "не проверен"
   },
+  "bld": {
+   "protocol_id": "bld",
+   "doc_id": "КП-ДЛ:bronholegocnaa-displazia-vozniksaa-v-perinatal-nom-periode:2024-06-28",
+   "title": "Бронхолегочная дисплазия, возникшая в перинатальном периоде",
+   "edition": {
+    "approval_no": "210",
+    "approval_date": "2024-06-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "a00876e1b62b1a9fa805d50936d89866890b72537961dc3df0d815d236299849",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "cmv": {
+   "protocol_id": "cmv",
+   "doc_id": "КП-ДЛ:vrojdennaa-i-perinatal-naa-citomegalovirusnaa-infekcia:2023-07-28",
+   "title": "Врожденная и перинатальная цитомегаловирусная инфекция",
+   "edition": {
+    "approval_no": "185",
+    "approval_date": "2023-07-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "d768b76a3ac0da93f7a0efda5ad214c61478d898a24f80906546b12f627eec24",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "diabeticheskaya-fetopatiya": {
+   "protocol_id": "diabeticheskaya-fetopatiya",
+   "doc_id": "КП-ДЛ:diabeticeskaa-fetopatia:2017-09-15",
+   "title": "Диабетическая фетопатия",
+   "edition": {
+    "approval_no": "27",
+    "approval_date": "2017-09-15",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "c6dee15866a3fa2f3638317ed6debc1523b7eb11a181294a2060dc8460da839e",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "enteralnoe-pitanie": {
+   "protocol_id": "enteralnoe-pitanie",
+   "doc_id": "КП-МВ:enteral-noe-pitanie-donosennyh-i-nedonosennyh-detej:2023-01-13",
+   "title": "Энтеральное питание доношенных и недоношенных детей",
+   "edition": {
+    "approval_no": "177",
+    "approval_date": "2023-01-13",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "aaefeab1a90b0c045cb904b0d18edd3113e337f361b4d1d1b464a62257b96b8a",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "gbn": {
+   "protocol_id": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "title": "Гемолитическая болезнь плода и новорожденного",
+   "edition": {
+    "approval_no": "92",
+    "approval_date": "2020-04-30",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "72ec6dfb869980e4f5fbfb5e747ebedc5d4d97eb6cc0b836b4a4cbb4cb2e6131",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "giperammoniemiya": {
+   "protocol_id": "giperammoniemiya",
+   "doc_id": "КП-ДЛ:giperammoniemia-narusenie-cikla-moceviny:2024-11-28",
+   "title": "Гипераммониемия. Нарушение цикла мочевины",
+   "edition": {
+    "approval_no": "220",
+    "approval_date": "2024-11-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "1a3bde0664059149ad5142cf092d5b49d5bb9f7e0c237ef0de4de64bf9edf676",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "ispolzovanie-preparatov-donorskoy-krovi": {
+   "protocol_id": "ispolzovanie-preparatov-donorskoy-krovi",
+   "doc_id": "КП-МВ:ispol-zovanie-preparatov-donorskoj-krovi-u-novorojdennyh:2023-07-28",
+   "title": "Использование препаратов донорской крови у новорожденных",
+   "edition": {
+    "approval_no": "185",
+    "approval_date": "2023-07-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "35414698ed3f9113ebad3aac0b9e7cb7b5f09011983c5c9d96dd4381acd0f177",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "neonatalnaya-zheltuha": {
+   "protocol_id": "neonatalnaya-zheltuha",
+   "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
+   "title": "Неонатальная желтуха",
+   "edition": {
+    "approval_no": "171",
+    "approval_date": "2022-10-06",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "b3110432dc9b7ecb665bf92f146b6d3011f91fbcf9cf71cf8107ab96b07792e9",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "parenteralnoe-pitanie": {
+   "protocol_id": "parenteralnoe-pitanie",
+   "doc_id": "КП-МВ:parenteral-noe-pitanie-novorojdennyh:2023-07-28",
+   "title": "Парентеральное питание новорожденных",
+   "edition": {
+    "approval_no": "185",
+    "approval_date": "2023-07-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "3310a7ec0887a03f1eb73d1c65a4b6b6f0a6ef7aa0ece64c47cfc0b8b8eeec7a",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "policitemiya": {
+   "protocol_id": "policitemiya",
+   "doc_id": "КП-ДЛ:policitemia-novorojdennogo:2017-09-15",
+   "title": "Полицитемия новорожденного",
+   "edition": {
+    "approval_no": "27",
+    "approval_date": "2017-09-15",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "5193a6922e24b427fb9434a23ce226f9b9d81cd0dbe5ef350f9ac358e9e58af6",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "poroki-razvitiya-diafragmy": {
+   "protocol_id": "poroki-razvitiya-diafragmy",
+   "doc_id": "КП-ДЛ:poroki-razvitia-diafragmy-u-novorojdennyh:2025-05-28",
+   "title": "Пороки развития диафрагмы у новорожденных",
+   "edition": {
+    "approval_no": "231",
+    "approval_date": "2025-05-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "0ed896a563cd3508995cf72db3ccb0057819f82911895721ba92e0ce4becffc3",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
   "reanimaciya-novorozhdennyh": {
    "protocol_id": "reanimaciya-novorozhdennyh",
    "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
@@ -58,6 +234,38 @@
    "text_source": {
     "base": "neo-pro data/protocols.json",
     "text_sha256": "86b8f84a464bcbd549b97c6658e378e8bc64b611a9684666594ac8fcce921702",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "retinopatiya": {
+   "protocol_id": "retinopatiya",
+   "doc_id": "КП-ДЛ:aktivnaa-retinopatia-nedonosennyh:2022-08-05",
+   "title": "Активная ретинопатия недоношенных",
+   "edition": {
+    "approval_no": "166",
+    "approval_date": "2022-08-05",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "cd826d9bd581ce1ae1fd25ac1106484bab1f8cf34775dc94389856b9412f990b",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "uhod-za-malovesnymi": {
+   "protocol_id": "uhod-za-malovesnymi",
+   "doc_id": "КП-МВ:uhod-za-malovesnymi-novorojdennymi:2023-01-13",
+   "title": "Уход за маловесными новорожденными",
+   "edition": {
+    "approval_no": "177",
+    "approval_date": "2023-01-13",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "3cdd11a942d291e2dc3e6ab1dc9ec157be343f95653181a312a45ce8554ba22a",
     "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
    },
    "registry_status": "не проверен"
@@ -135,6 +343,240 @@
    "false_means": "отсутствие записи — нет данных",
    "since": "ext-0.1"
   },
+  "caffeine_loading_dose_mg_kg": {
+   "description": "Кофеина цитрат, доза насыщения",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "caffeine_maintenance_dose_mg_kg": {
+   "description": "Кофеина цитрат, поддерживающая доза",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "ganciclovir_dose_mg_kg": {
+   "description": "Ганцикловир в/в, разовая доза",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "valganciclovir_dose_mg_kg": {
+   "description": "Валганцикловир внутрь, разовая доза",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "glucose_measurements": {
+   "description": "Измерения глюкозы крови: время и значение",
+   "unit": "ммоль/л",
+   "type": "list",
+   "record_format": "{at, mmol}",
+   "since": "ext-0.1"
+  },
+  "glucose_first_minutes_after_birth": {
+   "description": "Минут от рождения до первого измерения глюкозы (вычисляется)",
+   "unit": "мин",
+   "type": "derived",
+   "derived_from": [
+    "birth_at",
+    "glucose_measurements"
+   ],
+   "since": "ext-0.1"
+  },
+  "fortifier_start_volume_ml_kg": {
+   "description": "Объём энтерального питания в день начала обогащения грудного молока",
+   "unit": "мл/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "exchange_transfusion_started_at": {
+   "description": "Начало операции заменного переливания крови (ОЗПК)",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "exchange_transfusion_ended_at": {
+   "description": "Окончание ОЗПК",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "exchange_duration_h": {
+   "description": "Длительность ОЗПК, ч (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "exchange_transfusion_started_at",
+    "exchange_transfusion_ended_at"
+   ],
+   "since": "ext-0.1"
+  },
+  "exchange_volume_ml_kg": {
+   "description": "Объём компонентов крови при ОЗПК",
+   "unit": "мл/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "bili_hours_after_exchange": {
+   "description": "Часов от окончания ОЗПК до первого измерения билирубина после неё (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "exchange_transfusion_ended_at",
+    "bilirubin_measurements"
+   ],
+   "since": "ext-0.1"
+  },
+  "gbn_hydrops": {
+   "description": "Отёчная форма ГБН (водянка) в записи врача",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «нет»",
+   "since": "ext-0.1"
+  },
+  "ammonia_umol_l": {
+   "description": "Аммиак крови, значения из записей",
+   "unit": "мкмоль/л",
+   "type": "list",
+   "record_format": "число",
+   "since": "ext-0.1"
+  },
+  "ammonia_max_umol_l": {
+   "description": "Наибольший записанный уровень аммиака (вычисляется)",
+   "unit": "мкмоль/л",
+   "type": "derived",
+   "derived_from": [
+    "ammonia_umol_l"
+   ],
+   "since": "ext-0.1"
+  },
+  "ammonia_detox_given": {
+   "description": "Дезинтоксикационная терапия (фенилбутират, бензоат/фенилацетат натрия, диализ) проводилась",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «нет»",
+   "since": "ext-0.1"
+  },
+  "rbc_transfusion_started_at": {
+   "description": "Начало трансфузии эритроцитсодержащего компонента",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "rbc_transfusion_ended_at": {
+   "description": "Окончание трансфузии эритроцитсодержащего компонента",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "rbc_transfusion_duration_h": {
+   "description": "Длительность трансфузии эритроцитсодержащего компонента, ч (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "rbc_transfusion_started_at",
+    "rbc_transfusion_ended_at"
+   ],
+   "since": "ext-0.1"
+  },
+  "ffp_dose_ml_kg": {
+   "description": "Свежезамороженная плазма, доза",
+   "unit": "мл/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "phototherapy_started_at": {
+   "description": "Начало фототерапии",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "phototherapy_stopped_at": {
+   "description": "Прекращение фототерапии",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "bilirubin_measurements": {
+   "description": "Измерения общего билирубина сыворотки: время и значение",
+   "unit": "мкмоль/л",
+   "type": "list",
+   "record_format": "{at, umol}",
+   "since": "ext-0.1"
+  },
+  "bili_hours_after_pt_start": {
+   "description": "Часов от начала фототерапии до первого измерения билирубина после него (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "phototherapy_started_at",
+    "bilirubin_measurements"
+   ],
+   "since": "ext-0.1"
+  },
+  "bili_hours_after_pt_stop": {
+   "description": "Часов от прекращения фототерапии до первого измерения билирубина после него (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "phototherapy_stopped_at",
+    "bilirubin_measurements"
+   ],
+   "since": "ext-0.1"
+  },
+  "ivig_dose_g_kg": {
+   "description": "Иммуноглобулин человека в/в, доза",
+   "unit": "г/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "parenteral_amino_acids_g_kg_day": {
+   "description": "Аминокислоты парентерально, суточные дозы из записей",
+   "unit": "г/кг/сут",
+   "type": "list",
+   "record_format": "число",
+   "since": "ext-0.1"
+  },
+  "amino_acids_max_g_kg_day": {
+   "description": "Наибольшая записанная суточная доза аминокислот (вычисляется)",
+   "unit": "г/кг/сут",
+   "type": "derived",
+   "derived_from": [
+    "parenteral_amino_acids_g_kg_day"
+   ],
+   "since": "ext-0.1"
+  },
+  "body_weights_g": {
+   "description": "Масса тела в записях после рождения",
+   "unit": "г",
+   "type": "list",
+   "record_format": "число",
+   "since": "ext-0.1"
+  },
+  "weight_loss_max_percent": {
+   "description": "Наибольшая убыль массы от массы при рождении, % (вычисляется)",
+   "unit": "%",
+   "type": "derived",
+   "derived_from": [
+    "birth_weight_g",
+    "body_weights_g"
+   ],
+   "since": "ext-0.1"
+  },
+  "hct_capillary_percent": {
+   "description": "Капиллярный гематокрит (наибольший в записи)",
+   "unit": "%",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "hct_venous_percent": {
+   "description": "Венозный гематокрит",
+   "unit": "%",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "dr_mask_or_cpap": {
+   "description": "В родильном зале проводилась ИВЛ лицевой маской или CPAP",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «нет»",
+   "since": "ext-0.1"
+  },
   "resuscitation_needed": {
    "description": "Новорождённому потребовалась реанимация (запись врача)",
    "unit": "да/нет",
@@ -196,6 +638,50 @@
    "description": "Объём болюса для восполнения ОЦК",
    "unit": "мл/кг",
    "type": "number",
+   "since": "ext-0.1"
+  },
+  "rop_exam_dates": {
+   "description": "Даты осмотров глазного дна (офтальмолог)",
+   "unit": "дата",
+   "type": "list",
+   "record_format": "ГГГГ-ММ-ДД",
+   "since": "ext-0.1"
+  },
+  "rop_first_exam_age_days": {
+   "description": "Постнатальный возраст при первом осмотре глазного дна, полных суток (вычисляется по датам)",
+   "unit": "сут",
+   "type": "derived",
+   "derived_from": [
+    "birth_at",
+    "rop_exam_dates"
+   ],
+   "since": "ext-0.1"
+  },
+  "rop_first_exam_pma_weeks": {
+   "description": "Постконцептуальный возраст при первом осмотре, недели (вычисляется: срок гестации + возраст)",
+   "unit": "нед",
+   "type": "derived",
+   "derived_from": [
+    "gestational_age_weeks",
+    "birth_at",
+    "rop_exam_dates"
+   ],
+   "since": "ext-0.1"
+  },
+  "kmc_sessions_minutes": {
+   "description": "Длительность сеансов метода кенгуру из записей",
+   "unit": "мин",
+   "type": "list",
+   "record_format": "число",
+   "since": "ext-0.1"
+  },
+  "kmc_session_min_minutes": {
+   "description": "Самый короткий записанный сеанс метода кенгуру (вычисляется)",
+   "unit": "мин",
+   "type": "derived",
+   "derived_from": [
+    "kmc_sessions_minutes"
+   ],
    "since": "ext-0.1"
   }
  },
@@ -536,6 +1022,1480 @@
      "field": "rewarming_started_at",
      "description": "Начало согревания",
      "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "BPD-001",
+   "protocol": "bld",
+   "doc_id": "КП-ДЛ:bronholegocnaa-displazia-vozniksaa-v-perinatal-nom-periode:2024-06-28",
+   "source": {
+    "section": "Медикаментозное лечение → кофеин",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение → кофеин",
+      "text": "Кофеин цитрат (3мл) в/в 20 мг/кг – в первые сутки жизни (доза насыщения), 5-10мг/кг – поддерживающая доза",
+      "sha256": "03daa168d885f07020a90f2e88e92cfbe8254941a9c67afab11faf17dff68da0"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "введена доза насыщения кофеина цитрата",
+    "condition": {
+     "field": "caffeine_loading_dose_mg_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза насыщения кофеина цитрата 20 мг/кг",
+    "check": {
+     "field": "caffeine_loading_dose_mg_kg",
+     "op": "eq",
+     "value": 20
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "схема дозирования без модального слова",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Введение «в первые сутки жизни» правило не проверяет (счёт суток — см. решение 01.12)."
+   ],
+   "required_data": [
+    {
+     "field": "caffeine_loading_dose_mg_kg",
+     "description": "Кофеин, доза насыщения",
+     "unit": "мг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "BPD-002",
+   "protocol": "bld",
+   "doc_id": "КП-ДЛ:bronholegocnaa-displazia-vozniksaa-v-perinatal-nom-periode:2024-06-28",
+   "source": {
+    "section": "Медикаментозное лечение → кофеин",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение → кофеин",
+      "text": "Кофеин цитрат (3мл) в/в 20 мг/кг – в первые сутки жизни (доза насыщения), 5-10мг/кг – поддерживающая доза",
+      "sha256": "03daa168d885f07020a90f2e88e92cfbe8254941a9c67afab11faf17dff68da0"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "назначена поддерживающая доза кофеина цитрата",
+    "condition": {
+     "field": "caffeine_maintenance_dose_mg_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "поддерживающая доза кофеина цитрата 5–10 мг/кг",
+    "check": {
+     "all": [
+      {
+       "field": "caffeine_maintenance_dose_mg_kg",
+       "op": "gte",
+       "value": 5
+      },
+      {
+       "field": "caffeine_maintenance_dose_mg_kg",
+       "op": "lte",
+       "value": 10
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "схема дозирования без модального слова",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Снижение дозы с 10 до 5 мг/кг при ЧСС более 180 уд/мин правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "caffeine_maintenance_dose_mg_kg",
+     "description": "Кофеин, поддерживающая доза",
+     "unit": "мг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "CMV-001",
+   "protocol": "cmv",
+   "doc_id": "КП-ДЛ:vrojdennaa-i-perinatal-naa-citomegalovirusnaa-infekcia:2023-07-28",
+   "source": {
+    "section": "Медикаментозное лечение → ганцикловир",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение → ганцикловир",
+      "text": "Ганцикловир назначается в разовой дозе 6 мг/кг 2 раза в сутки путем внутривенной инфузии (длительность применения желательно не более 21 дня)",
+      "sha256": "21fb9d60946214b7812cc8e30909415e6a0ec54cd0da95e1f6c8cbe682414df6"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "назначен ганцикловир (записана разовая доза)",
+    "condition": {
+     "field": "ganciclovir_dose_mg_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "разовая доза ганцикловира 6 мг/кг",
+    "check": {
+     "field": "ganciclovir_dose_mg_kg",
+     "op": "eq",
+     "value": 6
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова («назначается»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Кратность (2 раза в сутки) и длительность (желательно не более 21 дня) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "ganciclovir_dose_mg_kg",
+     "description": "Ганцикловир, разовая доза",
+     "unit": "мг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "CMV-002",
+   "protocol": "cmv",
+   "doc_id": "КП-ДЛ:vrojdennaa-i-perinatal-naa-citomegalovirusnaa-infekcia:2023-07-28",
+   "source": {
+    "section": "Медикаментозное лечение → валганцикловир",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение → валганцикловир",
+      "text": "с последующим переходом на валганцикловир в разовой дозе 16 мг/кг 2 раза в сутки перорально.",
+      "sha256": "528ba446821ecd102d897a8595f95e77f0d351b52288e4775da773ac873d2adc"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "назначен валганцикловир (записана разовая доза)",
+    "condition": {
+     "field": "valganciclovir_dose_mg_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "разовая доза валганцикловира 16 мг/кг",
+    "check": {
+     "field": "valganciclovir_dose_mg_kg",
+     "op": "eq",
+     "value": 16
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "схема дозирования без модального слова",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Условие перехода (около 50% энтерального питания) и длительность курса правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "valganciclovir_dose_mg_kg",
+     "description": "Валганцикловир, разовая доза",
+     "unit": "мг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "DFP-001",
+   "protocol": "diabeticheskaya-fetopatiya",
+   "doc_id": "КП-ДЛ:diabeticeskaa-fetopatia:2017-09-15",
+   "source": {
+    "section": "Диагностика → биохимический анализ крови",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Диагностика → биохимический анализ крови",
+      "text": "Определение уровень глюкозы в крови через 30-60 минут после рождения и в течение первых 3-х суток – через каждые 3-4 часа, далее до 6 дня 1 раз в день перед кормлением.",
+      "sha256": "99a787093394315679dfbe62d870467a2c30491450bc7774d772f31be98a83e1"
+     },
+     {
+      "page": null,
+      "section": "Диагностика → биохимический анализ крови",
+      "text": "Измерьте уровень глюкозы в крови (УГК) через 30-60 минут после рождения.",
+      "sha256": "9ef7b71a9b26e28f56d63f11520d1b5a1b4aa82eafbdc7fd34afdccd3c4a6202"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "отмечен протокол диабетической фетопатии; записано время рождения",
+    "condition": {
+     "field": "birth_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "первое измерение глюкозы через 30–60 минут после рождения",
+    "check": {
+     "all": [
+      {
+       "field": "glucose_first_minutes_after_birth",
+       "op": "gte",
+       "value": 30
+      },
+      {
+       "field": "glucose_first_minutes_after_birth",
+       "op": "lte",
+       "value": 60
+      }
+     ]
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«NB!», повелительная форма в алгоритме",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Кратность измерений (каждые 3–4 часа первые 3 суток, далее 1 раз в день) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "birth_at",
+     "description": "Дата и время рождения",
+     "unit": "дата-время"
+    },
+    {
+     "field": "glucose_measurements",
+     "description": "Измерения глюкозы со временем",
+     "unit": "ммоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "DFP-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Измерение раньше 30 минут правило считает отличием (буквальное «через 30–60 минут»). Нужна трактовка врача."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "ENT-001",
+   "protocol": "enteralnoe-pitanie",
+   "doc_id": "КП-МВ:enteral-noe-pitanie-donosennyh-i-nedonosennyh-detej:2023-01-13",
+   "source": {
+    "section": "Виды питательного субстрата → обогащение грудного молока",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Виды питательного субстрата → обогащение грудного молока",
+      "text": "Рекомендуется начинать обогащение грудного молока при достижении объема питания 100 мл/кг.",
+      "sha256": "2c883ac06be15c6d37b03141abf2408f141d748bb180d7b0e294da5795d94c52"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "начато обогащение грудного молока (записан объём питания в день начала)",
+    "condition": {
+     "field": "fortifier_start_volume_ml_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "обогащение начато при объёме питания не менее 100 мл/кг",
+    "check": {
+     "field": "fortifier_start_volume_ml_kg",
+     "op": "gte",
+     "value": 100
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«рекомендуется»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "«Обогащается только зрелое молоко, не ранее 12 сут жизни» правило не проверяет (счёт суток — см. решение 01.12).",
+    "Показания к обогащению (масса <1500 г, срок ≤34 нед, гипотрофия) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "fortifier_start_volume_ml_kg",
+     "description": "Объём питания при начале обогащения",
+     "unit": "мл/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-001",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Тактика лечения на стационарном уровне → Медикаментозное лечение",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения на стационарном уровне → Медикаментозное лечение",
+      "text": "Препараты иммуноглобулина человека для внутривенного введения новорожденным с ГБН вводятся по следующей схеме: • доза - 0,5-1,0 г/кг (в среднем 0,8 г/кг);",
+      "sha256": "f575d5a65fd69284018bc26bcbfd2e01d6345af4e4f1e87a7070510dceb96356"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "вводился иммуноглобулин в/в (записана доза)",
+    "condition": {
+     "field": "ivig_dose_g_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза иммуноглобулина 0,5–1,0 г/кг",
+    "check": {
+     "all": [
+      {
+       "field": "ivig_dose_g_kg",
+       "op": "gte",
+       "value": 0.5
+      },
+      {
+       "field": "ivig_dose_g_kg",
+       "op": "lte",
+       "value": 1
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова («вводятся»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Повторное введение через 12 ч и окно первых 3 суток жизни правило не проверяет (счёт суток — см. решение 01.12: обе трактовки)."
+   ],
+   "required_data": [
+    {
+     "field": "ivig_dose_g_kg",
+     "description": "Иммуноглобулин в/в",
+     "unit": "г/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-002",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Хирургическое лечение (ОЗПК)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Хирургическое лечение (ОЗПК)",
+      "text": "донорская кровь и (или) ее компоненты при ОЗПК переливаются из расчета 160-180 мл/кг массы тела для доношенного ребенка и 170-180 мл/кг для недоношенного.",
+      "sha256": "094cea121bbe0dc4b6c0f179e6874232b7ad883c8f146c15a6d97a7645b0a665"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проведена ОЗПК (записан объём)",
+    "condition": {
+     "field": "exchange_volume_ml_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "объём при ОЗПК: доношенный — 160–180 мл/кг, недоношенный — 170–180 мл/кг",
+    "parts": [
+     {
+      "part_id": "term",
+      "description": "доношенный (≥37 нед) — 160–180 мл/кг",
+      "applicability": {
+       "description": "срок 37 недель и более",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "gte",
+        "value": 37
+       }
+      },
+      "check": {
+       "all": [
+        {
+         "field": "exchange_volume_ml_kg",
+         "op": "gte",
+         "value": 160
+        },
+        {
+         "field": "exchange_volume_ml_kg",
+         "op": "lte",
+         "value": 180
+        }
+       ]
+      }
+     },
+     {
+      "part_id": "preterm",
+      "description": "недоношенный (<37 нед) — 170–180 мл/кг",
+      "applicability": {
+       "description": "срок менее 37 недель",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "lt",
+        "value": 37
+       }
+      },
+      "check": {
+       "all": [
+        {
+         "field": "exchange_volume_ml_kg",
+         "op": "gte",
+         "value": 170
+        },
+        {
+         "field": "exchange_volume_ml_kg",
+         "op": "lte",
+         "value": 180
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («переливаются»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "exchange_volume_ml_kg",
+     "description": "Объём при ОЗПК",
+     "unit": "мл/кг"
+    },
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "GBN-002-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Граница «доношенный/недоношенный» в протоколе не указана; правило берёт 37 недель."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-003",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Хирургическое лечение (ОЗПК) → порядок проведения",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Хирургическое лечение (ОЗПК) → порядок проведения",
+      "text": "длительность операции – не менее 2 часов;",
+      "sha256": "2d0404f5f0879ef930486034605466cedebf3f93da127302c4284f01866b6852"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проведена ОЗПК (записаны начало и окончание)",
+    "condition": {
+     "all": [
+      {
+       "field": "exchange_transfusion_started_at",
+       "op": "present"
+      },
+      {
+       "field": "exchange_transfusion_ended_at",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "длительность ОЗПК не менее 2 часов",
+    "check": {
+     "field": "exchange_duration_h",
+     "op": "gte",
+     "value": 2
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«не менее»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "exchange_transfusion_started_at",
+     "description": "Начало ОЗПК",
+     "unit": "дата-время"
+    },
+    {
+     "field": "exchange_transfusion_ended_at",
+     "description": "Окончание ОЗПК",
+     "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-004",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Хирургическое лечение (ОЗПК) → послеоперационный период",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Хирургическое лечение (ОЗПК) → послеоперационный период",
+      "text": "контроль уровня билирубина выполняется через 12 часов после ОЗПК, далее по показаниям, но не реже 1 раза в 24 часа до 7 суток жизни;",
+      "sha256": "fcc3599a6d3dae89e297e6c006d17c1ba9682f58e8bdfc8a9e5633da280b24fa"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проведена ОЗПК (записано окончание)",
+    "condition": {
+     "field": "exchange_transfusion_ended_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "контроль билирубина не позднее 12 часов после ОЗПК",
+    "check": {
+     "field": "bili_hours_after_exchange",
+     "op": "lte",
+     "value": 12
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («выполняется»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Контроль не реже 1 раза в 24 часа до 7 суток жизни правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "exchange_transfusion_ended_at",
+     "description": "Окончание ОЗПК",
+     "unit": "дата-время"
+    },
+    {
+     "field": "bilirubin_measurements",
+     "description": "Измерения билирубина со временем",
+     "unit": "мкмоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "GBN-004-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "«Через 12 часов» прочитано как «не позднее 12 часов»; измерение раньше 12 ч правило считает соответствием. Нужна трактовка врача."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-005",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Диагностический алгоритм (схема)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Диагностический алгоритм (схема)",
+      "text": "Начать фототерапию и наблюдение, ОБ через 4-6 часов.",
+      "sha256": "dcc96dfe604e01d767b28c46273e77441998c5818fc2dfb87c599b14a1505af1"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "начата фототерапия",
+    "condition": {
+     "field": "phototherapy_started_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "общий билирубин через 4–6 часов после начала фототерапии",
+    "check": {
+     "all": [
+      {
+       "field": "bili_hours_after_pt_start",
+       "op": "gte",
+       "value": 4
+      },
+      {
+       "field": "bili_hours_after_pt_start",
+       "op": "lte",
+       "value": 6
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "повелительная форма в алгоритме",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "phototherapy_started_at",
+     "description": "Начало фототерапии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "bilirubin_measurements",
+     "description": "Измерения билирубина со временем",
+     "unit": "мкмоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-006",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Стабилизация состояния при отёчной форме ГБН",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Стабилизация состояния при отёчной форме ГБН",
+      "text": "Стабилизация состояния и интенсивная терапия при отечной форме ГБН. После рождения ребенка немедленно (в течение 5-10 сек) пережимают пуповину в целях предупреждения развития гиперволемии.",
+      "sha256": "ee7e5d8f47082aa2b829620675227e946b2f614eef73a3074d183c8c591e6469"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "отёчная форма ГБН",
+    "condition": {
+     "field": "gbn_hydrops",
+     "op": "is_true"
+    }
+   },
+   "requirement": {
+    "description": "пуповина пережата немедленно — не позднее 10 секунд",
+    "check": {
+     "field": "cord_clamp_delay_s",
+     "op": "lte",
+     "value": 10
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«немедленно»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "gbn_hydrops",
+     "description": "Отёчная форма ГБН",
+     "unit": "да/нет"
+    },
+    {
+     "field": "cord_clamp_delay_s",
+     "description": "Время до пережатия пуповины",
+     "unit": "секунды"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "HAM-001",
+   "protocol": "giperammoniemiya",
+   "doc_id": "КП-ДЛ:giperammoniemia-narusenie-cikla-moceviny:2024-11-28",
+   "source": {
+    "section": "Медикаментозное лечение",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение",
+      "text": "Медикаментозная терапия проводится в зависимости от уровня гипераммониемии: • при гипераммониемия <200 мкмоль/л – инфузионная терапия –; • при гипераммониемии >200 мкмоль/л – дезинтокикационная терапия + инфузионная терапия",
+      "sha256": "29425a3616e17cf2f57356b251a908ed76bc5be64fde2381964c82bfee64ab2f"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "аммиак крови более 200 мкмоль/л",
+    "condition": {
+     "field": "ammonia_max_umol_l",
+     "op": "gt",
+     "value": 200
+    }
+   },
+   "requirement": {
+    "description": "проводится дезинтоксикационная терапия (вместе с инфузионной)",
+    "check": {
+     "field": "ammonia_detox_given",
+     "op": "is_true"
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («проводится»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Время начала дезинтоксикации относительно измерения правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "ammonia_umol_l",
+     "description": "Аммиак крови",
+     "unit": "мкмоль/л"
+    },
+    {
+     "field": "ammonia_detox_given",
+     "description": "Дезинтоксикационная терапия",
+     "unit": "да/нет"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "TRF-001",
+   "protocol": "ispolzovanie-preparatov-donorskoy-krovi",
+   "doc_id": "КП-МВ:ispol-zovanie-preparatov-donorskoj-krovi-u-novorojdennyh:2023-07-28",
+   "source": {
+    "section": "Особенности трансфузии у новорождённых",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Особенности трансфузии у новорождённых",
+      "text": "продолжительность трансфузии при этом составляет 4 часа (но не более)",
+      "sha256": "38099b641b8809dcb872bb06eb078963fb0aab36f1fd089f17c50194ddbdfa60"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проведена трансфузия эритроцитсодержащего компонента (записаны начало и окончание)",
+    "condition": {
+     "all": [
+      {
+       "field": "rbc_transfusion_started_at",
+       "op": "present"
+      },
+      {
+       "field": "rbc_transfusion_ended_at",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "продолжительность трансфузии не более 4 часов",
+    "check": {
+     "field": "rbc_transfusion_duration_h",
+     "op": "lte",
+     "value": 4
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«но не более»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Скорость введения (до 6 мл/кг/ч при 20 мл/кг, до 5 мл/кг/ч при 15 мл/кг) правило не проверяет.",
+    "При нескольких трансфузиях врач выбирает одну на шаге 2 — правило проверяет её."
+   ],
+   "required_data": [
+    {
+     "field": "rbc_transfusion_started_at",
+     "description": "Начало трансфузии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "rbc_transfusion_ended_at",
+     "description": "Окончание трансфузии",
+     "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": "УУР C",
+    "note": "указан в тексте протокола рядом с цитатой"
+   },
+   "ambiguities": [
+    {
+     "id": "TRF-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Фраза стоит после примера с объёмами 15–20 мл/кг; правило относит её к эритроцитсодержащим компонентам. Относится ли она ко всем компонентам — нужна трактовка врача."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "TRF-002",
+   "protocol": "ispolzovanie-preparatov-donorskoy-krovi",
+   "doc_id": "КП-МВ:ispol-zovanie-preparatov-donorskoj-krovi-u-novorojdennyh:2023-07-28",
+   "source": {
+    "section": "Свежезамороженная плазма → доза",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Свежезамороженная плазма → доза",
+      "text": "СЗП вводится в дозе 10–15 мл/кг в течение 30 минут; при состояниях с выраженным дефицитом фактора объем переливаемой СЗП составляет 20 мл/кг.",
+      "sha256": "9ebadf8a5e2c8327361c6b58ddff5042274995805798233cba87e18013bd25ce"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "переливалась СЗП (записана доза)",
+    "condition": {
+     "field": "ffp_dose_ml_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза СЗП 10–15 мл/кг (20 мл/кг — при выраженном дефиците фактора)",
+    "check": {
+     "all": [
+      {
+       "field": "ffp_dose_ml_kg",
+       "op": "gte",
+       "value": 10
+      },
+      {
+       "field": "ffp_dose_ml_kg",
+       "op": "lte",
+       "value": 15
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова («вводится»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Доза 20 мл/кг при выраженном дефиците фактора допустима по протоколу; правило дефицит не распознаёт — при отличии проверьте показание вручную.",
+    "Длительность введения (30 минут) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "ffp_dose_ml_kg",
+     "description": "Доза СЗП",
+     "unit": "мл/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "JAU-001",
+   "protocol": "neonatalnaya-zheltuha",
+   "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
+   "source": {
+    "section": "Тактика лечения → Немедикаментозное лечение (фототерапия)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения → Немедикаментозное лечение (фототерапия)",
+      "text": "повторно измерить уровень билирубина сыворотки крови через 4-6 часов после начала фототерапии и в последующем ‒ через каждые 12 часов;",
+      "sha256": "d7354ae77836580395ce48de655339e64437d3c03b0d2636b02d59ee47bffcf4"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "начата фототерапия",
+    "condition": {
+     "field": "phototherapy_started_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "первое измерение билирубина после начала фототерапии — через 4–6 часов",
+    "check": {
+     "all": [
+      {
+       "field": "bili_hours_after_pt_start",
+       "op": "gte",
+       "value": 4
+      },
+      {
+       "field": "bili_hours_after_pt_start",
+       "op": "lte",
+       "value": 6
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова (перечень действий)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Последующие измерения каждые 12 часов правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "phototherapy_started_at",
+     "description": "Начало фототерапии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "bilirubin_measurements",
+     "description": "Измерения билирубина со временем",
+     "unit": "мкмоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "JAU-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Измерение раньше 4 ч после начала: буквально — отличие; клинически может быть оправдано. Нужна трактовка врача."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "JAU-002",
+   "protocol": "neonatalnaya-zheltuha",
+   "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
+   "source": {
+    "section": "Тактика лечения → Немедикаментозное лечение (фототерапия)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения → Немедикаментозное лечение (фототерапия)",
+      "text": "через 12-18 часов после прекращения фототерапии следует провести контроль уровня билирубина.",
+      "sha256": "f5c13ee01caf6527125e4fe16371cd3cd74c41eddd9e5a641253698406d1af95"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "фототерапия прекращена",
+    "condition": {
+     "field": "phototherapy_stopped_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "контроль билирубина через 12–18 часов после прекращения фототерапии",
+    "check": {
+     "all": [
+      {
+       "field": "bili_hours_after_pt_stop",
+       "op": "gte",
+       "value": 12
+      },
+      {
+       "field": "bili_hours_after_pt_stop",
+       "op": "lte",
+       "value": 18
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«следует»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "phototherapy_stopped_at",
+     "description": "Прекращение фототерапии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "bilirubin_measurements",
+     "description": "Измерения билирубина со временем",
+     "unit": "мкмоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "JAU-003",
+   "protocol": "neonatalnaya-zheltuha",
+   "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
+   "source": {
+    "section": "Медикаментозное лечение",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение",
+      "text": "При неонатальной желтухе в качестве дополнения к фототерапии в случае продолжающегося повышения концентрации билирубина более, чем на 8,5 мкмоль/л, рекомендуется использовать внутривенный иммуноглобулин",
+      "sha256": "f0e5efb37a25fbf54dd946b5dbb9fb2452a75899bf1fae9c76b0a8ef21f23e08"
+     },
+     {
+      "page": null,
+      "section": "Медикаментозное лечение",
+      "text": "доза – 0,5 – 1,0 г/кг (в среднем 0,8 г/кг);",
+      "sha256": "0c555e443d69aebf51a956b5a67a6d2f3a6fcacdb1d5c721704f0e8e7f7847ec"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "вводился иммуноглобулин в/в (записана доза)",
+    "condition": {
+     "field": "ivig_dose_g_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза иммуноглобулина 0,5–1,0 г/кг",
+    "check": {
+     "all": [
+      {
+       "field": "ivig_dose_g_kg",
+       "op": "gte",
+       "value": 0.5
+      },
+      {
+       "field": "ivig_dose_g_kg",
+       "op": "lte",
+       "value": 1
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«рекомендуется»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Показание (рост билирубина более чем на 8,5 мкмоль/л на фоне фототерапии) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "ivig_dose_g_kg",
+     "description": "Иммуноглобулин в/в",
+     "unit": "г/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": "УД–А",
+    "note": "указан в тексте протокола рядом с цитатой"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "PAR-001",
+   "protocol": "parenteralnoe-pitanie",
+   "doc_id": "КП-МВ:parenteral-noe-pitanie-novorojdennyh:2023-07-28",
+   "source": {
+    "section": "Обеспечение потребности в белке",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Обеспечение потребности в белке",
+      "text": "У недоношенных детей парентеральное введение аминокислот выше 3,5 г/кг/сут следует назначать только в рамках клинических испытаний.",
+      "sha256": "dc5123bbc70b79552b6b3c102949ed8c71055792a13bcf9c5d78da2fcd488b28"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "недоношенный (<37 нед), записана суточная доза аминокислот",
+    "condition": {
+     "all": [
+      {
+       "field": "gestational_age_weeks",
+       "op": "lt",
+       "value": 37
+      },
+      {
+       "field": "parenteral_amino_acids_g_kg_day",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "аминокислоты парентерально не выше 3,5 г/кг/сут (вне клинических испытаний)",
+    "check": {
+     "field": "amino_acids_max_g_kg_day",
+     "op": "lte",
+     "value": 3.5
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«следует … только»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Участие в клиническом испытании правило не распознаёт — его отмечает врач."
+   ],
+   "required_data": [
+    {
+     "field": "parenteral_amino_acids_g_kg_day",
+     "description": "Аминокислоты парентерально",
+     "unit": "г/кг/сут"
+    },
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    }
+   ],
+   "evidence_level": {
+    "value": "LOE 2+, RG 0",
+    "note": "указан в тексте протокола рядом с цитатой"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "PAR-002",
+   "protocol": "parenteralnoe-pitanie",
+   "doc_id": "КП-МВ:parenteral-noe-pitanie-novorojdennyh:2023-07-28",
+   "source": {
+    "section": "Изменения массы тела → период транзиторной убыли массы (фаза I)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Изменения массы тела → период транзиторной убыли массы (фаза I)",
+      "text": "У доношенных новорожденных постнатальная потеря веса происходит в течение первых 2-5 дней жизни и не должна превышать 10% массы тела при рождении",
+      "sha256": "ea14a38b2666db2be23657bf0aa3714b0a7b68c13db198c9a6d38d8114b06cf1"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "доношенный (≥37 нед), записаны масса при рождении и масса тела после рождения",
+    "condition": {
+     "all": [
+      {
+       "field": "gestational_age_weeks",
+       "op": "gte",
+       "value": 37
+      },
+      {
+       "field": "birth_weight_g",
+       "op": "present"
+      },
+      {
+       "field": "body_weights_g",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "убыль массы не более 10% массы при рождении",
+    "check": {
+     "field": "weight_loss_max_percent",
+     "op": "lte",
+     "value": 10
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«не должна превышать»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Для ОНМТ/ЭНМТ протокол называет адекватной убыль 7–10% — правило её не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "birth_weight_g",
+     "description": "Масса при рождении",
+     "unit": "г"
+    },
+    {
+     "field": "body_weights_g",
+     "description": "Масса тела после рождения",
+     "unit": "г"
+    },
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    }
+   ],
+   "evidence_level": {
+    "value": "LoE 2+, RG 0",
+    "note": "указан в тексте протокола рядом с цитатой"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "POL-001",
+   "protocol": "policitemiya",
+   "doc_id": "КП-ДЛ:policitemia-novorojdennogo:2017-09-15",
+   "source": {
+    "section": "Диагностика → гематокрит",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Диагностика → гематокрит",
+      "text": "Для выявления полицитемии можно определить капиллярный гематокрит, но необходимо подтвердить венозным гематокритом.",
+      "sha256": "e511495c0d54189a95220811ec69f93486888c0402a97466cfea2b180edd300f"
+     },
+     {
+      "page": null,
+      "section": "Диагностика → гематокрит",
+      "text": "Капиллярный гематокрит >65% Подтвердить венозный гематокрит",
+      "sha256": "16b720716f844a980a7ba8655db6a0e367ef5e779f86875e139332861626dea2"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "капиллярный гематокрит более 65%",
+    "condition": {
+     "field": "hct_capillary_percent",
+     "op": "gt",
+     "value": 65
+    }
+   },
+   "requirement": {
+    "description": "полицитемия подтверждена венозным гематокритом",
+    "check": {
+     "field": "hct_venous_percent",
+     "op": "present"
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«необходимо»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Порог 65% — из алгоритма ведения в том же протоколе (вторая цитата).",
+    "Если венозный гематокрит в записи не найден, правило показывает предварительное отличие — проверьте историю вручную (запись могла быть не распознана)."
+   ],
+   "required_data": [
+    {
+     "field": "hct_capillary_percent",
+     "description": "Капиллярный гематокрит",
+     "unit": "%"
+    },
+    {
+     "field": "hct_venous_percent",
+     "description": "Венозный гематокрит",
+     "unit": "%"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "CDH-001",
+   "protocol": "poroki-razvitiya-diafragmy",
+   "doc_id": "КП-ДЛ:poroki-razvitia-diafragmy-u-novorojdennyh:2025-05-28",
+   "source": {
+    "section": "Тактика в родильном зале",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика в родильном зале",
+      "text": "Тактика в родильном зале: 1. Недопустима ИВЛ лицевой маской и любая респираторная терапия методом CPAP",
+      "sha256": "ce965b211cfdb7bd0316dce3438154858caf5c615e5b0fd77a9bac1ceae9cb45"
+     }
+    ]
+   },
+   "kind": "запрет",
+   "applicability": {
+    "description": "отмечен протокол пороков диафрагмы; записана масса при рождении (запись о рождении есть)",
+    "condition": {
+     "field": "birth_weight_g",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "в родильном зале нет ИВЛ лицевой маской и CPAP",
+    "check": {
+     "field": "dr_mask_or_cpap",
+     "op": "is_false"
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«недопустима»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Если в записи нет ни упоминания маски/CPAP, ни явного «не проводилась», правило показывает «недостаточно данных» — проверьте историю вручную.",
+    "Протокол относится к врождённой диафрагмальной грыже; диагноз правило не проверяет — его подтверждает выбор протокола врачом."
+   ],
+   "required_data": [
+    {
+     "field": "dr_mask_or_cpap",
+     "description": "ИВЛ маской или CPAP в родильном зале",
+     "unit": "да/нет"
     }
    ],
    "evidence_level": {
@@ -902,6 +2862,192 @@
      "field": "volume_bolus_ml_kg",
      "description": "Объём болюса",
      "unit": "мл/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "ROP-001",
+   "protocol": "retinopatiya",
+   "doc_id": "КП-ДЛ:aktivnaa-retinopatia-nedonosennyh:2022-08-05",
+   "source": {
+    "section": "Скрининг → первый скрининговый осмотр",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Скрининг → первый скрининговый осмотр",
+      "text": "Первый скрининговый осмотр глазного дна осуществляется: - на 30-31 неделе ПКВ у недоношенных новорожденных со сроком гестации менее 27 недель; - на 4 неделе постнатального возраста у недоношенных новорожденных со сроком гестации ≥ 27 недель.",
+      "sha256": "e909e69090b73ad4c8366169c9e94f4cccfdc9f2c4a61d2db05abe768adfbf45"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "недоношенный, записаны дата рождения и осмотры глазного дна",
+    "condition": {
+     "all": [
+      {
+       "field": "gestational_age_weeks",
+       "op": "lt",
+       "value": 37
+      },
+      {
+       "field": "rop_exam_dates",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "первый осмотр: срок <27 нед — на 30–31 неделе ПКВ; срок ≥27 нед — на 4-й неделе жизни (21–27 полных суток)",
+    "parts": [
+     {
+      "part_id": "lt27",
+      "description": "срок менее 27 недель — 30–31 неделя ПКВ",
+      "applicability": {
+       "description": "срок гестации менее 27 недель",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "lt",
+        "value": 27
+       }
+      },
+      "check": {
+       "all": [
+        {
+         "field": "rop_first_exam_pma_weeks",
+         "op": "gte",
+         "value": 30
+        },
+        {
+         "field": "rop_first_exam_pma_weeks",
+         "op": "lt",
+         "value": 32
+        }
+       ]
+      }
+     },
+     {
+      "part_id": "ge27",
+      "description": "срок 27 недель и более — 4-я неделя постнатального возраста",
+      "applicability": {
+       "description": "срок гестации 27 недель и более",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "gte",
+        "value": 27
+       }
+      },
+      "check": {
+       "all": [
+        {
+         "field": "rop_first_exam_age_days",
+         "op": "gte",
+         "value": 21
+        },
+        {
+         "field": "rop_first_exam_age_days",
+         "op": "lte",
+         "value": 27
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («осуществляется»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Возраст считается по календарным датам: 4-я неделя жизни — 21–27 полных суток (обе трактовки счёта суток дают одно и то же).",
+    "Кратность повторных осмотров правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    },
+    {
+     "field": "birth_at",
+     "description": "Дата рождения",
+     "unit": "дата"
+    },
+    {
+     "field": "rop_exam_dates",
+     "description": "Даты осмотров глазного дна",
+     "unit": "дата"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "ROP-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "ПКВ считается как срок гестации в целых неделях плюс возраст; дни сверх целых недель срока в записи обычно не указаны — у границы 30/32 недель возможна ошибка до 6 суток."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "LBW-001",
+   "protocol": "uhod-za-malovesnymi",
+   "doc_id": "КП-МВ:uhod-za-malovesnymi-novorojdennymi:2023-01-13",
+   "source": {
+    "section": "Метод кенгуру",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Метод кенгуру",
+      "text": "Если возможно, метод кенгуру должен продолжаться не менее одного часа.",
+      "sha256": "1a49a9c0def2eebd0de2da3ae0d429df3923d8d22d6f988087c261550707ade3"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "записана длительность сеанса метода кенгуру",
+    "condition": {
+     "field": "kmc_sessions_minutes",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "каждый записанный сеанс метода кенгуру не менее 60 минут",
+    "check": {
+     "field": "kmc_session_min_minutes",
+     "op": "gte",
+     "value": 60
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«должен … если возможно»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Оговорка «если возможно»: при отличии проверьте, была ли причина прервать сеанс."
+   ],
+   "required_data": [
+    {
+     "field": "kmc_sessions_minutes",
+     "description": "Длительность сеансов кенгуру",
+     "unit": "мин"
     }
    ],
    "evidence_level": {

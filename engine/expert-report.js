@@ -57,7 +57,8 @@
   const fragmentValid = (text, fr) => !!fr && text.slice(fr.start, fr.end) === fr.text;
 
   /**
-   * buildReport({view, built, journal, documentId, tz, text, realData, sourceWarnings, comments, justifications, generatedAt})
+   * buildReport({view, built, journal, documentId, tz, text, realData, sourceWarnings, comments, justifications, generatedAt, ruleInfo})
+   * ruleInfo: {rule_id: строка} — реквизиты протокола, редакция, оговорки и неясности для правил вне пилота.
    * comments[rule] = {text, by, at}; justifications[rule] = {text, fragment:{text,start,end}|null, by, at}
    */
   /**
@@ -131,7 +132,8 @@ ${rows.join('\n')}</table>`;
         else if (j.fragment) jcell += '<b>Внимание: указанный фрагмент не найден в документе.</b>';
         else jcell += '<b>Внимание: обоснование введено вручную и не связано с документом.</b>';
       }
-      return `<tr><td>${esc(id)}</td><td>${esc(w ? r.label + ' — ' + w.text : r.label)}</td>` +
+      const info = (o.ruleInfo || {})[id];
+      return `<tr><td>${esc(id)}</td><td>${esc(w ? r.label + ' — ' + w.text : r.label)}${info ? `<br><small>${esc(info)}</small>` : ''}</td>` +
         `<td>${c && c.text ? esc(c.text) + `<br><small>${esc(c.by || '')}, ${esc(c.at || '')}</small>` : ''}</td><td>${jcell}</td></tr>`;
     };
     return `<html><head><meta charset="utf-8"><title>ПРЕДВАРИТЕЛЬНО</title></head><body>
@@ -139,7 +141,7 @@ ${rows.join('\n')}</table>`;
 ${warn.map(w => `<p style="color:#a00;font-weight:bold">${esc(w)}</p>`).join('\n')}
 <p>Документ: ${esc(o.documentId)}. ${o.realData ? 'Реальная история (обработана локально; документ содержит сведения о пациенте — не пересылать).' : 'Данные синтетические.'} Часовой пояс организации: ${esc(o.tz)}. Сформировано: ${esc(o.generatedAt)}.</p>
 <p>Статус: ${st.full ? 'решение врача есть по всем извлечённым сведениям; исходный документ прочитан полностью' : st.review_complete ? 'решение врача есть по всем извлечённым сведениям; исходный документ прочитан НЕ полностью' : 'частичная проверка'}. Окончательный вывод программа не формирует.</p>
-${(v.unconnected || []).length ? `<p style="color:#a00;font-weight:bold">Правила по протоколам ${v.unconnected.map(x => '«' + esc(x.label) + '»').join(', ')} ещё не подключены — по ним проверка не выполнялась.</p>` : ''}
+${(v.unconnected || []).length ? `<p style="color:#a00;font-weight:bold">Правила по протоколам ${v.unconnected.map(x => '«' + esc(x.label) + '»').join(', ')} ещё не подключены — по ним проверка не выполнялась.${v.unconnected.filter(x => x.no_rules_reason).map(x => `<br>«${esc(x.label)}»: ${esc(x.no_rules_reason)}.`).join('')}</p>` : ''}
 <p>Активные конфликты протоколов: ${esc((v.active_conflicts || []).join(', ') || 'нет')}.</p>
 <p>Обоснования и комментарии эксперта не меняют результат проверки правил и не считаются клинически подтверждёнными.</p>
 <table border="1" cellpadding="4"><tr><th>Правило</th><th>Результат (предварительно)</th><th>Комментарий эксперта</th><th>Обоснование отклонения</th></tr>

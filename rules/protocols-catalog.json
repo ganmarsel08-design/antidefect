@@ -52,6 +52,7 @@
    "registry_status": "не проверен",
    "edition_note": null,
    "rules_db": "ext",
+   "no_rules_reason": null,
    "prefix": "REA",
    "rules_count": 5
   },
@@ -67,6 +68,7 @@
    "registry_status": "не проверен",
    "edition_note": null,
    "rules_db": "ext",
+   "no_rules_reason": null,
    "prefix": "ASF",
    "rules_count": 5
   },
@@ -82,6 +84,7 @@
    "registry_status": "не проверен",
    "edition_note": "в шапке — протокол медицинской реабилитации 2015 г.; по реанимации есть «Реанимация новорождённых» №180/2023",
    "rules_db": null,
+   "no_rules_reason": "требования по реанимации проверяются по «Реанимации новорождённых» №180/2023 (правила подключены)",
    "prefix": null,
    "rules_count": 0
   },
@@ -97,6 +100,7 @@
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
    "rules_db": null,
+   "no_rules_reason": "лечебная гипотермия проверяется по «Асфиксии при рождении» №180/2023 (ASF-002–005); редакция 2014 г. расходится с ней по целевой температуре — подключение решает врач",
    "prefix": null,
    "rules_count": 0
   },
@@ -112,6 +116,7 @@
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
    "rules_db": null,
+   "no_rules_reason": "требования — к уходу в родильном зале и дома; числовых требований, проверяемых по истории стационара, нет",
    "prefix": null,
    "rules_count": 0
   },
@@ -127,6 +132,7 @@
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
    "rules_db": "pilot",
+   "no_rules_reason": null,
    "prefix": "RDS",
    "rules_count": 10
   },
@@ -141,9 +147,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "BPD",
+   "rules_count": 2
   },
   {
    "id": "vrozhdennaya-pnevmoniya",
@@ -157,6 +164,7 @@
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
    "rules_db": null,
+   "no_rules_reason": "редакция 2014 г.; дозы антибиотиков пересекаются с действующим протоколом «Сепсис» (пилот) — подключение старой редакции решает врач",
    "prefix": null,
    "rules_count": 0
   },
@@ -172,6 +180,7 @@
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
    "rules_db": null,
+   "no_rules_reason": "дозы препаратов — в таблице, вёрстка которой в тексте базы нарушена; подключение после сверки с PDF",
    "prefix": null,
    "rules_count": 0
   },
@@ -186,9 +195,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "JAU",
+   "rules_count": 3
   },
   {
    "id": "gbn",
@@ -201,9 +211,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "GBN",
+   "rules_count": 6
   },
   {
    "id": "ispolzovanie-preparatov-donorskoy-krovi",
@@ -216,9 +227,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "TRF",
+   "rules_count": 2
   },
   {
    "id": "policitemiya",
@@ -231,9 +243,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "POL",
+   "rules_count": 1
   },
   {
    "id": "gemorragicheskaya-bolezn",
@@ -247,6 +260,7 @@
    "registry_status": "не проверен",
    "edition_note": "в реестре есть более новая редакция №262 от 2026-10-02; её текста в базе нет — правила по ней не подключены",
    "rules_db": null,
+   "no_rules_reason": "нужен текст новой редакции №262/2026",
    "prefix": null,
    "rules_count": 0
   },
@@ -262,6 +276,7 @@
    "registry_status": "не проверен",
    "edition_note": null,
    "rules_db": "pilot",
+   "no_rules_reason": null,
    "prefix": "SEP",
    "rules_count": 10
   },
@@ -276,9 +291,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "CMV",
+   "rules_count": 2
   },
   {
    "id": "nek",
@@ -292,6 +308,7 @@
    "registry_status": "не проверен",
    "edition_note": null,
    "rules_db": "pilot",
+   "no_rules_reason": null,
    "prefix": "NEC",
    "rules_count": 10
   },
@@ -307,6 +324,7 @@
    "registry_status": "не проверен",
    "edition_note": "более ранняя редакция; правила НЭК — по №185/2023",
    "rules_db": null,
+   "no_rules_reason": "НЭК проверяется по действующему протоколу №185/2023 (пилот)",
    "prefix": null,
    "rules_count": 0
   },
@@ -321,9 +339,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "ENT",
+   "rules_count": 1
   },
   {
    "id": "parenteralnoe-pitanie",
@@ -336,9 +355,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "PAR",
+   "rules_count": 2
   },
   {
    "id": "gie",
@@ -352,6 +372,7 @@
    "registry_status": "не проверен",
    "edition_note": "в реестре есть более новая редакция №257 от 2026-07-01; её текста в базе нет — правила по ней не подключены",
    "rules_db": null,
+   "no_rules_reason": "нужен текст новой редакции №257/2026",
    "prefix": null,
    "rules_count": 0
   },
@@ -367,6 +388,7 @@
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
    "rules_db": null,
+   "no_rules_reason": "требования — о диспансерном наблюдении после выписки; по истории стационара не проверяются",
    "prefix": null,
    "rules_count": 0
   },
@@ -381,9 +403,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "DFP",
+   "rules_count": 1
   },
   {
    "id": "giperammoniemiya",
@@ -396,9 +419,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "HAM",
+   "rules_count": 1
   },
   {
    "id": "poroki-razvitiya-diafragmy",
@@ -411,9 +435,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "CDH",
+   "rules_count": 1
   },
   {
    "id": "krestcovookopchikovaya-teratoma",
@@ -427,6 +452,7 @@
    "registry_status": "не проверен",
    "edition_note": null,
    "rules_db": null,
+   "no_rules_reason": "обследование и хирургическое лечение без числовых сроков; требований, проверяемых по истории, нет",
    "prefix": null,
    "rules_count": 0
   },
@@ -441,9 +467,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "LBW",
+   "rules_count": 1
   },
   {
    "id": "uhod-za-rebenkom",
@@ -457,6 +484,7 @@
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
    "rules_db": null,
+   "no_rules_reason": "сестринский уход за здоровым ребёнком; требований, проверяемых по истории болезни, нет",
    "prefix": null,
    "rules_count": 0
   },
@@ -471,9 +499,10 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "no_rules_reason": null,
+   "prefix": "ROP",
+   "rules_count": 1
   }
  ]
 }
