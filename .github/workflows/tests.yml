@@ -137,6 +137,7 @@ jobs:
           node engine/test/tools/build-stage7-gold.js --check
           node engine/test/tools/build-expert-data.js --check
           node engine/test/tools/build-standalone.js --check
+          node engine/test/tools/build-share.js --check
 
       - name: Невыполненные проверки
         if: always()
