@@ -27,6 +27,7 @@
     ['bili_hours_after_pt_start', 'phototherapy_started_at', 'bilirubin_measurements'],
     ['bili_hours_after_pt_stop', 'phototherapy_stopped_at', 'bilirubin_measurements'],
     ['bili_hours_after_exchange', 'exchange_transfusion_ended_at', 'bilirubin_measurements'],
+    ['glucose_first_minutes_after_birth', 'birth_at', 'glucose_measurements', 60e3],
   ];
   INTERVALS.push(['exchange_duration_h', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 3600e3]);
   INTERVALS.push(['rbc_transfusion_duration_h', 'rbc_transfusion_started_at', 'rbc_transfusion_ended_at', 3600e3]);
@@ -55,7 +56,7 @@
       if (hs && ho && round(data[other] * k, 6) !== round(data[same], 6)) { reasons[f] = `доза записана в двух единицах с разными значениями (${same}, ${other}) — значение не вычисляется`; continue; }
       if (hs) data[f] = data[same]; else if (ho) data[f] = round(data[other] * k, 6);
     }
-    for (const [f, ev, list] of FIRST_AFTER) {
+    for (const [f, ev, list, unit = 3600e3] of FIRST_AFTER) {
       if (!(ev in data) || !Array.isArray(data[list])) continue;
       const te = ts(data[ev]);
       if (isNaN(te)) { reasons[f] = 'неполная отметка времени события — интервал не вычисляется'; continue; }
@@ -64,7 +65,7 @@
       // неполная отметка у одного из измерений: первое «после» могло быть именно оно — интервал не вычисляется
       if (bad.length) { reasons[f] = 'у части измерений неполная отметка времени — интервал не вычисляется'; continue; }
       if (!after.length) { reasons[f] = `нет измерений после ${ev}`; continue; }
-      data[f] = round((after[0] - te) / 3600e3, 2);
+      data[f] = round((after[0] - te) / unit, 2);
     }
     for (const [f, list] of LIST_MAX) {
       if (!(list in data)) continue;

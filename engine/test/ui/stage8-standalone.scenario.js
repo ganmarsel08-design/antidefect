@@ -131,6 +131,23 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     const dl = await d2.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
     step('СИН-БЛД-01: отмечены «БЛД» и «Ретинопатия»; BPD-001, BPD-002, ROP-001 — соответствие; ошибок нет',
       (await d2.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'БЛД|Ретинопатия' && ['BPD-001', 'BPD-002', 'ROP-001'].every(r => dl[r] === 'соответствие') && d2.errs.length === 0);
+    // 04.12: «ЦМВ» и «Диабетическая фетопатия» (№27/2017): СИН-ЦМВ-01 — измерения глюкозы подтверждаются по элементам;
+    // CMV-001, CMV-002, DFP-001 «соответствие»
+    const c2 = await open('antidefect-expert.html');
+    await c2.p.selectOption('#sample', 'СИН-ЦМВ-01'); await c2.p.check('#synth'); await c2.p.click('#go');
+    for (let k = 0; k < 40; k++) {
+      for (const q of await c2.p.$$eval('button[data-bulk]', bs => bs.filter(b => !b.disabled).map(b => b.dataset.bulk))) await c2.p.click(`button[data-bulk="${q}"]`);
+      const id = await c2.p.evaluate(() => { const tr = [...document.querySelectorAll('tr[data-c]')].find(t => t.querySelector('.st').textContent === 'не подтверждено'); return tr ? tr.dataset.c : null; });
+      if (!id) break;
+      const R = `tr[data-c="${id}"]`;
+      if (await c2.p.$(R + ' [data-time-event]')) { await c2.p.check(R + ' [data-time-event]'); await c2.p.fill(R + ' [data-time-reason]', 'время события указано в записи (сценарий)'); }
+      for (const e of await c2.p.$$eval(R + ' [data-time-elem]', xs => xs.map(x => x.dataset.timeElem))) { const i = e.split(':')[1]; await c2.p.check(`${R} [data-time-elem$=":${i}"]`); await c2.p.fill(`${R} [data-time-elem-reason$=":${i}"]`, 'время забора указано в записи (сценарий)'); }
+      await c2.p.click(R + ' button[data-act="ok"]');
+    }
+    await c2.p.click('#fin'); await c2.p.click('nav button[data-s="3"]');
+    const cl = await c2.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
+    step('СИН-ЦМВ-01: отмечены «ЦМВ» и «Диабетическая фетопатия»; CMV-001, CMV-002, DFP-001 — соответствие; ошибок нет',
+      (await c2.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'Диабетическая фетопатия|ЦМВ' && ['CMV-001', 'CMV-002', 'DFP-001'].every(r => cl[r] === 'соответствие') && c2.errs.length === 0);
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

@@ -62,6 +62,38 @@
    },
    "registry_status": "не проверен"
   },
+  "cmv": {
+   "protocol_id": "cmv",
+   "doc_id": "КП-ДЛ:vrojdennaa-i-perinatal-naa-citomegalovirusnaa-infekcia:2023-07-28",
+   "title": "Врожденная и перинатальная цитомегаловирусная инфекция",
+   "edition": {
+    "approval_no": "185",
+    "approval_date": "2023-07-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "d768b76a3ac0da93f7a0efda5ad214c61478d898a24f80906546b12f627eec24",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "diabeticheskaya-fetopatiya": {
+   "protocol_id": "diabeticheskaya-fetopatiya",
+   "doc_id": "КП-ДЛ:diabeticeskaa-fetopatia:2017-09-15",
+   "title": "Диабетическая фетопатия",
+   "edition": {
+    "approval_no": "27",
+    "approval_date": "2017-09-15",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "c6dee15866a3fa2f3638317ed6debc1523b7eb11a181294a2060dc8460da839e",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
   "enteralnoe-pitanie": {
    "protocol_id": "enteralnoe-pitanie",
    "doc_id": "КП-МВ:enteral-noe-pitanie-donosennyh-i-nedonosennyh-detej:2023-01-13",
@@ -273,6 +305,35 @@
    "description": "Кофеина цитрат, поддерживающая доза",
    "unit": "мг/кг",
    "type": "number",
+   "since": "ext-0.1"
+  },
+  "ganciclovir_dose_mg_kg": {
+   "description": "Ганцикловир в/в, разовая доза",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "valganciclovir_dose_mg_kg": {
+   "description": "Валганцикловир внутрь, разовая доза",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "glucose_measurements": {
+   "description": "Измерения глюкозы крови: время и значение",
+   "unit": "ммоль/л",
+   "type": "list",
+   "record_format": "{at, mmol}",
+   "since": "ext-0.1"
+  },
+  "glucose_first_minutes_after_birth": {
+   "description": "Минут от рождения до первого измерения глюкозы (вычисляется)",
+   "unit": "мин",
+   "type": "derived",
+   "derived_from": [
+    "birth_at",
+    "glucose_measurements"
+   ],
    "since": "ext-0.1"
   },
   "fortifier_start_volume_ml_kg": {
@@ -991,6 +1052,197 @@
     "note": "в тексте рекомендации уровень доказательности не указан"
    },
    "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "CMV-001",
+   "protocol": "cmv",
+   "doc_id": "КП-ДЛ:vrojdennaa-i-perinatal-naa-citomegalovirusnaa-infekcia:2023-07-28",
+   "source": {
+    "section": "Медикаментозное лечение → ганцикловир",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение → ганцикловир",
+      "text": "Ганцикловир назначается в разовой дозе 6 мг/кг 2 раза в сутки путем внутривенной инфузии (длительность применения желательно не более 21 дня)",
+      "sha256": "21fb9d60946214b7812cc8e30909415e6a0ec54cd0da95e1f6c8cbe682414df6"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "назначен ганцикловир (записана разовая доза)",
+    "condition": {
+     "field": "ganciclovir_dose_mg_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "разовая доза ганцикловира 6 мг/кг",
+    "check": {
+     "field": "ganciclovir_dose_mg_kg",
+     "op": "eq",
+     "value": 6
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова («назначается»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Кратность (2 раза в сутки) и длительность (желательно не более 21 дня) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "ganciclovir_dose_mg_kg",
+     "description": "Ганцикловир, разовая доза",
+     "unit": "мг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "CMV-002",
+   "protocol": "cmv",
+   "doc_id": "КП-ДЛ:vrojdennaa-i-perinatal-naa-citomegalovirusnaa-infekcia:2023-07-28",
+   "source": {
+    "section": "Медикаментозное лечение → валганцикловир",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение → валганцикловир",
+      "text": "с последующим переходом на валганцикловир в разовой дозе 16 мг/кг 2 раза в сутки перорально.",
+      "sha256": "528ba446821ecd102d897a8595f95e77f0d351b52288e4775da773ac873d2adc"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "назначен валганцикловир (записана разовая доза)",
+    "condition": {
+     "field": "valganciclovir_dose_mg_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "разовая доза валганцикловира 16 мг/кг",
+    "check": {
+     "field": "valganciclovir_dose_mg_kg",
+     "op": "eq",
+     "value": 16
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "схема дозирования без модального слова",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Условие перехода (около 50% энтерального питания) и длительность курса правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "valganciclovir_dose_mg_kg",
+     "description": "Валганцикловир, разовая доза",
+     "unit": "мг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "DFP-001",
+   "protocol": "diabeticheskaya-fetopatiya",
+   "doc_id": "КП-ДЛ:diabeticeskaa-fetopatia:2017-09-15",
+   "source": {
+    "section": "Диагностика → биохимический анализ крови",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Диагностика → биохимический анализ крови",
+      "text": "Определение уровень глюкозы в крови через 30-60 минут после рождения и в течение первых 3-х суток – через каждые 3-4 часа, далее до 6 дня 1 раз в день перед кормлением.",
+      "sha256": "99a787093394315679dfbe62d870467a2c30491450bc7774d772f31be98a83e1"
+     },
+     {
+      "page": null,
+      "section": "Диагностика → биохимический анализ крови",
+      "text": "Измерьте уровень глюкозы в крови (УГК) через 30-60 минут после рождения.",
+      "sha256": "9ef7b71a9b26e28f56d63f11520d1b5a1b4aa82eafbdc7fd34afdccd3c4a6202"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "отмечен протокол диабетической фетопатии; записано время рождения",
+    "condition": {
+     "field": "birth_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "первое измерение глюкозы через 30–60 минут после рождения",
+    "check": {
+     "all": [
+      {
+       "field": "glucose_first_minutes_after_birth",
+       "op": "gte",
+       "value": 30
+      },
+      {
+       "field": "glucose_first_minutes_after_birth",
+       "op": "lte",
+       "value": 60
+      }
+     ]
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«NB!», повелительная форма в алгоритме",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Кратность измерений (каждые 3–4 часа первые 3 суток, далее 1 раз в день) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "birth_at",
+     "description": "Дата и время рождения",
+     "unit": "дата-время"
+    },
+    {
+     "field": "glucose_measurements",
+     "description": "Измерения глюкозы со временем",
+     "unit": "ммоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "DFP-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Измерение раньше 30 минут правило считает отличием (буквальное «через 30–60 минут»). Нужна трактовка врача."
+    }
+   ],
    "notes": null,
    "protocol_conflicts": [],
    "status": "кандидат, ожидает экспертного подтверждения",
