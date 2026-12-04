@@ -14,7 +14,9 @@ const data = {
   expert_decisions: rd('rules/expert-decisions.json'),
   ext_rules: rd('rules/ext-rules.json'),
   catalog: rd('rules/protocols-catalog.json'),
+  // примеры этапа 9 (протоколы вне пилота): engine/test/fixtures/stage9/samples.json — id, отмечаемые протоколы, файл текста
   samples: EX.histories.map(h => ({ id: h.id, protocol: h.protocol, text: h.text })),
+  samples_ext: rd('engine/test/fixtures/stage9/samples.json').map(s => ({ id: s.id, protocol: s.protocols[0], protocols: s.protocols, text: fs.readFileSync(path.join(ROOT, 'engine/test/fixtures/stage9', s.file), 'utf8') })),
 };
 const out = '/* Сгенерировано engine/test/tools/build-expert-data.js — не редактировать вручную. Только синтетические данные. */\n' +
   'window.ANTIDEFECT_DATA = ' + JSON.stringify(data) + ';\n';

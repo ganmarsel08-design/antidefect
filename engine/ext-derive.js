@@ -1,0 +1,46 @@
+/*
+ * Антидефект — вычисляемые поля для правил вне пилота (rules/ext-rules.json).
+ * engine/derive.js заморожен (тест stage7-gold), поэтому интервалы новых правил считаются здесь, до вызова движка
+ * с базой вне пилота. Правила те же, что в derive.js: только полные отметки «дата, время, часовой пояс»;
+ * неполная отметка или обратный порядок — значение не вычисляется (причина в reasons); введённое вручную значение
+ * вычисляемого поля игнорируется.
+ * Пересчёт единиц только точный и названный в словаре поля: мг ↔ мкг (×1000).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AntidefectExtDerive = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const FULL = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::\d\d)?(Z|[+-]\d\d:\d\d)$/;
+  const ts = v => (typeof v === 'string' && FULL.test(v) ? Date.parse(v) : NaN);
+  const INTERVALS = [
+    ['cord_gas_minutes_after_birth', 'birth_at', 'cord_blood_gas_at', 60e3],
+    ['hypothermia_start_hours_after_birth', 'birth_at', 'hypothermia_started_at', 3600e3],
+    ['hypothermia_hours_before_rewarming', 'hypothermia_started_at', 'rewarming_started_at', 3600e3],
+  ];
+  const UNITS = [
+    ['epinephrine_iv_mcg_kg_for_check', 'epinephrine_iv_dose_mcg_kg', 'epinephrine_iv_dose_mg_kg', 1000],
+    ['epinephrine_et_mg_kg_for_check', 'epinephrine_et_dose_mg_kg', 'epinephrine_et_dose_mcg_kg', 1 / 1000],
+  ];
+  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0])));
+  const round = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
+
+  function derive(input) {
+    const data = Object.assign({}, input || {}), reasons = {}, ignored = [];
+    for (const f of DERIVED_FIELDS) if (f in data) { ignored.push(f); delete data[f]; }
+    for (const [f, a, b, unit] of INTERVALS) {
+      if (!(a in data) || !(b in data)) continue;
+      const ta = ts(data[a]), tb = ts(data[b]);
+      if (isNaN(ta) || isNaN(tb)) { reasons[f] = 'неполная отметка времени (нужны дата, время и часовой пояс) — интервал не вычисляется'; continue; }
+      if (tb < ta) { reasons[f] = `противоречивая хронология: ${b} раньше ${a} — интервал не вычисляется`; continue; }
+      data[f] = round((tb - ta) / unit, 2);
+    }
+    for (const [f, same, other, k] of UNITS) {
+      const hs = typeof data[same] === 'number', ho = typeof data[other] === 'number';
+      if (hs && ho && round(data[other] * k, 6) !== round(data[same], 6)) { reasons[f] = `доза записана в двух единицах с разными значениями (${same}, ${other}) — значение не вычисляется`; continue; }
+      if (hs) data[f] = data[same]; else if (ho) data[f] = round(data[other] * k, 6);
+    }
+    return { data, reasons, ignored };
+  }
+  return Object.freeze({ VERSION: 'ext-0.1', DERIVED_FIELDS, derive });
+}));

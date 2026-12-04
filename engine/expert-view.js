@@ -64,7 +64,12 @@
     const o = env.RulesEngine.evaluate(env.db, built.case, { expert_decisions: env.expertDecisions });
     if (o.final_conclusion !== null && o.final_conclusion !== undefined) throw new Error('движок вернул окончательный вывод — недопустимо на этапе 7');
     // правила протоколов вне пилота — отдельная база (rules/ext-rules.json), тот же движок; пилотная база не меняется
-    const x = env.extDb && env.extDb.rules.length ? env.RulesEngine.evaluate(env.extDb, built.case, {}) : null;
+    // вычисляемые поля этих правил — engine/ext-derive.js (derive.js заморожен); исходные данные случая не меняются
+    // правила вне пилота — только по отмеченным протоколам: их сведения извлекаются только для отмеченных протоколов,
+    // поэтому по остальным правила дали бы лишь «применимость не установлена» (и меняли бы число скрытых правил пилота)
+    const extIds = env.catalog && env.extDb ? (protocols || []).map(v => env.catalog.protocols.find(p => p.value === v)).filter(p => p && p.rules_db === 'ext').map(p => p.id) : [];
+    const xd = extIds.length && env.ExtDerive ? env.ExtDerive.derive(data) : null;
+    const x = extIds.length ? env.RulesEngine.evaluate(env.extDb, xd ? Object.assign({}, built.case, { data: xd.data }) : built.case, { protocols: extIds }) : null;
     if (x && x.final_conclusion !== null && x.final_conclusion !== undefined) throw new Error('движок вернул окончательный вывод — недопустимо');
     const pref = prefixes(env.catalog);
     const own = (protocols || []).map(p => pref[p]).filter(Boolean);
@@ -81,6 +86,7 @@
       final_conclusion: null,
       active_conflicts: (o.conflicts || []).concat(x ? x.conflicts || [] : []).map(c => c.id || c),
       unconnected: unconnected(env.catalog, protocols),
+      ext_derived_reasons: xd ? xd.reasons : {},
       rules, shown, hidden, counts,
       ui_warnings: uiWarnings(o.results, data, env.Derive),
       completeness: built.completeness,
