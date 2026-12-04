@@ -116,6 +116,21 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     const kl = await k2.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
     step('СИН-КРВ-01: отмечены «Препараты крови» и «Полицитемия»; TRF-001, TRF-002, POL-001 — соответствие; ошибок нет',
       (await k2.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'Полицитемия|Препараты крови' && ['TRF-001', 'TRF-002', 'POL-001'].every(r => kl[r] === 'соответствие') && k2.errs.length === 0);
+    // 04.12: «БЛД» (№210/2024) и «Ретинопатия» (№166/2022): СИН-БЛД-01 — BPD-001, BPD-002, ROP-001 «соответствие»
+    const d2 = await open('antidefect-expert.html');
+    await d2.p.selectOption('#sample', 'СИН-БЛД-01'); await d2.p.check('#synth'); await d2.p.click('#go');
+    for (let k = 0; k < 40; k++) {
+      for (const q of await d2.p.$$eval('button[data-bulk]', bs => bs.filter(b => !b.disabled).map(b => b.dataset.bulk))) await d2.p.click(`button[data-bulk="${q}"]`);
+      const id = await d2.p.evaluate(() => { const tr = [...document.querySelectorAll('tr[data-c]')].find(t => t.querySelector('.st').textContent === 'не подтверждено'); return tr ? tr.dataset.c : null; });
+      if (!id) break;
+      const R = `tr[data-c="${id}"]`;
+      if (await d2.p.$(R + ' [data-time-event]')) { await d2.p.check(R + ' [data-time-event]'); await d2.p.fill(R + ' [data-time-reason]', 'время события указано в записи (сценарий)'); }
+      await d2.p.click(R + ' button[data-act="ok"]');
+    }
+    await d2.p.click('#fin'); await d2.p.click('nav button[data-s="3"]');
+    const dl = await d2.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
+    step('СИН-БЛД-01: отмечены «БЛД» и «Ретинопатия»; BPD-001, BPD-002, ROP-001 — соответствие; ошибок нет',
+      (await d2.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'БЛД|Ретинопатия' && ['BPD-001', 'BPD-002', 'ROP-001'].every(r => dl[r] === 'соответствие') && d2.errs.length === 0);
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

@@ -34,7 +34,9 @@
   const LIST_MAX = [['amino_acids_max_g_kg_day', 'parenteral_amino_acids_g_kg_day']];
   // наибольшая убыль массы от массы при рождении, %: [поле, масса при рождении, список масс]
   const LOSS = [['weight_loss_max_percent', 'birth_weight_g', 'body_weights_g']];
-  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0]), FIRST_AFTER.map(x => x[0]), LIST_MAX.map(x => x[0]), LOSS.map(x => x[0])));
+  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0]), FIRST_AFTER.map(x => x[0]), LIST_MAX.map(x => x[0]), LOSS.map(x => x[0]), ['rop_first_exam_age_days', 'rop_first_exam_pma_weeks']));
+  // календарная дата (местная часть отметки «ГГГГ-ММ-ДД[Тчч:мм±чч:мм]») → номер суток; без даты — NaN
+  const day = v => { const m = typeof v === 'string' && /^(\d{4})-(\d\d)-(\d\d)(?:T|$)/.exec(v); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; };
   const nums = l => (Array.isArray(l) && l.length && l.every(x => typeof x === 'number' && isFinite(x)) ? l : null);
   const round = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -75,6 +77,16 @@
       const l = nums(data[list]);
       if (!l || !(typeof data[bw] === 'number' && data[bw] > 0)) { reasons[f] = 'масса при рождении или масса после рождения не числа — убыль не вычисляется'; continue; }
       data[f] = round(Math.max(0, ...l.map(w => (data[bw] - w) / data[bw] * 100)), 1);
+    }
+    // первый осмотр глазного дна: возраст в полных сутках по календарным датам и ПКВ (срок + возраст)
+    if ('birth_at' in data && Array.isArray(data.rop_exam_dates) && data.rop_exam_dates.length) {
+      const b = day(data.birth_at), ds = data.rop_exam_dates.map(day);
+      if (isNaN(b) || ds.some(isNaN)) reasons.rop_first_exam_age_days = 'дата рождения или осмотра не распознана — возраст не вычисляется';
+      else if (Math.min(...ds) < b) reasons.rop_first_exam_age_days = 'осмотр раньше даты рождения — возраст не вычисляется';
+      else {
+        data.rop_first_exam_age_days = Math.min(...ds) - b;
+        if (typeof data.gestational_age_weeks === 'number') data.rop_first_exam_pma_weeks = round(data.gestational_age_weeks + data.rop_first_exam_age_days / 7, 2);
+      }
     }
     return { data, reasons, ignored };
   }
