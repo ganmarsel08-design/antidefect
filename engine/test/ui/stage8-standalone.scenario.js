@@ -168,6 +168,16 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     // 04.12: «Гипераммониемия» (№220/2024), «Уход за маловесными» (№177/2023), «Пороки диафрагмы» (№231/2025)
     step('СИН-ГАМ-01: HAM-001, LBW-001 — соответствие; ошибок нет', await e2e('СИН-ГАМ-01', 'Гипераммониемия|Уход за маловесными', ['HAM-001', 'LBW-001']));
     step('СИН-ДГ-01: CDH-001 — соответствие (явно «без масочной вентиляции и CPAP»); ошибок нет', await e2e('СИН-ДГ-01', 'Пороки диафрагмы', ['CDH-001']));
+    // 04.12: карточка правила вне пилота — реквизиты протокола, редакция, оговорки и неясности; у пилотных карточек их нет
+    {
+      const x = await open('antidefect-expert.html');
+      await x.p.selectOption('#sample', 'СИН-КРВ-01'); await x.p.check('#synth'); await x.p.check('.prot[value="Сепсис"]'); await x.p.click('#go');
+      await x.p.click('nav button[data-s="3"]'); await x.p.check('#showhidden');
+      const info = await x.p.$$eval('[data-prot-info]', xs => Object.fromEntries(xs.map(y => [y.dataset.protInfo, y.textContent])));
+      const pilot = await x.p.$$eval('.card[data-rule^="SEP-"] [data-prot-info]', xs => xs.length);
+      step('карточка вне пилота: «Полицитемия — протокол №27 от 15.09.2017 · редакция: до 2018», оговорки; у пилотных — нет',
+        /Полицитемия — протокол №27 от 15\.09\.2017 · редакция: редакция до 2018/.test(info['POL-001'] || '') && /Оговорка:/.test(info['POL-001'] || '') && pilot === 0 && x.errs.length === 0);
+    }
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

@@ -57,7 +57,8 @@
   const fragmentValid = (text, fr) => !!fr && text.slice(fr.start, fr.end) === fr.text;
 
   /**
-   * buildReport({view, built, journal, documentId, tz, text, realData, sourceWarnings, comments, justifications, generatedAt})
+   * buildReport({view, built, journal, documentId, tz, text, realData, sourceWarnings, comments, justifications, generatedAt, ruleInfo})
+   * ruleInfo: {rule_id: строка} — реквизиты протокола, редакция, оговорки и неясности для правил вне пилота.
    * comments[rule] = {text, by, at}; justifications[rule] = {text, fragment:{text,start,end}|null, by, at}
    */
   /**
@@ -131,7 +132,8 @@ ${rows.join('\n')}</table>`;
         else if (j.fragment) jcell += '<b>Внимание: указанный фрагмент не найден в документе.</b>';
         else jcell += '<b>Внимание: обоснование введено вручную и не связано с документом.</b>';
       }
-      return `<tr><td>${esc(id)}</td><td>${esc(w ? r.label + ' — ' + w.text : r.label)}</td>` +
+      const info = (o.ruleInfo || {})[id];
+      return `<tr><td>${esc(id)}</td><td>${esc(w ? r.label + ' — ' + w.text : r.label)}${info ? `<br><small>${esc(info)}</small>` : ''}</td>` +
         `<td>${c && c.text ? esc(c.text) + `<br><small>${esc(c.by || '')}, ${esc(c.at || '')}</small>` : ''}</td><td>${jcell}</td></tr>`;
     };
     return `<html><head><meta charset="utf-8"><title>ПРЕДВАРИТЕЛЬНО</title></head><body>

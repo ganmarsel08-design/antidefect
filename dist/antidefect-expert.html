@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Сетевые запросы запрещены: текст истории никуда не передаётся. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rMfkFFWoB2W1/Zx+4bgHim0WC7vKRVrq6FTeZclH1Z4=' 'sha256-T+4/2oxaoShLt+JtbkoIbQfNKPcIxq0RZIoBVv4hU7s=' 'sha256-DOwFXkKS3nTt0s+BIIyj2MeHsZ+CLg2ClUxgjMyYzTE=' 'sha256-OxCYsjjNtNZvkMM2wqwdEQ3pak7uG9g+kpUdsROseU8=' 'sha256-fr/UvxcccfFL6imoBazEFVks6d2Vcn9SB1F3NO7LrrA=' 'sha256-d8cjXCFCiaNbbZjRPx4FisbVQcxEA6uzH1c483JodT0=' 'sha256-j0Q1JXlTgC9jsX8HxRihrkA6evhQKLeK8zbkNXMcloQ=' 'sha256-90EQHA8WDyxvxCO3m+aAYVI33MRD/ojRuhDny2eGzpc=' 'sha256-nsD+iULaTrH7kd0sVG3JDA4xTTl/1K7yjQru8qW7HEs=' 'sha256-P/NvF2YlRhI3ZM39dEiLw90gK4nXlis1oLBHgRY1GAE=' 'sha256-fvf21ur+C9kH9IT2JBac9b8AQrRtQwbQUVEv809hZlw=' 'sha256-mG+/+6prNxHzeZv7VzsgE2Z+BAwTkoyG77zMX6hqErQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rMfkFFWoB2W1/Zx+4bgHim0WC7vKRVrq6FTeZclH1Z4=' 'sha256-T+4/2oxaoShLt+JtbkoIbQfNKPcIxq0RZIoBVv4hU7s=' 'sha256-DOwFXkKS3nTt0s+BIIyj2MeHsZ+CLg2ClUxgjMyYzTE=' 'sha256-OxCYsjjNtNZvkMM2wqwdEQ3pak7uG9g+kpUdsROseU8=' 'sha256-fr/UvxcccfFL6imoBazEFVks6d2Vcn9SB1F3NO7LrrA=' 'sha256-d8cjXCFCiaNbbZjRPx4FisbVQcxEA6uzH1c483JodT0=' 'sha256-j0Q1JXlTgC9jsX8HxRihrkA6evhQKLeK8zbkNXMcloQ=' 'sha256-90EQHA8WDyxvxCO3m+aAYVI33MRD/ojRuhDny2eGzpc=' 'sha256-MdhTrgV980MkEY256pfEn6+hI2F5aN6MN2hKfx4Nlmc=' 'sha256-4IVC7zRkl89k3fafwM1jZWj+sNfA+12jxCzy8DoDnhw=' 'sha256-fvf21ur+C9kH9IT2JBac9b8AQrRtQwbQUVEv809hZlw=' 'sha256-Ebo8yoQ8kfLdjztP+GuMB4ibiDVjiQH1WU2TUyyah6g='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Антидефект — экспертиза истории (пилот, этап 7)</title>
 <style>
 body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f5f2;color:#1d2321}
@@ -3150,6 +3150,26 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       .map(p => ({ value: p.value, label: p.label, edition_note: p.edition_note }));
   }
 
+  /** Сведения карточки правила вне пилота: реквизиты протокола, пометка о редакции, оговорки и неясности из определения
+   *  правила. Для пилотных правил — null (их карточки не меняются). */
+  function extInfo(catalog, rule) {
+    const p = catalog && rule && catalog.protocols.find(x => x.id === rule.protocol && x.rules_db === 'ext');
+    if (!p) return null;
+    const d = p.approval && p.approval.date ? p.approval.date.split('-').reverse().join('.') : '';
+    return {
+      protocol: `${p.label}${p.approval && p.approval.no ? ` — протокол №${p.approval.no}` : ''}${d ? ` от ${d}` : ''}`,
+      edition: p.edition_note || null,
+      caveats: rule.exceptions_and_caveats || [],
+      ambiguities: (rule.ambiguities || []).map(a => a.text),
+    };
+  }
+  /** Одна строка для выгрузки: «Протокол …; редакция …; оговорки: …; неясности (решает врач): …». */
+  function extInfoText(info) {
+    if (!info) return '';
+    return [info.protocol, info.edition ? `редакция: ${info.edition}` : null, info.caveats.length ? `оговорки: ${info.caveats.join(' ')}` : null,
+      info.ambiguities.length ? `неясности (решает врач): ${info.ambiguities.join(' ')}` : null].filter(Boolean).join('; ');
+  }
+
   const SEP006_NO_AGE = 'Соответствует проверенному фрагменту текста. Возрастная таблица не проверена: отсутствует постнатальный возраст.';
 
   function uiWarnings(results, data, Derive) {
@@ -3225,7 +3245,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return out;
   }
 
-  return { view, prefixes, unconnected, timelineAlternatives, label, SEP006_NO_AGE, OBS };
+  return { view, prefixes, unconnected, extInfo, extInfoText, timelineAlternatives, label, SEP006_NO_AGE, OBS };
 }));
 </script>
 <script>/*
@@ -3287,7 +3307,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const fragmentValid = (text, fr) => !!fr && text.slice(fr.start, fr.end) === fr.text;
 
   /**
-   * buildReport({view, built, journal, documentId, tz, text, realData, sourceWarnings, comments, justifications, generatedAt})
+   * buildReport({view, built, journal, documentId, tz, text, realData, sourceWarnings, comments, justifications, generatedAt, ruleInfo})
+   * ruleInfo: {rule_id: строка} — реквизиты протокола, редакция, оговорки и неясности для правил вне пилота.
    * comments[rule] = {text, by, at}; justifications[rule] = {text, fragment:{text,start,end}|null, by, at}
    */
   /**
@@ -3361,7 +3382,8 @@ ${rows.join('\n')}</table>`;
         else if (j.fragment) jcell += '<b>Внимание: указанный фрагмент не найден в документе.</b>';
         else jcell += '<b>Внимание: обоснование введено вручную и не связано с документом.</b>';
       }
-      return `<tr><td>${esc(id)}</td><td>${esc(w ? r.label + ' — ' + w.text : r.label)}</td>` +
+      const info = (o.ruleInfo || {})[id];
+      return `<tr><td>${esc(id)}</td><td>${esc(w ? r.label + ' — ' + w.text : r.label)}${info ? `<br><small>${esc(info)}</small>` : ''}</td>` +
         `<td>${c && c.text ? esc(c.text) + `<br><small>${esc(c.by || '')}, ${esc(c.at || '')}</small>` : ''}</td><td>${jcell}</td></tr>`;
     };
     return `<html><head><meta charset="utf-8"><title>ПРЕДВАРИТЕЛЬНО</title></head><body>
@@ -3704,6 +3726,9 @@ window.ANTIDEFECT_DATA = {"generated_from":["rules/pilot-rules.json","rules/expe
           h('span', { class: 'pill ' + cls, 'data-label': r.label }, (w ? 'соответствует проверенному фрагменту' : r.label) + ' · предварительно'),
           v.partial ? h('span', { class: 'pill nd' }, 'данные не полностью подтверждены') : null),
         h('div', null, R.requirement.description),
+        (X => X ? h('div', { class: 'q', 'data-prot-info': r.rule_id }, `${X.protocol}` + (X.edition ? ` · редакция: ${X.edition}` : ''),
+          X.caveats.map(c => h('div', { class: 'muted', 'data-caveat': r.rule_id }, 'Оговорка: ' + c)),
+          X.ambiguities.map(c => h('div', { class: 'cf', 'data-amb': r.rule_id }, 'Неясность (решает врач): ' + c))) : null)(V.extInfo(CAT, R)),
         h('div', { class: 'q' }, `Протокол: «${q.text || ''}»` + (q.page ? ` (стр. ${q.page})` : '')),
         dataUsed.length ? h('div', { class: 'q' }, 'Данные истории: ', dataUsed.map(f => h('span', { class: 'frag', title: used[f].fragment || 'внесено врачом' }, `${f} = ${fmt(b.case.data[f])}` + (used[f].fragment ? ` («${used[f].fragment}»)` : ' (внесено врачом)') + '; '))) : null,
         r.parts.length ? h('div', null, r.parts.map(p => h('span', { class: 'pill ' + (CLS[p.label] || '') }, `${p.part_id}: ${p.label}`))) : null,
@@ -3752,7 +3777,7 @@ window.ANTIDEFECT_DATA = {"generated_from":["rules/pilot-rules.json","rules/expe
     const b = CB.build(S.session);
     const e = RP.exportState(b, S.lastFp, !!S.lastView, CB.fingerprint);
     if (!e.allowed) { updateExport(); return; } // устаревший или неполный результат не выгружается
-    const html = RP.buildReport({ view: S.lastView, built: b, journal: S.session.journal, documentId: S.session.document_id, tz: S.session.tz, text: S.text, realData: S.real,
+    const html = RP.buildReport({ view: S.lastView, built: b, journal: S.session.journal, documentId: S.session.document_id, tz: S.session.tz, text: S.text, realData: S.real, ruleInfo: Object.fromEntries(Object.keys(RULE).map(id => [id, V.extInfoText(V.extInfo(CAT, RULE[id]))]).filter(x => x[1])),
       sourceWarnings: b.completeness.source_warnings, comments: S.comments, justifications: S.justif, generatedAt: new Date().toISOString() });
     // data:-ссылка; имя файла только латиницей: кириллица в имени файла может сбросить его в «download»
     const a = h('a', { href: 'data:application/msword;charset=utf-8,' + encodeURIComponent('\ufeff' + html), download: 'antidefect-PREDVARITELNO-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.doc' });

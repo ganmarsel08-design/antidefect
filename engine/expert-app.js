@@ -317,6 +317,9 @@
           h('span', { class: 'pill ' + cls, 'data-label': r.label }, (w ? 'соответствует проверенному фрагменту' : r.label) + ' · предварительно'),
           v.partial ? h('span', { class: 'pill nd' }, 'данные не полностью подтверждены') : null),
         h('div', null, R.requirement.description),
+        (X => X ? h('div', { class: 'q', 'data-prot-info': r.rule_id }, `${X.protocol}` + (X.edition ? ` · редакция: ${X.edition}` : ''),
+          X.caveats.map(c => h('div', { class: 'muted', 'data-caveat': r.rule_id }, 'Оговорка: ' + c)),
+          X.ambiguities.map(c => h('div', { class: 'cf', 'data-amb': r.rule_id }, 'Неясность (решает врач): ' + c))) : null)(V.extInfo(CAT, R)),
         h('div', { class: 'q' }, `Протокол: «${q.text || ''}»` + (q.page ? ` (стр. ${q.page})` : '')),
         dataUsed.length ? h('div', { class: 'q' }, 'Данные истории: ', dataUsed.map(f => h('span', { class: 'frag', title: used[f].fragment || 'внесено врачом' }, `${f} = ${fmt(b.case.data[f])}` + (used[f].fragment ? ` («${used[f].fragment}»)` : ' (внесено врачом)') + '; '))) : null,
         r.parts.length ? h('div', null, r.parts.map(p => h('span', { class: 'pill ' + (CLS[p.label] || '') }, `${p.part_id}: ${p.label}`))) : null,
@@ -365,7 +368,7 @@
     const b = CB.build(S.session);
     const e = RP.exportState(b, S.lastFp, !!S.lastView, CB.fingerprint);
     if (!e.allowed) { updateExport(); return; } // устаревший или неполный результат не выгружается
-    const html = RP.buildReport({ view: S.lastView, built: b, journal: S.session.journal, documentId: S.session.document_id, tz: S.session.tz, text: S.text, realData: S.real,
+    const html = RP.buildReport({ view: S.lastView, built: b, journal: S.session.journal, documentId: S.session.document_id, tz: S.session.tz, text: S.text, realData: S.real, ruleInfo: Object.fromEntries(Object.keys(RULE).map(id => [id, V.extInfoText(V.extInfo(CAT, RULE[id]))]).filter(x => x[1])),
       sourceWarnings: b.completeness.source_warnings, comments: S.comments, justifications: S.justif, generatedAt: new Date().toISOString() });
     // data:-ссылка; имя файла только латиницей: кириллица в имени файла может сбросить его в «download»
     const a = h('a', { href: 'data:application/msword;charset=utf-8,' + encodeURIComponent('\ufeff' + html), download: 'antidefect-PREDVARITELNO-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.doc' });

@@ -43,6 +43,26 @@
       .map(p => ({ value: p.value, label: p.label, edition_note: p.edition_note }));
   }
 
+  /** Сведения карточки правила вне пилота: реквизиты протокола, пометка о редакции, оговорки и неясности из определения
+   *  правила. Для пилотных правил — null (их карточки не меняются). */
+  function extInfo(catalog, rule) {
+    const p = catalog && rule && catalog.protocols.find(x => x.id === rule.protocol && x.rules_db === 'ext');
+    if (!p) return null;
+    const d = p.approval && p.approval.date ? p.approval.date.split('-').reverse().join('.') : '';
+    return {
+      protocol: `${p.label}${p.approval && p.approval.no ? ` — протокол №${p.approval.no}` : ''}${d ? ` от ${d}` : ''}`,
+      edition: p.edition_note || null,
+      caveats: rule.exceptions_and_caveats || [],
+      ambiguities: (rule.ambiguities || []).map(a => a.text),
+    };
+  }
+  /** Одна строка для выгрузки: «Протокол …; редакция …; оговорки: …; неясности (решает врач): …». */
+  function extInfoText(info) {
+    if (!info) return '';
+    return [info.protocol, info.edition ? `редакция: ${info.edition}` : null, info.caveats.length ? `оговорки: ${info.caveats.join(' ')}` : null,
+      info.ambiguities.length ? `неясности (решает врач): ${info.ambiguities.join(' ')}` : null].filter(Boolean).join('; ');
+  }
+
   const SEP006_NO_AGE = 'Соответствует проверенному фрагменту текста. Возрастная таблица не проверена: отсутствует постнатальный возраст.';
 
   function uiWarnings(results, data, Derive) {
@@ -118,5 +138,5 @@
     return out;
   }
 
-  return { view, prefixes, unconnected, timelineAlternatives, label, SEP006_NO_AGE, OBS };
+  return { view, prefixes, unconnected, extInfo, extInfoText, timelineAlternatives, label, SEP006_NO_AGE, OBS };
 }));
