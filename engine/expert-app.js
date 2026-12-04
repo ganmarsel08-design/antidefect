@@ -54,12 +54,14 @@
         h('input', { type: 'checkbox', class: 'prot', value: p.value, 'data-protocol': p.id }), ' ', p.label,
         h('span', { class: 'muted' }, ` · №${p.approval.no}/${p.approval.date.slice(0, 4)}`),
         p.rules_count ? h('span', { class: 'pill ok', 'data-rules': p.rules_count }, `правил: ${p.rules_count}`) : h('span', { class: 'pill nd', 'data-rules': '0' }, 'правила не подключены'),
-        p.edition_note ? h('div', { class: 'muted', 'data-edition': p.id }, p.edition_note) : null))));
+        p.edition_note ? h('div', { class: 'muted', 'data-edition': p.id }, p.edition_note) : null,
+        p.no_rules_reason ? h('div', { class: 'muted', 'data-noreason': p.id }, 'Почему нет правил: ' + p.no_rules_reason) : null))));
     }
   }
   function unconnNote(v) {
     const u = v.unconnected || [];
-    return u.length ? h('div', { class: 'warnbox', 'data-unconnected': u.map(x => x.value).join('|') }, 'Правила по протоколам ' + u.map(x => '«' + x.label + '»').join(', ') + ' ещё не подключены — по ним проверка не выполнялась. Отсутствие замечаний по этим протоколам не означает соответствия.') : null;
+    return u.length ? h('div', { class: 'warnbox', 'data-unconnected': u.map(x => x.value).join('|') }, 'Правила по протоколам ' + u.map(x => '«' + x.label + '»').join(', ') + ' ещё не подключены — по ним проверка не выполнялась. Отсутствие замечаний по этим протоколам не означает соответствия.',
+      u.filter(x => x.no_rules_reason).map(x => h('div', { 'data-noreason3': x.value }, `«${x.label}»: ${x.no_rules_reason}.`))) : null;
   }
   $('sample').addEventListener('change', () => {
     const s = SAMPLES.find(x => x.id === $('sample').value); if (!s) return;
