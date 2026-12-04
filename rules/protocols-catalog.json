@@ -1,0 +1,479 @@
+{
+ "generated_by": "rules/build/build-ext.js",
+ "note": "Перечень протоколов РК для выбора на экране 1. Пометка редакции техническая; статус «действует» ставит только эксперт.",
+ "groups": [
+  {
+   "id": "resus",
+   "name": "Реанимация и стабилизация"
+  },
+  {
+   "id": "resp",
+   "name": "Дыхание"
+  },
+  {
+   "id": "blood",
+   "name": "Кровь и желтуха"
+  },
+  {
+   "id": "inf",
+   "name": "Инфекции"
+  },
+  {
+   "id": "gi",
+   "name": "Питание и ЖКТ"
+  },
+  {
+   "id": "neuro",
+   "name": "Неврология"
+  },
+  {
+   "id": "endo",
+   "name": "Обмен и эндокринология"
+  },
+  {
+   "id": "surg",
+   "name": "Хирургия и пороки"
+  },
+  {
+   "id": "care",
+   "name": "Выхаживание и скрининг"
+  }
+ ],
+ "protocols": [
+  {
+   "id": "reanimaciya-novorozhdennyh",
+   "value": "Реанимация",
+   "label": "Реанимация новорождённых",
+   "group": "resus",
+   "approval": {
+    "no": "180",
+    "date": "2023-03-17"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "asfiksiya-pri-rozhdenii",
+   "value": "Асфиксия",
+   "label": "Асфиксия при рождении",
+   "group": "resus",
+   "approval": {
+    "no": "180",
+    "date": "2023-03-17"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "reanimaciya-nedonoshennyh-detey",
+   "value": "Реанимация недоношенных",
+   "label": "Реанимация недоношенных",
+   "group": "resus",
+   "approval": {
+    "no": "10",
+    "date": "2015-09-30"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "в шапке — протокол медицинской реабилитации 2015 г.; по реанимации есть «Реанимация новорождённых» №180/2023",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "gipotermiya-lechebnaya",
+   "value": "Лечебная гипотермия",
+   "label": "Лечебная гипотермия",
+   "group": "resus",
+   "approval": {
+    "no": "10",
+    "date": "2014-07-04"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "gipotermiya-cepochka",
+   "value": "Тепловая цепочка",
+   "label": "Гипотермия (тепловая цепочка)",
+   "group": "resus",
+   "approval": {
+    "no": "10",
+    "date": "2014-07-04"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "rds",
+   "value": "РДС",
+   "label": "РДС",
+   "group": "resp",
+   "approval": {
+    "no": "4",
+    "date": "2016-06-09"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": "pilot",
+   "prefix": "RDS",
+   "rules_count": 10
+  },
+  {
+   "id": "bld",
+   "value": "БЛД",
+   "label": "БЛД",
+   "group": "resp",
+   "approval": {
+    "no": "210",
+    "date": "2024-06-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "vrozhdennaya-pnevmoniya",
+   "value": "Врождённая пневмония",
+   "label": "Врождённая пневмония",
+   "group": "resp",
+   "approval": {
+    "no": "10",
+    "date": "2014-07-04"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "stoykoe-fetalnoe-kroobraschenie",
+   "value": "ПЛГН",
+   "label": "ПЛГН (стойкое фетальное кровообращение)",
+   "group": "resp",
+   "approval": {
+    "no": "4",
+    "date": "2016-06-09"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "neonatalnaya-zheltuha",
+   "value": "Желтуха",
+   "label": "Неонатальная желтуха",
+   "group": "blood",
+   "approval": {
+    "no": "171",
+    "date": "2022-10-06"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "gbn",
+   "value": "ГБН",
+   "label": "ГБН",
+   "group": "blood",
+   "approval": {
+    "no": "92",
+    "date": "2020-04-30"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "ispolzovanie-preparatov-donorskoy-krovi",
+   "value": "Препараты крови",
+   "label": "Препараты донорской крови",
+   "group": "blood",
+   "approval": {
+    "no": "185",
+    "date": "2023-07-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "policitemiya",
+   "value": "Полицитемия",
+   "label": "Полицитемия",
+   "group": "blood",
+   "approval": {
+    "no": "27",
+    "date": "2017-09-15"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "gemorragicheskaya-bolezn",
+   "value": "Геморрагическая болезнь",
+   "label": "Геморрагическая болезнь",
+   "group": "blood",
+   "approval": {
+    "no": "1",
+    "date": "2014-01-21"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "в реестре есть более новая редакция №262 от 2026-10-02; её текста в базе нет — правила по ней не подключены",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "sepsis",
+   "value": "Сепсис",
+   "label": "Сепсис",
+   "group": "inf",
+   "approval": {
+    "no": "185",
+    "date": "2023-07-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": "pilot",
+   "prefix": "SEP",
+   "rules_count": 10
+  },
+  {
+   "id": "cmv",
+   "value": "ЦМВ",
+   "label": "ЦМВ-инфекция",
+   "group": "inf",
+   "approval": {
+    "no": "185",
+    "date": "2023-07-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "nek",
+   "value": "НЭК",
+   "label": "НЭК",
+   "group": "gi",
+   "approval": {
+    "no": "185",
+    "date": "2023-07-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": "pilot",
+   "prefix": "NEC",
+   "rules_count": 10
+  },
+  {
+   "id": "nek-pediatriya",
+   "value": "НЭК 2021",
+   "label": "Язвенно-некротический энтероколит №154/2021",
+   "group": "gi",
+   "approval": {
+    "no": "154",
+    "date": "2021-12-23"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "более ранняя редакция; правила НЭК — по №185/2023",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "enteralnoe-pitanie",
+   "value": "Энтеральное питание",
+   "label": "Энтеральное питание",
+   "group": "gi",
+   "approval": {
+    "no": "177",
+    "date": "2023-01-13"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "parenteralnoe-pitanie",
+   "value": "Парентеральное питание",
+   "label": "Парентеральное питание",
+   "group": "gi",
+   "approval": {
+    "no": "185",
+    "date": "2023-07-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "gie",
+   "value": "ГИЭ",
+   "label": "ГИЭ",
+   "group": "neuro",
+   "approval": {
+    "no": "74",
+    "date": "2019-10-03"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "в реестре есть более новая редакция №257 от 2026-07-01; её текста в базе нет — правила по ней не подключены",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "rodovaya-travma",
+   "value": "Родовая травма",
+   "label": "Родовая травма (кефалогематома)",
+   "group": "neuro",
+   "approval": {
+    "no": "35",
+    "date": "2017-12-14"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "diabeticheskaya-fetopatiya",
+   "value": "Диабетическая фетопатия",
+   "label": "Диабетическая фетопатия",
+   "group": "endo",
+   "approval": {
+    "no": "27",
+    "date": "2017-09-15"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "giperammoniemiya",
+   "value": "Гипераммониемия",
+   "label": "Гипераммониемия",
+   "group": "endo",
+   "approval": {
+    "no": "220",
+    "date": "2024-11-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "poroki-razvitiya-diafragmy",
+   "value": "Пороки диафрагмы",
+   "label": "Пороки развития диафрагмы",
+   "group": "surg",
+   "approval": {
+    "no": "231",
+    "date": "2025-05-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "krestcovookopchikovaya-teratoma",
+   "value": "Тератома",
+   "label": "Крестцово-копчиковая тератома",
+   "group": "surg",
+   "approval": {
+    "no": "238",
+    "date": "2025-08-28"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "uhod-za-malovesnymi",
+   "value": "Уход за маловесными",
+   "label": "Уход за маловесными",
+   "group": "care",
+   "approval": {
+    "no": "177",
+    "date": "2023-01-13"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "uhod-za-rebenkom",
+   "value": "Уход за здоровым",
+   "label": "Уход за здоровым новорождённым",
+   "group": "care",
+   "approval": {
+    "no": "10",
+    "date": "2014-07-04"
+   },
+   "registry_status": "не проверен",
+   "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  },
+  {
+   "id": "retinopatiya",
+   "value": "Ретинопатия",
+   "label": "Ретинопатия недоношенных",
+   "group": "care",
+   "approval": {
+    "no": "166",
+    "date": "2022-08-05"
+   },
+   "registry_status": "не проверен",
+   "edition_note": null,
+   "rules_db": null,
+   "prefix": null,
+   "rules_count": 0
+  }
+ ]
+}
