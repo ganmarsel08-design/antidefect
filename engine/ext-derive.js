@@ -22,7 +22,14 @@
     ['epinephrine_iv_mcg_kg_for_check', 'epinephrine_iv_dose_mcg_kg', 'epinephrine_iv_dose_mg_kg', 1000],
     ['epinephrine_et_mg_kg_for_check', 'epinephrine_et_dose_mg_kg', 'epinephrine_et_dose_mcg_kg', 1 / 1000],
   ];
-  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0])));
+  // первое измерение из списка ПОСЛЕ события: часы от события до него (список {at, …} с полными отметками)
+  const FIRST_AFTER = [
+    ['bili_hours_after_pt_start', 'phototherapy_started_at', 'bilirubin_measurements'],
+    ['bili_hours_after_pt_stop', 'phototherapy_stopped_at', 'bilirubin_measurements'],
+    ['bili_hours_after_exchange', 'exchange_transfusion_ended_at', 'bilirubin_measurements'],
+  ];
+  INTERVALS.push(['exchange_duration_h', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 3600e3]);
+  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0]), FIRST_AFTER.map(x => x[0])));
   const round = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
 
   function derive(input) {
@@ -39,6 +46,17 @@
       const hs = typeof data[same] === 'number', ho = typeof data[other] === 'number';
       if (hs && ho && round(data[other] * k, 6) !== round(data[same], 6)) { reasons[f] = `доза записана в двух единицах с разными значениями (${same}, ${other}) — значение не вычисляется`; continue; }
       if (hs) data[f] = data[same]; else if (ho) data[f] = round(data[other] * k, 6);
+    }
+    for (const [f, ev, list] of FIRST_AFTER) {
+      if (!(ev in data) || !Array.isArray(data[list])) continue;
+      const te = ts(data[ev]);
+      if (isNaN(te)) { reasons[f] = 'неполная отметка времени события — интервал не вычисляется'; continue; }
+      const bad = data[list].filter(x => !x || isNaN(ts(x.at)));
+      const after = data[list].map(x => x && ts(x.at)).filter(t => !isNaN(t) && t > te).sort((a, b) => a - b);
+      // неполная отметка у одного из измерений: первое «после» могло быть именно оно — интервал не вычисляется
+      if (bad.length) { reasons[f] = 'у части измерений неполная отметка времени — интервал не вычисляется'; continue; }
+      if (!after.length) { reasons[f] = `нет измерений после ${ev}`; continue; }
+      data[f] = round((after[0] - te) / 3600e3, 2);
     }
     return { data, reasons, ignored };
   }

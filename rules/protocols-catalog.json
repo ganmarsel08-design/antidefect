@@ -186,9 +186,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "JAU",
+   "rules_count": 3
   },
   {
    "id": "gbn",
@@ -201,9 +201,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "GBN",
+   "rules_count": 6
   },
   {
    "id": "ispolzovanie-preparatov-donorskoy-krovi",

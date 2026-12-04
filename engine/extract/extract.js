@@ -995,6 +995,9 @@
     const ALLRULES = EXT ? RULES.concat(EXT.rules) : RULES;
     const isCrit = f => CRITICAL.test(f) || !!(EXT && EXT.critical && EXT.critical.test(f));
     const groupOf = f => (EXT && EXT.groups && EXT.groups[f]) || group(f);
+    // списки протоколов вне пилота, элементы которых несут дату-время (opts.ext.timeLists: поле → ключ времени)
+    const TL = EXT && EXT.timeLists ? Object.assign({}, EXT.timeLists, TIME_LISTS) : TIME_LISTS;
+    const isTimeHit = h => /_at$/.test(h.f) || (h.f in TL) || h.f === 'gi_passage_restored';
     const hits = [], superseded = [], ambiguous = [];
     const ctx = { date: null, ok: false, last: null }; let section = null;
     const refusals = [];
@@ -1056,7 +1059,7 @@
               // правило этапа 7 берёт время заголовка записи; если в той же части записано своё время события
               // («кровь на посев взята в 08:25») — значение берётся из него; если время неоднозначно («вчера в 23:40»,
               // время позже записи) — сведение не выдаётся с временем заголовка, а уходит в предупреждения
-              const lk = rule.list && TIME_LISTS[o.f] && o.v && typeof o.v === 'object' ? TIME_LISTS[o.f] : null; // элемент списка со временем
+              const lk = rule.list && TL[o.f] && o.v && typeof o.v === 'object' ? TL[o.f] : null; // элемент списка со временем
               if (((/_at$/.test(o.f) && typeof hit.v === 'string') || (lk && typeof o.v[lk] === 'string')) && !hit.tb && !rule.inline && o.s === undefined) {
                 const cl = clause(line, m.index), ct = line.slice(cl.s, cl.e);
                 const hd = headerDT(line, m.index, c.ctx);
@@ -1147,7 +1150,7 @@
     REFUSE = null;
     // событие найдено, но его время не подставлено (неоднозначно, «вчера», намного раньше записи) и ни одно поле времени
     // его не покрывает — врач получает предупреждение, а не молчаливый пропуск
-    const timeCands = candidates.filter(c => /_at$/.test(c.field) || c.field in TIME_LISTS);
+    const timeCands = candidates.filter(c => /_at$/.test(c.field) || c.field in TL);
     const seenCl = new Set();
     for (const r of refusals) {
       if (timeCands.some(c => (c.fragments || [c]).some(f => f.start <= r.at && r.at < f.end))) continue;

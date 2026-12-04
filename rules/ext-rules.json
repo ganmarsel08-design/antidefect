@@ -46,6 +46,38 @@
    },
    "registry_status": "не проверен"
   },
+  "gbn": {
+   "protocol_id": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "title": "Гемолитическая болезнь плода и новорожденного",
+   "edition": {
+    "approval_no": "92",
+    "approval_date": "2020-04-30",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "72ec6dfb869980e4f5fbfb5e747ebedc5d4d97eb6cc0b836b4a4cbb4cb2e6131",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "neonatalnaya-zheltuha": {
+   "protocol_id": "neonatalnaya-zheltuha",
+   "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
+   "title": "Неонатальная желтуха",
+   "edition": {
+    "approval_no": "171",
+    "approval_date": "2022-10-06",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "b3110432dc9b7ecb665bf92f146b6d3011f91fbcf9cf71cf8107ab96b07792e9",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
   "reanimaciya-novorozhdennyh": {
    "protocol_id": "reanimaciya-novorozhdennyh",
    "doc_id": "КП-МВ:reanimacia-novorojdennyh:2023-03-17",
@@ -133,6 +165,92 @@
    "unit": "да/нет",
    "type": "tri",
    "false_means": "отсутствие записи — нет данных",
+   "since": "ext-0.1"
+  },
+  "exchange_transfusion_started_at": {
+   "description": "Начало операции заменного переливания крови (ОЗПК)",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "exchange_transfusion_ended_at": {
+   "description": "Окончание ОЗПК",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "exchange_duration_h": {
+   "description": "Длительность ОЗПК, ч (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "exchange_transfusion_started_at",
+    "exchange_transfusion_ended_at"
+   ],
+   "since": "ext-0.1"
+  },
+  "exchange_volume_ml_kg": {
+   "description": "Объём компонентов крови при ОЗПК",
+   "unit": "мл/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "bili_hours_after_exchange": {
+   "description": "Часов от окончания ОЗПК до первого измерения билирубина после неё (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "exchange_transfusion_ended_at",
+    "bilirubin_measurements"
+   ],
+   "since": "ext-0.1"
+  },
+  "gbn_hydrops": {
+   "description": "Отёчная форма ГБН (водянка) в записи врача",
+   "unit": "да/нет",
+   "type": "tri",
+   "false_means": "только документированное «нет»",
+   "since": "ext-0.1"
+  },
+  "phototherapy_started_at": {
+   "description": "Начало фототерапии",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "phototherapy_stopped_at": {
+   "description": "Прекращение фототерапии",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "bilirubin_measurements": {
+   "description": "Измерения общего билирубина сыворотки: время и значение",
+   "unit": "мкмоль/л",
+   "type": "list",
+   "record_format": "{at, umol}",
+   "since": "ext-0.1"
+  },
+  "bili_hours_after_pt_start": {
+   "description": "Часов от начала фототерапии до первого измерения билирубина после него (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "phototherapy_started_at",
+    "bilirubin_measurements"
+   ],
+   "since": "ext-0.1"
+  },
+  "bili_hours_after_pt_stop": {
+   "description": "Часов от прекращения фототерапии до первого измерения билирубина после него (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "phototherapy_stopped_at",
+    "bilirubin_measurements"
+   ],
+   "since": "ext-0.1"
+  },
+  "ivig_dose_g_kg": {
+   "description": "Иммуноглобулин человека в/в, доза",
+   "unit": "г/кг",
+   "type": "number",
    "since": "ext-0.1"
   },
   "resuscitation_needed": {
@@ -541,6 +659,652 @@
    "evidence_level": {
     "value": null,
     "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-001",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Тактика лечения на стационарном уровне → Медикаментозное лечение",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения на стационарном уровне → Медикаментозное лечение",
+      "text": "Препараты иммуноглобулина человека для внутривенного введения новорожденным с ГБН вводятся по следующей схеме: • доза - 0,5-1,0 г/кг (в среднем 0,8 г/кг);",
+      "sha256": "f575d5a65fd69284018bc26bcbfd2e01d6345af4e4f1e87a7070510dceb96356"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "вводился иммуноглобулин в/в (записана доза)",
+    "condition": {
+     "field": "ivig_dose_g_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза иммуноглобулина 0,5–1,0 г/кг",
+    "check": {
+     "all": [
+      {
+       "field": "ivig_dose_g_kg",
+       "op": "gte",
+       "value": 0.5
+      },
+      {
+       "field": "ivig_dose_g_kg",
+       "op": "lte",
+       "value": 1
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова («вводятся»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Повторное введение через 12 ч и окно первых 3 суток жизни правило не проверяет (счёт суток — см. решение 01.12: обе трактовки)."
+   ],
+   "required_data": [
+    {
+     "field": "ivig_dose_g_kg",
+     "description": "Иммуноглобулин в/в",
+     "unit": "г/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-002",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Хирургическое лечение (ОЗПК)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Хирургическое лечение (ОЗПК)",
+      "text": "донорская кровь и (или) ее компоненты при ОЗПК переливаются из расчета 160-180 мл/кг массы тела для доношенного ребенка и 170-180 мл/кг для недоношенного.",
+      "sha256": "094cea121bbe0dc4b6c0f179e6874232b7ad883c8f146c15a6d97a7645b0a665"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проведена ОЗПК (записан объём)",
+    "condition": {
+     "field": "exchange_volume_ml_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "объём при ОЗПК: доношенный — 160–180 мл/кг, недоношенный — 170–180 мл/кг",
+    "parts": [
+     {
+      "part_id": "term",
+      "description": "доношенный (≥37 нед) — 160–180 мл/кг",
+      "applicability": {
+       "description": "срок 37 недель и более",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "gte",
+        "value": 37
+       }
+      },
+      "check": {
+       "all": [
+        {
+         "field": "exchange_volume_ml_kg",
+         "op": "gte",
+         "value": 160
+        },
+        {
+         "field": "exchange_volume_ml_kg",
+         "op": "lte",
+         "value": 180
+        }
+       ]
+      }
+     },
+     {
+      "part_id": "preterm",
+      "description": "недоношенный (<37 нед) — 170–180 мл/кг",
+      "applicability": {
+       "description": "срок менее 37 недель",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "lt",
+        "value": 37
+       }
+      },
+      "check": {
+       "all": [
+        {
+         "field": "exchange_volume_ml_kg",
+         "op": "gte",
+         "value": 170
+        },
+        {
+         "field": "exchange_volume_ml_kg",
+         "op": "lte",
+         "value": 180
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («переливаются»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "exchange_volume_ml_kg",
+     "description": "Объём при ОЗПК",
+     "unit": "мл/кг"
+    },
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "GBN-002-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Граница «доношенный/недоношенный» в протоколе не указана; правило берёт 37 недель."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-003",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Хирургическое лечение (ОЗПК) → порядок проведения",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Хирургическое лечение (ОЗПК) → порядок проведения",
+      "text": "длительность операции – не менее 2 часов;",
+      "sha256": "2d0404f5f0879ef930486034605466cedebf3f93da127302c4284f01866b6852"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проведена ОЗПК (записаны начало и окончание)",
+    "condition": {
+     "all": [
+      {
+       "field": "exchange_transfusion_started_at",
+       "op": "present"
+      },
+      {
+       "field": "exchange_transfusion_ended_at",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "длительность ОЗПК не менее 2 часов",
+    "check": {
+     "field": "exchange_duration_h",
+     "op": "gte",
+     "value": 2
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«не менее»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "exchange_transfusion_started_at",
+     "description": "Начало ОЗПК",
+     "unit": "дата-время"
+    },
+    {
+     "field": "exchange_transfusion_ended_at",
+     "description": "Окончание ОЗПК",
+     "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-004",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Хирургическое лечение (ОЗПК) → послеоперационный период",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Хирургическое лечение (ОЗПК) → послеоперационный период",
+      "text": "контроль уровня билирубина выполняется через 12 часов после ОЗПК, далее по показаниям, но не реже 1 раза в 24 часа до 7 суток жизни;",
+      "sha256": "fcc3599a6d3dae89e297e6c006d17c1ba9682f58e8bdfc8a9e5633da280b24fa"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проведена ОЗПК (записано окончание)",
+    "condition": {
+     "field": "exchange_transfusion_ended_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "контроль билирубина не позднее 12 часов после ОЗПК",
+    "check": {
+     "field": "bili_hours_after_exchange",
+     "op": "lte",
+     "value": 12
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («выполняется»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Контроль не реже 1 раза в 24 часа до 7 суток жизни правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "exchange_transfusion_ended_at",
+     "description": "Окончание ОЗПК",
+     "unit": "дата-время"
+    },
+    {
+     "field": "bilirubin_measurements",
+     "description": "Измерения билирубина со временем",
+     "unit": "мкмоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "GBN-004-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "«Через 12 часов» прочитано как «не позднее 12 часов»; измерение раньше 12 ч правило считает соответствием. Нужна трактовка врача."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-005",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Диагностический алгоритм (схема)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Диагностический алгоритм (схема)",
+      "text": "Начать фототерапию и наблюдение, ОБ через 4-6 часов.",
+      "sha256": "dcc96dfe604e01d767b28c46273e77441998c5818fc2dfb87c599b14a1505af1"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "начата фототерапия",
+    "condition": {
+     "field": "phototherapy_started_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "общий билирубин через 4–6 часов после начала фототерапии",
+    "check": {
+     "all": [
+      {
+       "field": "bili_hours_after_pt_start",
+       "op": "gte",
+       "value": 4
+      },
+      {
+       "field": "bili_hours_after_pt_start",
+       "op": "lte",
+       "value": 6
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "повелительная форма в алгоритме",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "phototherapy_started_at",
+     "description": "Начало фототерапии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "bilirubin_measurements",
+     "description": "Измерения билирубина со временем",
+     "unit": "мкмоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "GBN-006",
+   "protocol": "gbn",
+   "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
+   "source": {
+    "section": "Стабилизация состояния при отёчной форме ГБН",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Стабилизация состояния при отёчной форме ГБН",
+      "text": "Стабилизация состояния и интенсивная терапия при отечной форме ГБН. После рождения ребенка немедленно (в течение 5-10 сек) пережимают пуповину в целях предупреждения развития гиперволемии.",
+      "sha256": "ee7e5d8f47082aa2b829620675227e946b2f614eef73a3074d183c8c591e6469"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "отёчная форма ГБН",
+    "condition": {
+     "field": "gbn_hydrops",
+     "op": "is_true"
+    }
+   },
+   "requirement": {
+    "description": "пуповина пережата немедленно — не позднее 10 секунд",
+    "check": {
+     "field": "cord_clamp_delay_s",
+     "op": "lte",
+     "value": 10
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«немедленно»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "gbn_hydrops",
+     "description": "Отёчная форма ГБН",
+     "unit": "да/нет"
+    },
+    {
+     "field": "cord_clamp_delay_s",
+     "description": "Время до пережатия пуповины",
+     "unit": "секунды"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "JAU-001",
+   "protocol": "neonatalnaya-zheltuha",
+   "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
+   "source": {
+    "section": "Тактика лечения → Немедикаментозное лечение (фототерапия)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения → Немедикаментозное лечение (фототерапия)",
+      "text": "повторно измерить уровень билирубина сыворотки крови через 4-6 часов после начала фототерапии и в последующем ‒ через каждые 12 часов;",
+      "sha256": "d7354ae77836580395ce48de655339e64437d3c03b0d2636b02d59ee47bffcf4"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "начата фототерапия",
+    "condition": {
+     "field": "phototherapy_started_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "первое измерение билирубина после начала фототерапии — через 4–6 часов",
+    "check": {
+     "all": [
+      {
+       "field": "bili_hours_after_pt_start",
+       "op": "gte",
+       "value": 4
+      },
+      {
+       "field": "bili_hours_after_pt_start",
+       "op": "lte",
+       "value": 6
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова (перечень действий)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Последующие измерения каждые 12 часов правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "phototherapy_started_at",
+     "description": "Начало фототерапии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "bilirubin_measurements",
+     "description": "Измерения билирубина со временем",
+     "unit": "мкмоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "JAU-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Измерение раньше 4 ч после начала: буквально — отличие; клинически может быть оправдано. Нужна трактовка врача."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "JAU-002",
+   "protocol": "neonatalnaya-zheltuha",
+   "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
+   "source": {
+    "section": "Тактика лечения → Немедикаментозное лечение (фототерапия)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Тактика лечения → Немедикаментозное лечение (фототерапия)",
+      "text": "через 12-18 часов после прекращения фототерапии следует провести контроль уровня билирубина.",
+      "sha256": "f5c13ee01caf6527125e4fe16371cd3cd74c41eddd9e5a641253698406d1af95"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "фототерапия прекращена",
+    "condition": {
+     "field": "phototherapy_stopped_at",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "контроль билирубина через 12–18 часов после прекращения фототерапии",
+    "check": {
+     "all": [
+      {
+       "field": "bili_hours_after_pt_stop",
+       "op": "gte",
+       "value": 12
+      },
+      {
+       "field": "bili_hours_after_pt_stop",
+       "op": "lte",
+       "value": 18
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«следует»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [],
+   "required_data": [
+    {
+     "field": "phototherapy_stopped_at",
+     "description": "Прекращение фототерапии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "bilirubin_measurements",
+     "description": "Измерения билирубина со временем",
+     "unit": "мкмоль/л"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "JAU-003",
+   "protocol": "neonatalnaya-zheltuha",
+   "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
+   "source": {
+    "section": "Медикаментозное лечение",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение",
+      "text": "При неонатальной желтухе в качестве дополнения к фототерапии в случае продолжающегося повышения концентрации билирубина более, чем на 8,5 мкмоль/л, рекомендуется использовать внутривенный иммуноглобулин",
+      "sha256": "f0e5efb37a25fbf54dd946b5dbb9fb2452a75899bf1fae9c76b0a8ef21f23e08"
+     },
+     {
+      "page": null,
+      "section": "Медикаментозное лечение",
+      "text": "доза – 0,5 – 1,0 г/кг (в среднем 0,8 г/кг);",
+      "sha256": "0c555e443d69aebf51a956b5a67a6d2f3a6fcacdb1d5c721704f0e8e7f7847ec"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "вводился иммуноглобулин в/в (записана доза)",
+    "condition": {
+     "field": "ivig_dose_g_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза иммуноглобулина 0,5–1,0 г/кг",
+    "check": {
+     "all": [
+      {
+       "field": "ivig_dose_g_kg",
+       "op": "gte",
+       "value": 0.5
+      },
+      {
+       "field": "ivig_dose_g_kg",
+       "op": "lte",
+       "value": 1
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«рекомендуется»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Показание (рост билирубина более чем на 8,5 мкмоль/л на фоне фототерапии) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "ivig_dose_g_kg",
+     "description": "Иммуноглобулин в/в",
+     "unit": "г/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": "УД–А",
+    "note": "указан в тексте протокола рядом с цитатой"
    },
    "ambiguities": [],
    "notes": null,

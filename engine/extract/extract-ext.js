@@ -21,7 +21,25 @@
   const BIRTH = { re: /[Рр]одил(?:ся|ась)\s+(\d\d)\.(\d\d)\.(\d{4})\s+(?:в\s+)?(\d\d):(\d\d)/g, g: 'o',
     emit: (m, c) => [{ f: 'birth_at', v: iso(m, 1, c.tz), tb: 'event_time', ts: 'дата и время рождения в записи' }] };
 
+  // желтуха и ГБН: общие сведения (фототерапия, билирубин, иммуноглобулин)
+  const PT_START = { re: new RegExp(DT + ' — (?:начат' + W + '|начало) фототерапи', 'g'), inline: true, emit: (m, c) => [{ f: 'phototherapy_started_at', v: iso(m, 1, c.tz) }] };
+  const PT_STOP = { re: new RegExp(DT + ' — (?:фототерапи' + W + ' (?:прекращен|отменен|завершен|остановлен)' + W + '|(?:прекращен|отменен|завершен)' + W + ' фототерапи|отмена фототерапии)', 'g'), inline: true, emit: (m, c) => [{ f: 'phototherapy_stopped_at', v: iso(m, 1, c.tz) }] };
+  const BILI = { re: new RegExp(DT + ' — (?:[Оо]бщий билирубин(?: сыворотки)?|ОБС|ОБ|[Бб]илирубин общий)[^\\d\\n]{0,12}?(\\d{2,3}(?:[,.]\\d)?) ?мкмоль\\/л', 'g'), list: 'bilirubin_measurements',
+    emit: (m, c) => [{ f: 'bilirubin_measurements', v: { at: iso(m, 1, c.tz), umol: num(m[6]) } }] };
+  const IVIG = { re: new RegExp('(?<!анти[- ]?(?:резус|D)[- ]?)(?:[Ии]ммуноглобулин' + W + '(?: человека)?(?: для внутривенного введения| в\\/в)?|ВВИГ)[^.;\\n]{0,50}?(\\d(?:[,.]\\d+)?) ?г\\/кг', 'g'), g: 'unp',
+    emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'ivig_dose_g_kg', v: num(m[1]), s, e: s + m[1].length + 5 }]; } };
+  const JAU = [PT_START, PT_STOP, BILI, IVIG];
+
   const BY_PROTOCOL = {
+    'neonatalnaya-zheltuha': JAU,
+    gbn: JAU.concat([
+      { re: new RegExp(DT + ' — (?:начат' + W + ' |начало )ОЗПК|' + DT + ' — (?:начат' + W + ' |начало )(?:операци' + W + ' )?заменного переливания', 'g'), inline: true,
+        emit: (m, c) => [{ f: 'exchange_transfusion_started_at', v: m[1] ? iso(m, 1, c.tz) : iso(m, 6, c.tz) }] },
+      { re: new RegExp(DT + ' — (?:ОЗПК|заменное переливание(?: крови)?) (?:окончен|завершен|закончен)' + W + '|' + DT + ' — (?:окончание|завершение) ОЗПК', 'g'), inline: true,
+        emit: (m, c) => [{ f: 'exchange_transfusion_ended_at', v: m[1] ? iso(m, 1, c.tz) : iso(m, 6, c.tz) }] },
+      { re: /ОЗПК[^.;\n]{0,60}?(\d{2,3}) ?мл\/кг(?![\/\wА-Яа-яЁё])/g, g: 'unp', emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'exchange_volume_ml_kg', v: +m[1], s, e: s + m[1].length + 6 }]; } },
+      { re: /[Оо]тёчн[\wА-Яа-яЁё]* форм[\wА-Яа-яЁё]* ГБН|[Оо]течн[\wА-Яа-яЁё]* форм[\wА-Яа-яЁё]* ГБН|ГБН,? отёчная форма|ГБН,? отечная форма/g, g: 'unp', emit: T('gbn_hydrops', true) },
+    ]),
     'asfiksiya-pri-rozhdenii': [
       BIRTH,
       { re: new RegExp('(?:[Дд]иагноз' + W + ':?|[Вв]ыставлен' + W + ' диагноз:?|[Уу]становлен' + W + ' диагноз:?)[^.;\\n]{0,60}?асфикси', 'g'), g: 'unp', emit: T('asphyxia_diagnosed', true) },
@@ -46,16 +64,19 @@
       { re: /(?:[Вв]осполнени[\wА-Яа-яЁё]* ОЦК|[Бб]олюс[\wА-Яа-яЁё]*)[^.;\n]{0,50}?(\d+(?:[,.]\d+)?) ?мл\/кг(?![\/\wА-Яа-яЁё])/g, g: 'unp', emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'volume_bolus_ml_kg', v: num(m[1]), s, e: s + m[1].length + 6 }]; } },
     ],
   };
-  const CRITICAL = /^(birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed)$/;
+  const CRITICAL = /^(phototherapy_started_at|phototherapy_stopped_at|bilirubin_measurements|ivig_dose_g_kg|exchange_.*|gbn_hydrops|birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed)$/;
   const GROUPS = { birth_at: 'Ребёнок и организация' };
+  for (const f of ['phototherapy_started_at', 'phototherapy_stopped_at', 'bilirubin_measurements', 'ivig_dose_g_kg', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 'exchange_volume_ml_kg', 'gbn_hydrops']) GROUPS[f] = 'Желтуха и ГБН';
   for (const f of ['asphyxia_diagnosed', 'cord_blood_gas_at', 'therapeutic_hypothermia', 'hypothermia_started_at', 'rewarming_started_at', 'hypothermia_criteria_documented',
     'resuscitation_needed', 'epinephrine_iv_dose_mcg_kg', 'epinephrine_iv_dose_mg_kg', 'epinephrine_et_dose_mcg_kg', 'epinephrine_et_dose_mg_kg', 'initial_ventilation_o2_percent', 'volume_bolus_ml_kg']) GROUPS[f] = RES;
 
   /** Правила извлечения для отмеченных протоколов (id из реестра). Пусто → null (извлечение как раньше). */
+  // списки со временем у элемента: время записи «ДД.ММ.ГГГГ ЧЧ:ММ — …» подтверждает врач по каждому элементу
+  const TIME_LISTS = { bilirubin_measurements: 'at' };
   function forProtocols(ids) {
     const seen = new Set(), rules = [];
     for (const id of ids || []) for (const r of BY_PROTOCOL[id] || []) if (!seen.has(r)) { seen.add(r); rules.push(r); }
-    return rules.length ? { rules, critical: CRITICAL, groups: GROUPS } : null;
+    return rules.length ? { rules, critical: CRITICAL, groups: GROUPS, timeLists: TIME_LISTS } : null;
   }
   return { forProtocols, protocols: Object.keys(BY_PROTOCOL) };
 }));
