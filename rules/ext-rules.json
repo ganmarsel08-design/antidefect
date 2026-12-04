@@ -78,6 +78,22 @@
    },
    "registry_status": "не проверен"
   },
+  "ispolzovanie-preparatov-donorskoy-krovi": {
+   "protocol_id": "ispolzovanie-preparatov-donorskoy-krovi",
+   "doc_id": "КП-МВ:ispol-zovanie-preparatov-donorskoj-krovi-u-novorojdennyh:2023-07-28",
+   "title": "Использование препаратов донорской крови у новорожденных",
+   "edition": {
+    "approval_no": "185",
+    "approval_date": "2023-07-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "35414698ed3f9113ebad3aac0b9e7cb7b5f09011983c5c9d96dd4381acd0f177",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
   "neonatalnaya-zheltuha": {
    "protocol_id": "neonatalnaya-zheltuha",
    "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
@@ -106,6 +122,22 @@
    "text_source": {
     "base": "neo-pro data/protocols.json",
     "text_sha256": "3310a7ec0887a03f1eb73d1c65a4b6b6f0a6ef7aa0ece64c47cfc0b8b8eeec7a",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "policitemiya": {
+   "protocol_id": "policitemiya",
+   "doc_id": "КП-ДЛ:policitemia-novorojdennogo:2017-09-15",
+   "title": "Полицитемия новорожденного",
+   "edition": {
+    "approval_no": "27",
+    "approval_date": "2017-09-15",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "5193a6922e24b427fb9434a23ce226f9b9d81cd0dbe5ef350f9ac358e9e58af6",
     "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
    },
    "registry_status": "не проверен"
@@ -248,6 +280,32 @@
    "false_means": "только документированное «нет»",
    "since": "ext-0.1"
   },
+  "rbc_transfusion_started_at": {
+   "description": "Начало трансфузии эритроцитсодержащего компонента",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "rbc_transfusion_ended_at": {
+   "description": "Окончание трансфузии эритроцитсодержащего компонента",
+   "type": "datetime",
+   "since": "ext-0.1"
+  },
+  "rbc_transfusion_duration_h": {
+   "description": "Длительность трансфузии эритроцитсодержащего компонента, ч (вычисляется)",
+   "unit": "ч",
+   "type": "derived",
+   "derived_from": [
+    "rbc_transfusion_started_at",
+    "rbc_transfusion_ended_at"
+   ],
+   "since": "ext-0.1"
+  },
+  "ffp_dose_ml_kg": {
+   "description": "Свежезамороженная плазма, доза",
+   "unit": "мл/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
   "phototherapy_started_at": {
    "description": "Начало фототерапии",
    "type": "datetime",
@@ -322,6 +380,18 @@
     "birth_weight_g",
     "body_weights_g"
    ],
+   "since": "ext-0.1"
+  },
+  "hct_capillary_percent": {
+   "description": "Капиллярный гематокрит (наибольший в записи)",
+   "unit": "%",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "hct_venous_percent": {
+   "description": "Венозный гематокрит",
+   "unit": "%",
+   "type": "number",
    "since": "ext-0.1"
   },
   "resuscitation_needed": {
@@ -1227,6 +1297,147 @@
    "expert_confirmation": null
   },
   {
+   "rule_id": "TRF-001",
+   "protocol": "ispolzovanie-preparatov-donorskoy-krovi",
+   "doc_id": "КП-МВ:ispol-zovanie-preparatov-donorskoj-krovi-u-novorojdennyh:2023-07-28",
+   "source": {
+    "section": "Особенности трансфузии у новорождённых",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Особенности трансфузии у новорождённых",
+      "text": "продолжительность трансфузии при этом составляет 4 часа (но не более)",
+      "sha256": "38099b641b8809dcb872bb06eb078963fb0aab36f1fd089f17c50194ddbdfa60"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "проведена трансфузия эритроцитсодержащего компонента (записаны начало и окончание)",
+    "condition": {
+     "all": [
+      {
+       "field": "rbc_transfusion_started_at",
+       "op": "present"
+      },
+      {
+       "field": "rbc_transfusion_ended_at",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "продолжительность трансфузии не более 4 часов",
+    "check": {
+     "field": "rbc_transfusion_duration_h",
+     "op": "lte",
+     "value": 4
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«но не более»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Скорость введения (до 6 мл/кг/ч при 20 мл/кг, до 5 мл/кг/ч при 15 мл/кг) правило не проверяет.",
+    "При нескольких трансфузиях врач выбирает одну на шаге 2 — правило проверяет её."
+   ],
+   "required_data": [
+    {
+     "field": "rbc_transfusion_started_at",
+     "description": "Начало трансфузии",
+     "unit": "дата-время"
+    },
+    {
+     "field": "rbc_transfusion_ended_at",
+     "description": "Окончание трансфузии",
+     "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": "УУР C",
+    "note": "указан в тексте протокола рядом с цитатой"
+   },
+   "ambiguities": [
+    {
+     "id": "TRF-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "Фраза стоит после примера с объёмами 15–20 мл/кг; правило относит её к эритроцитсодержащим компонентам. Относится ли она ко всем компонентам — нужна трактовка врача."
+    }
+   ],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "TRF-002",
+   "protocol": "ispolzovanie-preparatov-donorskoy-krovi",
+   "doc_id": "КП-МВ:ispol-zovanie-preparatov-donorskoj-krovi-u-novorojdennyh:2023-07-28",
+   "source": {
+    "section": "Свежезамороженная плазма → доза",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Свежезамороженная плазма → доза",
+      "text": "СЗП вводится в дозе 10–15 мл/кг в течение 30 минут; при состояниях с выраженным дефицитом фактора объем переливаемой СЗП составляет 20 мл/кг.",
+      "sha256": "9ebadf8a5e2c8327361c6b58ddff5042274995805798233cba87e18013bd25ce"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "переливалась СЗП (записана доза)",
+    "condition": {
+     "field": "ffp_dose_ml_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза СЗП 10–15 мл/кг (20 мл/кг — при выраженном дефиците фактора)",
+    "check": {
+     "all": [
+      {
+       "field": "ffp_dose_ml_kg",
+       "op": "gte",
+       "value": 10
+      },
+      {
+       "field": "ffp_dose_ml_kg",
+       "op": "lte",
+       "value": 15
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "без модального слова («вводится»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Доза 20 мл/кг при выраженном дефиците фактора допустима по протоколу; правило дефицит не распознаёт — при отличии проверьте показание вручную.",
+    "Длительность введения (30 минут) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "ffp_dose_ml_kg",
+     "description": "Доза СЗП",
+     "unit": "мл/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
    "rule_id": "JAU-001",
    "protocol": "neonatalnaya-zheltuha",
    "doc_id": "КП-ДЛ:neonatal-naa-jeltuha:2022-10-06",
@@ -1576,6 +1787,72 @@
    "evidence_level": {
     "value": "LoE 2+, RG 0",
     "note": "указан в тексте протокола рядом с цитатой"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "POL-001",
+   "protocol": "policitemiya",
+   "doc_id": "КП-ДЛ:policitemia-novorojdennogo:2017-09-15",
+   "source": {
+    "section": "Диагностика → гематокрит",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Диагностика → гематокрит",
+      "text": "Для выявления полицитемии можно определить капиллярный гематокрит, но необходимо подтвердить венозным гематокритом.",
+      "sha256": "e511495c0d54189a95220811ec69f93486888c0402a97466cfea2b180edd300f"
+     },
+     {
+      "page": null,
+      "section": "Диагностика → гематокрит",
+      "text": "Капиллярный гематокрит >65% Подтвердить венозный гематокрит",
+      "sha256": "16b720716f844a980a7ba8655db6a0e367ef5e779f86875e139332861626dea2"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "капиллярный гематокрит более 65%",
+    "condition": {
+     "field": "hct_capillary_percent",
+     "op": "gt",
+     "value": 65
+    }
+   },
+   "requirement": {
+    "description": "полицитемия подтверждена венозным гематокритом",
+    "check": {
+     "field": "hct_venous_percent",
+     "op": "present"
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«необходимо»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Порог 65% — из алгоритма ведения в том же протоколе (вторая цитата).",
+    "Если венозный гематокрит в записи не найден, правило показывает предварительное отличие — проверьте историю вручную (запись могла быть не распознана)."
+   ],
+   "required_data": [
+    {
+     "field": "hct_capillary_percent",
+     "description": "Капиллярный гематокрит",
+     "unit": "%"
+    },
+    {
+     "field": "hct_venous_percent",
+     "description": "Венозный гематокрит",
+     "unit": "%"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
    },
    "ambiguities": [],
    "notes": null,

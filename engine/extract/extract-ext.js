@@ -39,9 +39,24 @@
   const WT = { re: /(?:[Мм]асса(?: тела)?|[Вв]ес)(?: сегодня)?:? (\d{3,4}) ?г(?![\wА-Яа-яЁё])/g, list: 'body_weights_g',
     emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'body_weights_g', v: +m[1], s, e: s + m[1].length + 2 }]; } };
 
+  // препараты крови и полицитемия
+  const BLOOD = 'Препараты крови';
+  const RBC = '(?:гемо)?(?:трансфузи' + W + '|переливани' + W + ') (?:отмыт' + W + ' |фильтрованн' + W + ' )?(?:эритроцит' + W + '|ЭМОЛТ|ЭВ)';
+  const TRF = [
+    { re: new RegExp(DT + ' — (?:начат' + W + ' |начало )' + RBC, 'g'), inline: true, emit: (m, c) => [{ f: 'rbc_transfusion_started_at', v: iso(m, 1, c.tz) }] },
+    { re: new RegExp(DT + ' — (?:' + RBC + '[^.;\\n]{0,40}? (?:окончен|завершен|закончен)' + W + '|(?:окончание|завершение) ' + RBC + ')', 'g'), inline: true, emit: (m, c) => [{ f: 'rbc_transfusion_ended_at', v: iso(m, 1, c.tz) }] },
+    { re: /(?:СЗП|[Сс]вежезамороженн[\wА-Яа-яЁё]* плазм[\wА-Яа-яЁё]*)[^.;\n\d]{0,40}?(\d{1,2}) ?мл\/кг(?![\/\wА-Яа-яЁё])/g, g: 'unp',
+      emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'ffp_dose_ml_kg', v: +m[1], s, e: s + m[1].length + 6 }]; } },
+  ];
+  const HCT = (kind, f) => ({ re: new RegExp('[' + kind[0].toUpperCase() + kind[0] + ']' + kind.slice(1) + W + ' (?:гематокрит|Ht|Hct)[^.;\\n\\d]{0,12}?(\\d{2}(?:[,.]\\d)?) ?%', 'g'), g: 'unp',
+    emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f, v: num(m[1]), s, e: s + m[1].length + 1 }]; } });
+  const POL = [HCT('капиллярн', 'hct_capillary_percent'), HCT('венозн', 'hct_venous_percent')];
+
   const BY_PROTOCOL = {
     'neonatalnaya-zheltuha': JAU,
     'enteralnoe-pitanie': [FORT],
+    'ispolzovanie-preparatov-donorskoy-krovi': TRF,
+    policitemiya: POL,
     'parenteralnoe-pitanie': [AA, WT],
     gbn: JAU.concat([
       { re: new RegExp(DT + ' — (?:начат' + W + ' |начало )ОЗПК|' + DT + ' — (?:начат' + W + ' |начало )(?:операци' + W + ' )?заменного переливания', 'g'), inline: true,
@@ -75,8 +90,9 @@
       { re: /(?:[Вв]осполнени[\wА-Яа-яЁё]* ОЦК|[Бб]олюс[\wА-Яа-яЁё]*)[^.;\n]{0,50}?(\d+(?:[,.]\d+)?) ?мл\/кг(?![\/\wА-Яа-яЁё])/g, g: 'unp', emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'volume_bolus_ml_kg', v: num(m[1]), s, e: s + m[1].length + 6 }]; } },
     ],
   };
-  const CRITICAL = /^(phototherapy_started_at|phototherapy_stopped_at|bilirubin_measurements|ivig_dose_g_kg|exchange_.*|gbn_hydrops|birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed|fortifier_start_volume_ml_kg|parenteral_amino_acids_g_kg_day|body_weights_g)$/;
+  const CRITICAL = /^(phototherapy_started_at|phototherapy_stopped_at|bilirubin_measurements|ivig_dose_g_kg|exchange_.*|gbn_hydrops|birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed|fortifier_start_volume_ml_kg|rbc_transfusion_started_at|rbc_transfusion_ended_at|ffp_dose_ml_kg|hct_capillary_percent|hct_venous_percent|parenteral_amino_acids_g_kg_day|body_weights_g)$/;
   const GROUPS = { birth_at: 'Ребёнок и организация' };
+  for (const f of ['rbc_transfusion_started_at', 'rbc_transfusion_ended_at', 'ffp_dose_ml_kg', 'hct_capillary_percent', 'hct_venous_percent']) GROUPS[f] = BLOOD;
   for (const f of ['fortifier_start_volume_ml_kg', 'parenteral_amino_acids_g_kg_day', 'body_weights_g']) GROUPS[f] = NUT;
   for (const f of ['phototherapy_started_at', 'phototherapy_stopped_at', 'bilirubin_measurements', 'ivig_dose_g_kg', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 'exchange_volume_ml_kg', 'gbn_hydrops']) GROUPS[f] = 'Желтуха и ГБН';
   for (const f of ['asphyxia_diagnosed', 'cord_blood_gas_at', 'therapeutic_hypothermia', 'hypothermia_started_at', 'rewarming_started_at', 'hypothermia_criteria_documented',
