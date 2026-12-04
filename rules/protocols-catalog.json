@@ -321,9 +321,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "ENT",
+   "rules_count": 1
   },
   {
    "id": "parenteralnoe-pitanie",
@@ -336,9 +336,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "PAR",
+   "rules_count": 2
   },
   {
    "id": "gie",
