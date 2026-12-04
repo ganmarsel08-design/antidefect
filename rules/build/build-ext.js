@@ -19,7 +19,8 @@ function build() {
   const reg = Object.fromEntries(REG.protocols.map(p => [p.id, p]));
   const CAT = require(path.join(ROOT, 'rules/ext/catalog.js'));
   const dir = path.join(ROOT, 'rules/ext/protocols');
-  const defs = fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort().map(f => require(path.join(dir, f)));
+  // каталога может не быть (git не хранит пустые каталоги) — тогда правил вне пилота нет
+  const defs = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort().map(f => require(path.join(dir, f))) : [];
   const byProt = Object.fromEntries(defs.map(d => [d.protocol, d]));
   const PILOT = rd('rules/pilot-rules.json');
 
