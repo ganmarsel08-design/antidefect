@@ -216,9 +216,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": null,
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "TRF",
+   "rules_count": 2
   },
   {
    "id": "policitemiya",
@@ -231,9 +231,9 @@
    },
    "registry_status": "не проверен",
    "edition_note": "редакция до 2018 г. — проверьте, нет ли более новой",
-   "rules_db": null,
-   "prefix": null,
-   "rules_count": 0
+   "rules_db": "ext",
+   "prefix": "POL",
+   "rules_count": 1
   },
   {
    "id": "gemorragicheskaya-bolezn",

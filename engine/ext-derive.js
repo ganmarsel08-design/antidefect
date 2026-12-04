@@ -29,6 +29,7 @@
     ['bili_hours_after_exchange', 'exchange_transfusion_ended_at', 'bilirubin_measurements'],
   ];
   INTERVALS.push(['exchange_duration_h', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 3600e3]);
+  INTERVALS.push(['rbc_transfusion_duration_h', 'rbc_transfusion_started_at', 'rbc_transfusion_ended_at', 3600e3]);
   // наибольшее значение списка чисел (суточные дозы из записей)
   const LIST_MAX = [['amino_acids_max_g_kg_day', 'parenteral_amino_acids_g_kg_day']];
   // наибольшая убыль массы от массы при рождении, %: [поле, масса при рождении, список масс]

@@ -101,6 +101,21 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     const nl = await n2.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
     step('СИН-ПИТ-01: отмечены оба протокола питания; ENT-001, PAR-001 — соответствие, карточки PAR-002 нет (неприменимо, скрыто); ошибок нет',
       (await n2.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'Парентеральное питание|Энтеральное питание' && nl['ENT-001'] === 'соответствие' && nl['PAR-001'] === 'соответствие' && !('PAR-002' in nl) && n2.errs.length === 0);
+    // 04.12: «Препараты крови» и «Полицитемия» (№27/2017, старая редакция): СИН-КРВ-01 — TRF-001, TRF-002, POL-001 «соответствие»
+    const k2 = await open('antidefect-expert.html');
+    await k2.p.selectOption('#sample', 'СИН-КРВ-01'); await k2.p.check('#synth'); await k2.p.click('#go');
+    for (let k = 0; k < 40; k++) {
+      for (const q of await k2.p.$$eval('button[data-bulk]', bs => bs.filter(b => !b.disabled).map(b => b.dataset.bulk))) await k2.p.click(`button[data-bulk="${q}"]`);
+      const id = await k2.p.evaluate(() => { const tr = [...document.querySelectorAll('tr[data-c]')].find(t => t.querySelector('.st').textContent === 'не подтверждено'); return tr ? tr.dataset.c : null; });
+      if (!id) break;
+      const R = `tr[data-c="${id}"]`;
+      if (await k2.p.$(R + ' [data-time-event]')) { await k2.p.check(R + ' [data-time-event]'); await k2.p.fill(R + ' [data-time-reason]', 'время события указано в записи (сценарий)'); }
+      await k2.p.click(R + ' button[data-act="ok"]');
+    }
+    await k2.p.click('#fin'); await k2.p.click('nav button[data-s="3"]');
+    const kl = await k2.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
+    step('СИН-КРВ-01: отмечены «Препараты крови» и «Полицитемия»; TRF-001, TRF-002, POL-001 — соответствие; ошибок нет',
+      (await k2.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'Полицитемия|Препараты крови' && ['TRF-001', 'TRF-002', 'POL-001'].every(r => kl[r] === 'соответствие') && k2.errs.length === 0);
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
