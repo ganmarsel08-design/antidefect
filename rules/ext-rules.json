@@ -46,6 +46,22 @@
    },
    "registry_status": "не проверен"
   },
+  "enteralnoe-pitanie": {
+   "protocol_id": "enteralnoe-pitanie",
+   "doc_id": "КП-МВ:enteral-noe-pitanie-donosennyh-i-nedonosennyh-detej:2023-01-13",
+   "title": "Энтеральное питание доношенных и недоношенных детей",
+   "edition": {
+    "approval_no": "177",
+    "approval_date": "2023-01-13",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "aaefeab1a90b0c045cb904b0d18edd3113e337f361b4d1d1b464a62257b96b8a",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
   "gbn": {
    "protocol_id": "gbn",
    "doc_id": "КП-ДЛ:gemoliticeskaa-bolezn-ploda-i-novorojdennogo:2020-04-30",
@@ -74,6 +90,22 @@
    "text_source": {
     "base": "neo-pro data/protocols.json",
     "text_sha256": "b3110432dc9b7ecb665bf92f146b6d3011f91fbcf9cf71cf8107ab96b07792e9",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
+  "parenteralnoe-pitanie": {
+   "protocol_id": "parenteralnoe-pitanie",
+   "doc_id": "КП-МВ:parenteral-noe-pitanie-novorojdennyh:2023-07-28",
+   "title": "Парентеральное питание новорожденных",
+   "edition": {
+    "approval_no": "185",
+    "approval_date": "2023-07-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "3310a7ec0887a03f1eb73d1c65a4b6b6f0a6ef7aa0ece64c47cfc0b8b8eeec7a",
     "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
    },
    "registry_status": "не проверен"
@@ -167,6 +199,12 @@
    "false_means": "отсутствие записи — нет данных",
    "since": "ext-0.1"
   },
+  "fortifier_start_volume_ml_kg": {
+   "description": "Объём энтерального питания в день начала обогащения грудного молока",
+   "unit": "мл/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
   "exchange_transfusion_started_at": {
    "description": "Начало операции заменного переливания крови (ОЗПК)",
    "type": "datetime",
@@ -251,6 +289,39 @@
    "description": "Иммуноглобулин человека в/в, доза",
    "unit": "г/кг",
    "type": "number",
+   "since": "ext-0.1"
+  },
+  "parenteral_amino_acids_g_kg_day": {
+   "description": "Аминокислоты парентерально, суточные дозы из записей",
+   "unit": "г/кг/сут",
+   "type": "list",
+   "record_format": "число",
+   "since": "ext-0.1"
+  },
+  "amino_acids_max_g_kg_day": {
+   "description": "Наибольшая записанная суточная доза аминокислот (вычисляется)",
+   "unit": "г/кг/сут",
+   "type": "derived",
+   "derived_from": [
+    "parenteral_amino_acids_g_kg_day"
+   ],
+   "since": "ext-0.1"
+  },
+  "body_weights_g": {
+   "description": "Масса тела в записях после рождения",
+   "unit": "г",
+   "type": "list",
+   "record_format": "число",
+   "since": "ext-0.1"
+  },
+  "weight_loss_max_percent": {
+   "description": "Наибольшая убыль массы от массы при рождении, % (вычисляется)",
+   "unit": "%",
+   "type": "derived",
+   "derived_from": [
+    "birth_weight_g",
+    "body_weights_g"
+   ],
    "since": "ext-0.1"
   },
   "resuscitation_needed": {
@@ -654,6 +725,61 @@
      "field": "rewarming_started_at",
      "description": "Начало согревания",
      "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "ENT-001",
+   "protocol": "enteralnoe-pitanie",
+   "doc_id": "КП-МВ:enteral-noe-pitanie-donosennyh-i-nedonosennyh-detej:2023-01-13",
+   "source": {
+    "section": "Виды питательного субстрата → обогащение грудного молока",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Виды питательного субстрата → обогащение грудного молока",
+      "text": "Рекомендуется начинать обогащение грудного молока при достижении объема питания 100 мл/кг.",
+      "sha256": "2c883ac06be15c6d37b03141abf2408f141d748bb180d7b0e294da5795d94c52"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "начато обогащение грудного молока (записан объём питания в день начала)",
+    "condition": {
+     "field": "fortifier_start_volume_ml_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "обогащение начато при объёме питания не менее 100 мл/кг",
+    "check": {
+     "field": "fortifier_start_volume_ml_kg",
+     "op": "gte",
+     "value": 100
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "«рекомендуется»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "«Обогащается только зрелое молоко, не ранее 12 сут жизни» правило не проверяет (счёт суток — см. решение 01.12).",
+    "Показания к обогащению (масса <1500 г, срок ≤34 нед, гипотрофия) правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "fortifier_start_volume_ml_kg",
+     "description": "Объём питания при начале обогащения",
+     "unit": "мл/кг"
     }
    ],
    "evidence_level": {
@@ -1304,6 +1430,151 @@
    ],
    "evidence_level": {
     "value": "УД–А",
+    "note": "указан в тексте протокола рядом с цитатой"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "PAR-001",
+   "protocol": "parenteralnoe-pitanie",
+   "doc_id": "КП-МВ:parenteral-noe-pitanie-novorojdennyh:2023-07-28",
+   "source": {
+    "section": "Обеспечение потребности в белке",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Обеспечение потребности в белке",
+      "text": "У недоношенных детей парентеральное введение аминокислот выше 3,5 г/кг/сут следует назначать только в рамках клинических испытаний.",
+      "sha256": "dc5123bbc70b79552b6b3c102949ed8c71055792a13bcf9c5d78da2fcd488b28"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "недоношенный (<37 нед), записана суточная доза аминокислот",
+    "condition": {
+     "all": [
+      {
+       "field": "gestational_age_weeks",
+       "op": "lt",
+       "value": 37
+      },
+      {
+       "field": "parenteral_amino_acids_g_kg_day",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "аминокислоты парентерально не выше 3,5 г/кг/сут (вне клинических испытаний)",
+    "check": {
+     "field": "amino_acids_max_g_kg_day",
+     "op": "lte",
+     "value": 3.5
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«следует … только»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Участие в клиническом испытании правило не распознаёт — его отмечает врач."
+   ],
+   "required_data": [
+    {
+     "field": "parenteral_amino_acids_g_kg_day",
+     "description": "Аминокислоты парентерально",
+     "unit": "г/кг/сут"
+    },
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    }
+   ],
+   "evidence_level": {
+    "value": "LOE 2+, RG 0",
+    "note": "указан в тексте протокола рядом с цитатой"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "PAR-002",
+   "protocol": "parenteralnoe-pitanie",
+   "doc_id": "КП-МВ:parenteral-noe-pitanie-novorojdennyh:2023-07-28",
+   "source": {
+    "section": "Изменения массы тела → период транзиторной убыли массы (фаза I)",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Изменения массы тела → период транзиторной убыли массы (фаза I)",
+      "text": "У доношенных новорожденных постнатальная потеря веса происходит в течение первых 2-5 дней жизни и не должна превышать 10% массы тела при рождении",
+      "sha256": "ea14a38b2666db2be23657bf0aa3714b0a7b68c13db198c9a6d38d8114b06cf1"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "доношенный (≥37 нед), записаны масса при рождении и масса тела после рождения",
+    "condition": {
+     "all": [
+      {
+       "field": "gestational_age_weeks",
+       "op": "gte",
+       "value": 37
+      },
+      {
+       "field": "birth_weight_g",
+       "op": "present"
+      },
+      {
+       "field": "body_weights_g",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "убыль массы не более 10% массы при рождении",
+    "check": {
+     "field": "weight_loss_max_percent",
+     "op": "lte",
+     "value": 10
+    }
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "«не должна превышать»",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Для ОНМТ/ЭНМТ протокол называет адекватной убыль 7–10% — правило её не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "birth_weight_g",
+     "description": "Масса при рождении",
+     "unit": "г"
+    },
+    {
+     "field": "body_weights_g",
+     "description": "Масса тела после рождения",
+     "unit": "г"
+    },
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    }
+   ],
+   "evidence_level": {
+    "value": "LoE 2+, RG 0",
     "note": "указан в тексте протокола рядом с цитатой"
    },
    "ambiguities": [],

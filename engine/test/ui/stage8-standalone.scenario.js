@@ -85,6 +85,22 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     const gl = await g.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
     step('СИН-ГБН-01: JAU-001–003, GBN-001–005 — соответствие; ошибок страницы нет',
       ['JAU-001', 'JAU-002', 'JAU-003', 'GBN-001', 'GBN-002', 'GBN-003', 'GBN-004', 'GBN-005'].every(r => gl[r] === 'соответствие') && g.errs.length === 0);
+    // 04.12: «Энтеральное питание» (№177/2023) и «Парентеральное питание» (№185/2023): пример СИН-ПИТ-01 — сведения
+    // без времени подтверждаются кнопкой группы; ENT-001 и PAR-001 «соответствие», PAR-002 неприменимо (31 нед) и скрыто
+    const n2 = await open('antidefect-expert.html');
+    await n2.p.selectOption('#sample', 'СИН-ПИТ-01'); await n2.p.check('#synth'); await n2.p.click('#go');
+    for (let k = 0; k < 40; k++) {
+      for (const q of await n2.p.$$eval('button[data-bulk]', bs => bs.filter(b => !b.disabled).map(b => b.dataset.bulk))) await n2.p.click(`button[data-bulk="${q}"]`);
+      const id = await n2.p.evaluate(() => { const tr = [...document.querySelectorAll('tr[data-c]')].find(t => t.querySelector('.st').textContent === 'не подтверждено'); return tr ? tr.dataset.c : null; });
+      if (!id) break;
+      const R = `tr[data-c="${id}"]`;
+      if (await n2.p.$(R + ' [data-time-event]')) { await n2.p.check(R + ' [data-time-event]'); await n2.p.fill(R + ' [data-time-reason]', 'время события указано в записи (сценарий)'); }
+      await n2.p.click(R + ' button[data-act="ok"]');
+    }
+    await n2.p.click('#fin'); await n2.p.click('nav button[data-s="3"]');
+    const nl = await n2.p.$$eval('.card[data-rule]', cs => Object.fromEntries(cs.map(c => [c.dataset.rule, c.querySelector('[data-label]').dataset.label])));
+    step('СИН-ПИТ-01: отмечены оба протокола питания; ENT-001, PAR-001 — соответствие, карточки PAR-002 нет (неприменимо, скрыто); ошибок нет',
+      (await n2.p.$$eval('.prot:checked', x => x.map(y => y.value).sort().join('|'))) === 'Парентеральное питание|Энтеральное питание' && nl['ENT-001'] === 'соответствие' && nl['PAR-001'] === 'соответствие' && !('PAR-002' in nl) && n2.errs.length === 0);
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

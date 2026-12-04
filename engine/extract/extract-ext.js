@@ -30,8 +30,19 @@
     emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'ivig_dose_g_kg', v: num(m[1]), s, e: s + m[1].length + 5 }]; } };
   const JAU = [PT_START, PT_STOP, BILI, IVIG];
 
+  // питание: объём при начале обогащения, суточные дозы аминокислот, масса тела после рождения (без даты — время не нужно)
+  const NUT = 'Питание';
+  const FORT = { re: /(?:[Оо]богащени[ея] (?:грудного )?молока|[Фф]ортификатор[\wА-Яа-яЁё]*)[^.;\n]{0,40}?(?:начат[\wА-Яа-яЁё]*|начинаем|добавлен[\wА-Яа-яЁё]*)[^.;\n]{0,30}?при объ[её]ме(?: энтерального)?(?: питания)? (\d{2,3}) ?мл\/кг/g, g: 'unp',
+    emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'fortifier_start_volume_ml_kg', v: +m[1], s, e: s + m[1].length + 6 }]; } };
+  const AA = { re: /[Аа]минокислот[\wА-Яа-яЁё]*(?: \(парентерально\)| парентерально)?[^.;\n\d]{0,30}?(\d(?:[,.]\d+)?) ?г\/кг(?:\/сут(?:ки)?|\/день| в сутки)/g, list: 'parenteral_amino_acids_g_kg_day',
+    emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'parenteral_amino_acids_g_kg_day', v: num(m[1]), s, e: s + m[1].length + 9 }]; } };
+  const WT = { re: /(?:[Мм]асса(?: тела)?|[Вв]ес)(?: сегодня)?:? (\d{3,4}) ?г(?![\wА-Яа-яЁё])/g, list: 'body_weights_g',
+    emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'body_weights_g', v: +m[1], s, e: s + m[1].length + 2 }]; } };
+
   const BY_PROTOCOL = {
     'neonatalnaya-zheltuha': JAU,
+    'enteralnoe-pitanie': [FORT],
+    'parenteralnoe-pitanie': [AA, WT],
     gbn: JAU.concat([
       { re: new RegExp(DT + ' — (?:начат' + W + ' |начало )ОЗПК|' + DT + ' — (?:начат' + W + ' |начало )(?:операци' + W + ' )?заменного переливания', 'g'), inline: true,
         emit: (m, c) => [{ f: 'exchange_transfusion_started_at', v: m[1] ? iso(m, 1, c.tz) : iso(m, 6, c.tz) }] },
@@ -64,8 +75,9 @@
       { re: /(?:[Вв]осполнени[\wА-Яа-яЁё]* ОЦК|[Бб]олюс[\wА-Яа-яЁё]*)[^.;\n]{0,50}?(\d+(?:[,.]\d+)?) ?мл\/кг(?![\/\wА-Яа-яЁё])/g, g: 'unp', emit: m => { const s = m.index + m[0].lastIndexOf(m[1]); return [{ f: 'volume_bolus_ml_kg', v: num(m[1]), s, e: s + m[1].length + 6 }]; } },
     ],
   };
-  const CRITICAL = /^(phototherapy_started_at|phototherapy_stopped_at|bilirubin_measurements|ivig_dose_g_kg|exchange_.*|gbn_hydrops|birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed)$/;
+  const CRITICAL = /^(phototherapy_started_at|phototherapy_stopped_at|bilirubin_measurements|ivig_dose_g_kg|exchange_.*|gbn_hydrops|birth_at|cord_blood_gas_at|hypothermia_started_at|rewarming_started_at|therapeutic_hypothermia|asphyxia_diagnosed|epinephrine_.*|initial_ventilation_o2_percent|volume_bolus_ml_kg|resuscitation_needed|fortifier_start_volume_ml_kg|parenteral_amino_acids_g_kg_day|body_weights_g)$/;
   const GROUPS = { birth_at: 'Ребёнок и организация' };
+  for (const f of ['fortifier_start_volume_ml_kg', 'parenteral_amino_acids_g_kg_day', 'body_weights_g']) GROUPS[f] = NUT;
   for (const f of ['phototherapy_started_at', 'phototherapy_stopped_at', 'bilirubin_measurements', 'ivig_dose_g_kg', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 'exchange_volume_ml_kg', 'gbn_hydrops']) GROUPS[f] = 'Желтуха и ГБН';
   for (const f of ['asphyxia_diagnosed', 'cord_blood_gas_at', 'therapeutic_hypothermia', 'hypothermia_started_at', 'rewarming_started_at', 'hypothermia_criteria_documented',
     'resuscitation_needed', 'epinephrine_iv_dose_mcg_kg', 'epinephrine_iv_dose_mg_kg', 'epinephrine_et_dose_mcg_kg', 'epinephrine_et_dose_mg_kg', 'initial_ventilation_o2_percent', 'volume_bolus_ml_kg']) GROUPS[f] = RES;

@@ -29,7 +29,12 @@
     ['bili_hours_after_exchange', 'exchange_transfusion_ended_at', 'bilirubin_measurements'],
   ];
   INTERVALS.push(['exchange_duration_h', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 3600e3]);
-  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0]), FIRST_AFTER.map(x => x[0])));
+  // наибольшее значение списка чисел (суточные дозы из записей)
+  const LIST_MAX = [['amino_acids_max_g_kg_day', 'parenteral_amino_acids_g_kg_day']];
+  // наибольшая убыль массы от массы при рождении, %: [поле, масса при рождении, список масс]
+  const LOSS = [['weight_loss_max_percent', 'birth_weight_g', 'body_weights_g']];
+  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0]), FIRST_AFTER.map(x => x[0]), LIST_MAX.map(x => x[0]), LOSS.map(x => x[0])));
+  const nums = l => (Array.isArray(l) && l.length && l.every(x => typeof x === 'number' && isFinite(x)) ? l : null);
   const round = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
 
   function derive(input) {
@@ -57,6 +62,18 @@
       if (bad.length) { reasons[f] = 'у части измерений неполная отметка времени — интервал не вычисляется'; continue; }
       if (!after.length) { reasons[f] = `нет измерений после ${ev}`; continue; }
       data[f] = round((after[0] - te) / 3600e3, 2);
+    }
+    for (const [f, list] of LIST_MAX) {
+      if (!(list in data)) continue;
+      const l = nums(data[list]);
+      if (!l) { reasons[f] = `${list}: не все значения — числа, наибольшее не вычисляется`; continue; }
+      data[f] = Math.max(...l);
+    }
+    for (const [f, bw, list] of LOSS) {
+      if (!(bw in data) || !(list in data)) continue;
+      const l = nums(data[list]);
+      if (!l || !(typeof data[bw] === 'number' && data[bw] > 0)) { reasons[f] = 'масса при рождении или масса после рождения не числа — убыль не вычисляется'; continue; }
+      data[f] = round(Math.max(0, ...l.map(w => (data[bw] - w) / data[bw] * 100)), 1);
     }
     return { data, reasons, ignored };
   }
