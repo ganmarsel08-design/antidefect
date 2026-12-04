@@ -40,7 +40,7 @@
   function unconnected(catalog, protocols) {
     if (!catalog) return [];
     return (protocols || []).map(v => catalog.protocols.find(p => p.value === v)).filter(p => p && !p.rules_count)
-      .map(p => ({ value: p.value, label: p.label, edition_note: p.edition_note }));
+      .map(p => ({ value: p.value, label: p.label, edition_note: p.edition_note, no_rules_reason: p.no_rules_reason || null }));
   }
 
   /** Сведения карточки правила вне пилота: реквизиты протокола, пометка о редакции, оговорки и неясности из определения

@@ -39,6 +39,7 @@ function build() {
         registry_status: r.registry_status,
         edition_note: newer ? `в реестре есть более новая редакция №${newer.approval.no} от ${newer.approval.date_iso}; её текста в базе нет — правила по ней не подключены` : (c.edition_note || null),
         rules_db: db,
+        no_rules_reason: (d || db === 'pilot') ? null : (c.no_rules_reason || null),
         prefix: c.prefix || (d ? d.prefix : null),
         rules_count: db === 'pilot' ? PILOT.rules.filter(x => x.protocol === (c.id === 'nek' ? 'nek' : c.id)).length : d ? d.rules.length : 0,
       };

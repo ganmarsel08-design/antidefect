@@ -178,6 +178,14 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
       step('карточка вне пилота: «Полицитемия — протокол №27 от 15.09.2017 · редакция: до 2018», оговорки; у пилотных — нет',
         /Полицитемия — протокол №27 от 15\.09\.2017 · редакция: редакция до 2018/.test(info['POL-001'] || '') && /Оговорка:/.test(info['POL-001'] || '') && pilot === 0 && x.errs.length === 0);
     }
+    // 04.12: у протокола без правил — причина на экране 1 и на экране карточек
+    {
+      const x = await open('antidefect-expert.html');
+      const r1 = await x.p.textContent('[data-noreason="krestcovookopchikovaya-teratoma"]');
+      await x.p.selectOption('#sample', v); await x.p.check('#synth'); await x.p.check('.prot[value="Тератома"]'); await x.p.click('#go'); await x.p.click('nav button[data-s="3"]');
+      step('протокол без правил: причина на экране 1 и на экране карточек («Тератома»)',
+        /Почему нет правил: /.test(r1) && /требований, проверяемых по истории, нет/.test(await x.p.textContent('[data-noreason3="Тератома"]')) && x.errs.length === 0);
+    }
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
