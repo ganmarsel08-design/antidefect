@@ -32,10 +32,12 @@
   INTERVALS.push(['exchange_duration_h', 'exchange_transfusion_started_at', 'exchange_transfusion_ended_at', 3600e3]);
   INTERVALS.push(['rbc_transfusion_duration_h', 'rbc_transfusion_started_at', 'rbc_transfusion_ended_at', 3600e3]);
   // наибольшее значение списка чисел (суточные дозы из записей)
-  const LIST_MAX = [['amino_acids_max_g_kg_day', 'parenteral_amino_acids_g_kg_day']];
+  const LIST_MAX = [['amino_acids_max_g_kg_day', 'parenteral_amino_acids_g_kg_day'], ['ammonia_max_umol_l', 'ammonia_umol_l']];
+  // наименьшее значение списка чисел (длительность сеансов)
+  const LIST_MIN = [['kmc_session_min_minutes', 'kmc_sessions_minutes']];
   // наибольшая убыль массы от массы при рождении, %: [поле, масса при рождении, список масс]
   const LOSS = [['weight_loss_max_percent', 'birth_weight_g', 'body_weights_g']];
-  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0]), FIRST_AFTER.map(x => x[0]), LIST_MAX.map(x => x[0]), LOSS.map(x => x[0]), ['rop_first_exam_age_days', 'rop_first_exam_pma_weeks']));
+  const DERIVED_FIELDS = Object.freeze(INTERVALS.map(x => x[0]).concat(UNITS.map(x => x[0]), FIRST_AFTER.map(x => x[0]), LIST_MAX.map(x => x[0]), LIST_MIN.map(x => x[0]), LOSS.map(x => x[0]), ['rop_first_exam_age_days', 'rop_first_exam_pma_weeks']));
   // календарная дата (местная часть отметки «ГГГГ-ММ-ДД[Тчч:мм±чч:мм]») → номер суток; без даты — NaN
   const day = v => { const m = typeof v === 'string' && /^(\d{4})-(\d\d)-(\d\d)(?:T|$)/.exec(v); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; };
   const nums = l => (Array.isArray(l) && l.length && l.every(x => typeof x === 'number' && isFinite(x)) ? l : null);
@@ -72,6 +74,12 @@
       const l = nums(data[list]);
       if (!l) { reasons[f] = `${list}: не все значения — числа, наибольшее не вычисляется`; continue; }
       data[f] = Math.max(...l);
+    }
+    for (const [f, list] of LIST_MIN) {
+      if (!(list in data)) continue;
+      const l = nums(data[list]);
+      if (!l) { reasons[f] = `${list}: не все значения — числа, наименьшее не вычисляется`; continue; }
+      data[f] = Math.min(...l);
     }
     for (const [f, bw, list] of LOSS) {
       if (!(bw in data) || !(list in data)) continue;
