@@ -24,6 +24,7 @@ mark{background:#fde68a}mark.cur{background:#f59e0b;outline:2px solid #b45309}ta
 .card{border:1px solid #ddd;border-left:6px solid #999;border-radius:8px;padding:10px 12px;margin-bottom:10px}.card.ok{border-left-color:#2e8b57}.card.diff{border-left-color:#c0392b}.card.nd{border-left-color:#8a8f98}.card.amb{border-left-color:#d68910}
 .pill{font-size:11.5px;padding:2px 8px;border-radius:10px;background:#eee;margin-left:6px;display:inline-block}.pill.ok{background:#dcefe3}.pill.diff{background:#f6d5d1}.pill.nd{background:#e5e7ea}.pill.amb{background:#fbe5c4}
 .q{color:#555;font-size:12.5px}.cf{background:#fff4d6;padding:4px 8px;border-radius:6px;margin-top:6px;font-size:12.5px}.miss{color:#7a3b00;font-size:12.5px;margin-top:4px}.muted{color:#777;font-size:12px}
+.pg{border:1px solid #ddd;border-radius:6px;margin:6px 0;padding:4px 8px}.pg legend{font-size:12.5px;color:#555}.pl{display:block;margin:3px 0}.pl .muted{display:inline}.pl div.muted{display:block;margin-left:22px}
 .card input,.card textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:4px;border:1px dashed #bbb;border-radius:6px;font:inherit}
 .stale{background:#fde2e1;padding:6px 10px;border-radius:6px;margin-bottom:10px}.kpi{display:flex;gap:10px}.k{flex:1;border-radius:8px;padding:10px;text-align:center}.k b{display:block;font-size:24px}
 .jr{font-size:12px;color:#444;max-height:160px;overflow:auto;padding:6px 10px}.err{color:#a11;font-weight:600}
@@ -45,7 +46,7 @@ mark{background:#fde68a}mark.cur{background:#f59e0b;outline:2px solid #b45309}ta
    <div id="docxmsg"></div>
   </div>
   <div style="flex:1;min-width:260px"><h3>Параметры</h3>
-   <p>Протоколы истории:<br><label><input type="checkbox" class="prot" value="РДС"> РДС</label> <label><input type="checkbox" class="prot" value="НЭК"> НЭК</label> <label><input type="checkbox" class="prot" value="Сепсис"> Сепсис</label></p>
+   <div id="prots"><p>Протоколы истории:<br><label><input type="checkbox" class="prot" value="РДС"> РДС</label> <label><input type="checkbox" class="prot" value="НЭК"> НЭК</label> <label><input type="checkbox" class="prot" value="Сепсис"> Сепсис</label></p></div>
    <p class="muted">Часовой пояс устройства не используется. Отсутствующее время не подставляется.</p>
    <p>Источник текста:<br><label><input type="radio" name="srckind" id="synth" value="synthetic"> Синтетический пример</label><br><label><input type="radio" name="srckind" id="real" value="real"> Реальная история — обрабатывается только на этом компьютере; текст никуда не передаётся и не сохраняется программой</label><br><span class="muted">Программа не проверяет обезличивание. Не пересылайте реальный текст и выгрузку по реальной истории в чаты и общие папки.</span></p>
    <button class="pri" id="go">Извлечь данные</button> <span id="goerr" class="err"></span>
@@ -68,7 +69,7 @@ mark{background:#fde68a}mark.cur{background:#f59e0b;outline:2px solid #b45309}ta
 
 <section id="s3">
  <div id="stale" class="stale" hidden>Данные изменены после расчёта — карточки устарели. <button id="recalc">Пересчитать</button></div>
- <div id="partial3"></div><div id="source3"></div>
+ <div id="partial3"></div><div id="unconn3"></div><div id="source3"></div>
  <p>Показаны применимые правила, правила отмеченных протоколов и правила с неоднозначностью. <label><input type="checkbox" id="showhidden"> показать скрытые (<span id="hc">0</span> — другой протокол, применимость не установлена)</label></p>
  <div id="cards"></div>
 </section>

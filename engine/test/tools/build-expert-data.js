@@ -9,9 +9,11 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 const rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const EX = rd('engine/test/fixtures/stage7/stage7-extraction-gold.json');
 const data = {
-  generated_from: ['rules/pilot-rules.json', 'rules/expert-decisions.json', 'engine/test/fixtures/stage7/stage7-extraction-gold.json (только тексты)'],
+  generated_from: ['rules/pilot-rules.json', 'rules/expert-decisions.json', 'rules/ext-rules.json', 'rules/protocols-catalog.json', 'engine/test/fixtures/stage7/stage7-extraction-gold.json (только тексты)'],
   rules: rd('rules/pilot-rules.json'),
   expert_decisions: rd('rules/expert-decisions.json'),
+  ext_rules: rd('rules/ext-rules.json'),
+  catalog: rd('rules/protocols-catalog.json'),
   samples: EX.histories.map(h => ({ id: h.id, protocol: h.protocol, text: h.text })),
 };
 const out = '/* Сгенерировано engine/test/tools/build-expert-data.js — не редактировать вручную. Только синтетические данные. */\n' +

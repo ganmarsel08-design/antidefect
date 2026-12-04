@@ -6,10 +6,12 @@
 (function () {
   'use strict';
   const D = window.ANTIDEFECT_DATA, X = window.AntidefectExtract, CB = window.AntidefectCaseBuilder, V = window.AntidefectExpertView, DX = window.AntidefectDocx, RP = window.AntidefectReport;
-  const env = { RulesEngine: window.RulesEngine, Derive: window.RulesDerive, db: D.rules, expertDecisions: D.expert_decisions };
-  const DD = D.rules.data_dictionary;
-  const RULE = Object.fromEntries(D.rules.rules.map(r => [r.rule_id, r]));
-  const PROT = { rds: 'РДС', nek: 'НЭК', nec: 'НЭК', sepsis: 'Сепсис' };
+  const EXT = D.ext_rules || { rules: [], data_dictionary: {} }, CAT = D.catalog || null;
+  const env = { RulesEngine: window.RulesEngine, Derive: window.RulesDerive, db: D.rules, extDb: EXT, catalog: CAT, expertDecisions: D.expert_decisions };
+  const DD = Object.assign({}, EXT.data_dictionary, D.rules.data_dictionary);
+  const ALLRULES = D.rules.rules.concat(EXT.rules);
+  const RULE = Object.fromEntries(ALLRULES.map(r => [r.rule_id, r]));
+  const PROT = Object.assign({ rds: 'РДС', nek: 'НЭК', nec: 'НЭК', sepsis: 'Сепсис' }, CAT ? Object.fromEntries(CAT.protocols.map(p => [p.id, p.label])) : {});
   const DERIVED = new Set(window.RulesDerive.DERIVED_FIELDS || []);
   const isInput = f => DD[f] && !DD[f].derived && !DD[f].derived_from && !DD[f].superseded_in_revised_rules_by && !DERIVED.has(f);
   const CLS = { 'соответствие': 'ok', 'предварительное отличие': 'diff', 'недостаточно данных': 'nd', 'применимость не установлена': 'nd', 'неоднозначность': 'amb', 'неоднозначность (применимость)': 'amb' };
@@ -41,6 +43,23 @@
 
   // ── экран 1
   for (const s of D.samples) $('sample').appendChild(h('option', { value: s.id }, s.id));
+  // перечень протоколов РК (rules/protocols-catalog.json): флажки по группам, у каждого — число подключённых правил и пометка редакции
+  if (CAT) {
+    const P = clear($('prots'));
+    P.appendChild(h('p', null, 'Протоколы истории (отметьте все, по которым проверять):'));
+    for (const g of CAT.groups) {
+      const ps = CAT.protocols.filter(p => p.group === g.id); if (!ps.length) continue;
+      P.appendChild(h('fieldset', { class: 'pg', 'data-group': g.id }, h('legend', null, g.name), ps.map(p => h('label', { class: 'pl', title: `№${p.approval.no} от ${p.approval.date}` },
+        h('input', { type: 'checkbox', class: 'prot', value: p.value, 'data-protocol': p.id }), ' ', p.label,
+        h('span', { class: 'muted' }, ` · №${p.approval.no}/${p.approval.date.slice(0, 4)}`),
+        p.rules_count ? h('span', { class: 'pill ok', 'data-rules': p.rules_count }, `правил: ${p.rules_count}`) : h('span', { class: 'pill nd', 'data-rules': '0' }, 'правила не подключены'),
+        p.edition_note ? h('div', { class: 'muted', 'data-edition': p.id }, p.edition_note) : null))));
+    }
+  }
+  function unconnNote(v) {
+    const u = v.unconnected || [];
+    return u.length ? h('div', { class: 'warnbox', 'data-unconnected': u.map(x => x.value).join('|') }, 'Правила по протоколам ' + u.map(x => '«' + x.label + '»').join(', ') + ' ещё не подключены — по ним проверка не выполнялась. Отсутствие замечаний по этим протоколам не означает соответствия.') : null;
+  }
   $('sample').addEventListener('change', () => {
     const s = D.samples.find(x => x.id === $('sample').value); if (!s) return;
     $('text').value = s.text; S.docx = null; clear($('docxmsg'));
@@ -206,9 +225,9 @@
     // недостающие для отмеченных протоколов сведения
     const need = clear($('need'));
     const have = new Set(s.items.filter(x => x.status !== CB.STATUS.REJECTED).map(x => x.candidate.field));
-    const pref = S.protocols.map(p => ({ 'РДС': 'RDS', 'НЭК': 'NEC', 'Сепсис': 'SEP' })[p]);
+    const PX = V.prefixes(CAT), pref = S.protocols.map(p => PX[p]).filter(Boolean);
     const req = new Set();
-    for (const r of D.rules.rules) if (pref.some(p => r.rule_id.startsWith(p))) for (const d of r.required_data) if (isInput(d.field)) req.add(d.field);
+    for (const r of ALLRULES) if (pref.some(p => r.rule_id.startsWith(p + '-'))) for (const d of r.required_data) if (isInput(d.field)) req.add(d.field);
     const miss = [...req].filter(f => !have.has(f) && DD[f]);
     const genta = s.items.some(x => x.candidate.field === 'gentamicin_given' && x.status !== CB.STATUS.REJECTED);
     if (genta && !have.has('postnatal_age_days')) need.appendChild(h('div', { class: 'warnbox', 'data-need': 'postnatal_age_days' }, 'Постнатальный возраст не найден: он нужен для сверки дозы гентамицина с таблицей стр. 18. Программа возраст из дат не вычисляет — при необходимости внесите его вручную.'));
@@ -273,6 +292,7 @@
     $('stale').hidden = CB.fingerprint(b) === S.lastFp;
     const v = S.lastView;
     clear($('partial3')).appendChild(partialNote() || document.createTextNode(''));
+    clear($('unconn3')).appendChild(unconnNote(v) || document.createTextNode(''));
     clear($('source3')).appendChild(sourceNote(b) || document.createTextNode(''));
     clear($('source4')).appendChild(sourceNote(b) || document.createTextNode(''));
     updateExport();

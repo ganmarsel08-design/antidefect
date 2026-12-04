@@ -31,6 +31,18 @@
     : r.applicability === 'зависит_от_неоднозначности' ? 'неоднозначность (применимость)'
     : (OBS[r.observation] || r.observation);
 
+  // значение флажка протокола → префикс правил; без перечня — три пилотных протокола
+  function prefixes(catalog) {
+    if (!catalog) return PREFIX;
+    const m = {}; for (const p of catalog.protocols) if (p.prefix) m[p.value] = p.prefix; return m;
+  }
+  /** Отмеченные врачом протоколы, правила которых ещё не подключены: [{value, label, edition_note}]. */
+  function unconnected(catalog, protocols) {
+    if (!catalog) return [];
+    return (protocols || []).map(v => catalog.protocols.find(p => p.value === v)).filter(p => p && !p.rules_count)
+      .map(p => ({ value: p.value, label: p.label, edition_note: p.edition_note }));
+  }
+
   const SEP006_NO_AGE = 'Соответствует проверенному фрагменту текста. Возрастная таблица не проверена: отсутствует постнатальный возраст.';
 
   function uiWarnings(results, data, Derive) {
@@ -51,8 +63,12 @@
     const data = built.case.data;
     const o = env.RulesEngine.evaluate(env.db, built.case, { expert_decisions: env.expertDecisions });
     if (o.final_conclusion !== null && o.final_conclusion !== undefined) throw new Error('движок вернул окончательный вывод — недопустимо на этапе 7');
-    const own = (protocols || []).map(p => PREFIX[p]).filter(Boolean);
-    const rules = o.results.map(r => ({
+    // правила протоколов вне пилота — отдельная база (rules/ext-rules.json), тот же движок; пилотная база не меняется
+    const x = env.extDb && env.extDb.rules.length ? env.RulesEngine.evaluate(env.extDb, built.case, {}) : null;
+    if (x && x.final_conclusion !== null && x.final_conclusion !== undefined) throw new Error('движок вернул окончательный вывод — недопустимо');
+    const pref = prefixes(env.catalog);
+    const own = (protocols || []).map(p => pref[p]).filter(Boolean);
+    const rules = o.results.concat(x ? x.results : []).map(r => ({
       rule_id: r.rule_id, applicability: r.applicability, observation: r.observation, label: label(r),
       parts: (r.parts || []).map(p => ({ part_id: p.part_id, applicability: p.applicability, observation: p.observation, label: label(p) })),
       missing_data: r.missing_data || [], own_protocol: own.some(p => r.rule_id.startsWith(p)), raw: r,
@@ -63,7 +79,8 @@
     for (const r of shown) counts[r.label] = (counts[r.label] || 0) + 1;
     return {
       final_conclusion: null,
-      active_conflicts: (o.conflicts || []).map(c => c.id || c),
+      active_conflicts: (o.conflicts || []).concat(x ? x.conflicts || [] : []).map(c => c.id || c),
+      unconnected: unconnected(env.catalog, protocols),
       rules, shown, hidden, counts,
       ui_warnings: uiWarnings(o.results, data, env.Derive),
       completeness: built.completeness,
@@ -95,5 +112,5 @@
     return out;
   }
 
-  return { view, timelineAlternatives, label, SEP006_NO_AGE, OBS };
+  return { view, prefixes, unconnected, timelineAlternatives, label, SEP006_NO_AGE, OBS };
 }));

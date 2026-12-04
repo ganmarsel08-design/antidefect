@@ -38,6 +38,16 @@ const res = []; const step = (n, ok) => { res.push(ok); console.log((ok ? 'ok   
     step('без выбора источника текста извлечение не запускается', /источник текста/.test(await r.p.textContent('#goerr')) && await r.p.isVisible('#s1'));
     await r.p.check('#real'); await r.p.click('#go'); await r.p.waitForTimeout(300);
     step('«реальная история»: извлечение запускается без отметки «синтетический»', !(await r.p.isChecked('#synth')) && /Найдено: \d+/.test(await r.p.textContent('#cnt')) && r.errs.length === 0);
+    // 04.12: на экране 1 — все 29 протоколов РК по группам; у протокола без правил — «правила не подключены»,
+    // и на экране карточек — пометка, что по нему проверка не выполнялась.
+    const c = await open('antidefect-expert.html');
+    step('экран 1: 29 протоколов в 9 группах, у каждого число правил или «не подключены»',
+      (await c.p.$$eval('.prot', x => x.length)) === 29 && (await c.p.$$eval('fieldset.pg', x => x.length)) === 9 && (await c.p.$$eval('.pl [data-rules]', x => x.length)) === 29);
+    const none = await c.p.$eval('.pl [data-rules="0"]', e => e.parentElement.querySelector('.prot').value);
+    await c.p.selectOption('#sample', v); await c.p.check('#synth'); await c.p.check(`.prot[value="${none}"]`); await c.p.click('#go');
+    await c.p.click('nav button[data-s="3"]');
+    step('отмечен протокол без правил: на экране карточек пометка «не подключены — проверка не выполнялась»',
+      /ещё не подключены — по ним проверка не выполнялась/.test(await c.p.textContent('#unconn3')) && c.errs.length === 0);
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   const ok = res.filter(Boolean).length; console.log(`этап 8, один файл для приёмки: ${ok}/${res.length}`); process.exit(ok === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });
