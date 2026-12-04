@@ -46,6 +46,22 @@
    },
    "registry_status": "не проверен"
   },
+  "bld": {
+   "protocol_id": "bld",
+   "doc_id": "КП-ДЛ:bronholegocnaa-displazia-vozniksaa-v-perinatal-nom-periode:2024-06-28",
+   "title": "Бронхолегочная дисплазия, возникшая в перинатальном периоде",
+   "edition": {
+    "approval_no": "210",
+    "approval_date": "2024-06-28",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "a00876e1b62b1a9fa805d50936d89866890b72537961dc3df0d815d236299849",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
+  },
   "enteralnoe-pitanie": {
    "protocol_id": "enteralnoe-pitanie",
    "doc_id": "КП-МВ:enteral-noe-pitanie-donosennyh-i-nedonosennyh-detej:2023-01-13",
@@ -157,6 +173,22 @@
     "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
    },
    "registry_status": "не проверен"
+  },
+  "retinopatiya": {
+   "protocol_id": "retinopatiya",
+   "doc_id": "КП-ДЛ:aktivnaa-retinopatia-nedonosennyh:2022-08-05",
+   "title": "Активная ретинопатия недоношенных",
+   "edition": {
+    "approval_no": "166",
+    "approval_date": "2022-08-05",
+    "approval_body": "Объединенная комиссия по качеству медицинских услуг МЗ РК"
+   },
+   "text_source": {
+    "base": "neo-pro data/protocols.json",
+    "text_sha256": "cd826d9bd581ce1ae1fd25ac1106484bab1f8cf34775dc94389856b9412f990b",
+    "pages": "в базе текста нет номеров страниц — раздел указан, страницу сверить по PDF"
+   },
+   "registry_status": "не проверен"
   }
  },
  "data_dictionary": {
@@ -229,6 +261,18 @@
    "unit": "да/нет",
    "type": "tri",
    "false_means": "отсутствие записи — нет данных",
+   "since": "ext-0.1"
+  },
+  "caffeine_loading_dose_mg_kg": {
+   "description": "Кофеина цитрат, доза насыщения",
+   "unit": "мг/кг",
+   "type": "number",
+   "since": "ext-0.1"
+  },
+  "caffeine_maintenance_dose_mg_kg": {
+   "description": "Кофеина цитрат, поддерживающая доза",
+   "unit": "мг/кг",
+   "type": "number",
    "since": "ext-0.1"
   },
   "fortifier_start_volume_ml_kg": {
@@ -455,6 +499,34 @@
    "description": "Объём болюса для восполнения ОЦК",
    "unit": "мл/кг",
    "type": "number",
+   "since": "ext-0.1"
+  },
+  "rop_exam_dates": {
+   "description": "Даты осмотров глазного дна (офтальмолог)",
+   "unit": "дата",
+   "type": "list",
+   "record_format": "ГГГГ-ММ-ДД",
+   "since": "ext-0.1"
+  },
+  "rop_first_exam_age_days": {
+   "description": "Постнатальный возраст при первом осмотре глазного дна, полных суток (вычисляется по датам)",
+   "unit": "сут",
+   "type": "derived",
+   "derived_from": [
+    "birth_at",
+    "rop_exam_dates"
+   ],
+   "since": "ext-0.1"
+  },
+  "rop_first_exam_pma_weeks": {
+   "description": "Постконцептуальный возраст при первом осмотре, недели (вычисляется: срок гестации + возраст)",
+   "unit": "нед",
+   "type": "derived",
+   "derived_from": [
+    "gestational_age_weeks",
+    "birth_at",
+    "rop_exam_dates"
+   ],
    "since": "ext-0.1"
   }
  },
@@ -795,6 +867,123 @@
      "field": "rewarming_started_at",
      "description": "Начало согревания",
      "unit": "дата-время"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "BPD-001",
+   "protocol": "bld",
+   "doc_id": "КП-ДЛ:bronholegocnaa-displazia-vozniksaa-v-perinatal-nom-periode:2024-06-28",
+   "source": {
+    "section": "Медикаментозное лечение → кофеин",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение → кофеин",
+      "text": "Кофеин цитрат (3мл) в/в 20 мг/кг – в первые сутки жизни (доза насыщения), 5-10мг/кг – поддерживающая доза",
+      "sha256": "03daa168d885f07020a90f2e88e92cfbe8254941a9c67afab11faf17dff68da0"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "введена доза насыщения кофеина цитрата",
+    "condition": {
+     "field": "caffeine_loading_dose_mg_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "доза насыщения кофеина цитрата 20 мг/кг",
+    "check": {
+     "field": "caffeine_loading_dose_mg_kg",
+     "op": "eq",
+     "value": 20
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "схема дозирования без модального слова",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Введение «в первые сутки жизни» правило не проверяет (счёт суток — см. решение 01.12)."
+   ],
+   "required_data": [
+    {
+     "field": "caffeine_loading_dose_mg_kg",
+     "description": "Кофеин, доза насыщения",
+     "unit": "мг/кг"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "BPD-002",
+   "protocol": "bld",
+   "doc_id": "КП-ДЛ:bronholegocnaa-displazia-vozniksaa-v-perinatal-nom-periode:2024-06-28",
+   "source": {
+    "section": "Медикаментозное лечение → кофеин",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Медикаментозное лечение → кофеин",
+      "text": "Кофеин цитрат (3мл) в/в 20 мг/кг – в первые сутки жизни (доза насыщения), 5-10мг/кг – поддерживающая доза",
+      "sha256": "03daa168d885f07020a90f2e88e92cfbe8254941a9c67afab11faf17dff68da0"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "назначена поддерживающая доза кофеина цитрата",
+    "condition": {
+     "field": "caffeine_maintenance_dose_mg_kg",
+     "op": "present"
+    }
+   },
+   "requirement": {
+    "description": "поддерживающая доза кофеина цитрата 5–10 мг/кг",
+    "check": {
+     "all": [
+      {
+       "field": "caffeine_maintenance_dose_mg_kg",
+       "op": "gte",
+       "value": 5
+      },
+      {
+       "field": "caffeine_maintenance_dose_mg_kg",
+       "op": "lte",
+       "value": 10
+      }
+     ]
+    }
+   },
+   "normativity": "рекомендуется",
+   "normativity_marker": "схема дозирования без модального слова",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Снижение дозы с 10 до 5 мг/кг при ЧСС более 180 уд/мин правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "caffeine_maintenance_dose_mg_kg",
+     "description": "Кофеин, поддерживающая доза",
+     "unit": "мг/кг"
     }
    ],
    "evidence_level": {
@@ -2221,6 +2410,138 @@
     "note": "в тексте рекомендации уровень доказательности не указан"
    },
    "ambiguities": [],
+   "notes": null,
+   "protocol_conflicts": [],
+   "status": "кандидат, ожидает экспертного подтверждения",
+   "expert_confirmation": null
+  },
+  {
+   "rule_id": "ROP-001",
+   "protocol": "retinopatiya",
+   "doc_id": "КП-ДЛ:aktivnaa-retinopatia-nedonosennyh:2022-08-05",
+   "source": {
+    "section": "Скрининг → первый скрининговый осмотр",
+    "quotes": [
+     {
+      "page": null,
+      "section": "Скрининг → первый скрининговый осмотр",
+      "text": "Первый скрининговый осмотр глазного дна осуществляется: - на 30-31 неделе ПКВ у недоношенных новорожденных со сроком гестации менее 27 недель; - на 4 неделе постнатального возраста у недоношенных новорожденных со сроком гестации ≥ 27 недель.",
+      "sha256": "e909e69090b73ad4c8366169c9e94f4cccfdc9f2c4a61d2db05abe768adfbf45"
+     }
+    ]
+   },
+   "kind": "требование",
+   "applicability": {
+    "description": "недоношенный, записаны дата рождения и осмотры глазного дна",
+    "condition": {
+     "all": [
+      {
+       "field": "gestational_age_weeks",
+       "op": "lt",
+       "value": 37
+      },
+      {
+       "field": "rop_exam_dates",
+       "op": "present"
+      }
+     ]
+    }
+   },
+   "requirement": {
+    "description": "первый осмотр: срок <27 нед — на 30–31 неделе ПКВ; срок ≥27 нед — на 4-й неделе жизни (21–27 полных суток)",
+    "parts": [
+     {
+      "part_id": "lt27",
+      "description": "срок менее 27 недель — 30–31 неделя ПКВ",
+      "applicability": {
+       "description": "срок гестации менее 27 недель",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "lt",
+        "value": 27
+       }
+      },
+      "check": {
+       "all": [
+        {
+         "field": "rop_first_exam_pma_weeks",
+         "op": "gte",
+         "value": 30
+        },
+        {
+         "field": "rop_first_exam_pma_weeks",
+         "op": "lt",
+         "value": 32
+        }
+       ]
+      }
+     },
+     {
+      "part_id": "ge27",
+      "description": "срок 27 недель и более — 4-я неделя постнатального возраста",
+      "applicability": {
+       "description": "срок гестации 27 недель и более",
+       "condition": {
+        "field": "gestational_age_weeks",
+        "op": "gte",
+        "value": 27
+       }
+      },
+      "check": {
+       "all": [
+        {
+         "field": "rop_first_exam_age_days",
+         "op": "gte",
+         "value": 21
+        },
+        {
+         "field": "rop_first_exam_age_days",
+         "op": "lte",
+         "value": 27
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "normativity": "обязательно",
+   "normativity_marker": "без модального слова («осуществляется»)",
+   "normativity_basis": "класс выставлен по формулировке цитаты; подлежит подтверждению экспертом",
+   "exceptions_and_caveats": [
+    "Возраст считается по календарным датам: 4-я неделя жизни — 21–27 полных суток (обе трактовки счёта суток дают одно и то же).",
+    "Кратность повторных осмотров правило не проверяет."
+   ],
+   "required_data": [
+    {
+     "field": "gestational_age_weeks",
+     "description": "Гестационный возраст",
+     "unit": "недели"
+    },
+    {
+     "field": "birth_at",
+     "description": "Дата рождения",
+     "unit": "дата"
+    },
+    {
+     "field": "rop_exam_dates",
+     "description": "Даты осмотров глазного дна",
+     "unit": "дата"
+    }
+   ],
+   "evidence_level": {
+    "value": null,
+    "note": "в тексте рекомендации уровень доказательности не указан"
+   },
+   "ambiguities": [
+    {
+     "id": "ROP-001-A1",
+     "blocking": "no",
+     "scope": "requirement",
+     "decision_by": "врач-эксперт",
+     "decision": null,
+     "text": "ПКВ считается как срок гестации в целых неделях плюс возраст; дни сверх целых недель срока в записи обычно не указаны — у границы 30/32 недель возможна ошибка до 6 суток."
+    }
+   ],
    "notes": null,
    "protocol_conflicts": [],
    "status": "кандидат, ожидает экспертного подтверждения",
