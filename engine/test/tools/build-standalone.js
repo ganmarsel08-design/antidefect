@@ -18,6 +18,13 @@ function build() {
     return `<script>${code}</script>`;
   });
   if (/<script src=/.test(html) || !hashes.length) throw new Error('не все скрипты встроены');
+  // Значок приложения (ярлык Edge/Chrome, вкладка): встраивается как data:, т.к. CSP разрешает картинки только data:.
+  let icons = 0;
+  html = html.replace(/(<link rel="(?:icon|apple-touch-icon)"[^>]*href=")(icons\/[^"]+\.png)(")/g, (all, a, src, b) => {
+    icons++;
+    return a + 'data:image/png;base64,' + fs.readFileSync(path.join(ENG, src)).toString('base64') + b;
+  });
+  if (!icons || /href="icons\//.test(html)) throw new Error('значок не встроен');
   const before = html;
   html = html.replace(/script-src 'self' file:;/, `script-src ${hashes.join(' ')};`);
   if (html === before) throw new Error('CSP script-src не найден');
