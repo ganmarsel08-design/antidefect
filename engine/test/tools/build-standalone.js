@@ -18,6 +18,14 @@ function build() {
     return `<script>${code}</script>`;
   });
   if (/<script src=/.test(html) || !hashes.length) throw new Error('не все скрипты встроены');
+  // Значок приложения (ярлык Edge/Chrome, вкладка) добавляется только в собранный файл и только как data::
+  // CSP разрешает картинки лишь data:, а ссылка на файл в engine/expert.html дала бы ошибку CSP в консоли.
+  const ICONS = [['icon', 32, 'favicon-32.png'], ['icon', 192, 'icon-192.png'], ['icon', 512, 'icon-512.png'], ['apple-touch-icon', 180, 'apple-touch-icon.png']];
+  const links = ICONS.map(([rel, n, f]) => `<link rel="${rel}" type="image/png" sizes="${n}x${n}" href="data:image/png;base64,`
+    + fs.readFileSync(path.join(ENG, 'icons', f)).toString('base64') + '">').join('\n');
+  const noIcon = html;
+  html = html.replace(/(<title>[^<]*<\/title>\n)/, (t) => t + links + '\n');
+  if (html === noIcon) throw new Error('значок не встроен: <title> не найден');
   const before = html;
   html = html.replace(/script-src 'self' file:;/, `script-src ${hashes.join(' ')};`);
   if (html === before) throw new Error('CSP script-src не найден');
