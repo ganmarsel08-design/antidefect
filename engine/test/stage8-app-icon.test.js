@@ -1,5 +1,5 @@
 // 05.12.2026 просьба владельца: у ярлыка «Антидефект» на рабочем столе был стандартный значок Edge.
-// Проверка: значок есть в исходнике и в обеих собранных версиях (для врача и для коллег), встроен как data:
+// Проверка: значок есть в исходнике и в обеих собранных версиях (для врача и для коллег); в исходнике его нет, встроен как data:
 // (CSP разрешает картинки только data:), PNG нужных размеров, политика безопасности не ослаблена.
 'use strict';
 const test = require('node:test');
@@ -26,11 +26,10 @@ test('файлы значка существуют и имеют заявлен�
   assert.match(fs.readFileSync(path.join(ENG, 'icons/icon.svg'), 'utf8'), /^<svg /);
 });
 
-test('исходник ссылается на значок, каждая ссылка указывает на существующий файл', () => {
-  const hrefs = [...SRC.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)].map(m => m[1]);
-  assert.ok(hrefs.includes('icons/icon-192.png') && hrefs.includes('icons/icon-512.png'), hrefs.join());
-  assert.ok(SRC.includes('rel="apple-touch-icon"'));
-  for (const h of hrefs) assert.ok(fs.existsSync(path.join(ENG, h)), h);
+test('исходник (engine/expert.html) не ссылается на файлы значка — CSP img-src data: их заблокировал бы', () => {
+  // регрессия PR #66, первая версия: ссылки icons/*.png в исходнике давали ошибки CSP в браузерных сценариях
+  assert.doesNotMatch(SRC, /rel="(?:icon|apple-touch-icon)"/);
+  assert.doesNotMatch(SRC, /icons\//);
 });
 
 for (const [name, html] of BUILT) {
@@ -52,4 +51,5 @@ for (const [name, html] of BUILT) {
 test('сборка без файла значка падает, а не выпускает страницу без значка', () => {
   const tool = fs.readFileSync(path.join(ENG, 'test/tools/build-standalone.js'), 'utf8');
   assert.match(tool, /значок не встроен/);
+  for (const f of ['favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) assert.ok(tool.includes(f), f);
 });
