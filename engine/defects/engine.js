@@ -26,8 +26,9 @@
   const offCache = {};
   function offDays(y) {
     if (offCache[y]) return offCache[y];
-    const set = new Set(D.HOLIDAYS.map(h => T.dayNo(y, +h.slice(0, 2), +h.slice(3))));
-    for (const h of D.HOLIDAYS) { const n = T.dayNo(y, +h.slice(0, 2), +h.slice(3)); if (h !== '01-07' && [0, 6].includes(T.weekday(n))) { let k = n + 1; while (set.has(k) || [0, 6].includes(T.weekday(k))) k++; set.add(k); } }
+    const list = D.HOLIDAYS.filter(h => { const r = D.HOLIDAYS_BY_YEAR[h]; return !r || (y >= r[0] && y <= r[1]); }), set = new Set(list.map(h => T.dayNo(y, +h.slice(0, 2), +h.slice(3))));
+    for (const h of list) { const n = T.dayNo(y, +h.slice(0, 2), +h.slice(3)); if (h !== '01-07' && [0, 6].includes(T.weekday(n))) { let k = n + 1; while (set.has(k) || [0, 6].includes(T.weekday(k))) k++; set.add(k); } }
+    if (D.KURBAN[y]) set.add(T.dayNo(y, +D.KURBAN[y].slice(0, 2), +D.KURBAN[y].slice(3)));
     return (offCache[y] = set);
   }
   const isWorkday = n => ![0, 6].includes(T.weekday(n)) && !offDays(T.fromDay(n).y).has(n);
@@ -84,11 +85,14 @@
     out.neonatal = out.newborn;
     out.child = !out.newborn && ageDays !== null && ageDays > 28 && ageDays < 18 * 365.25;
     out.motherChart = !out.newborn && (motherChart || (has('роды|родоразрешен\\p{L}*|беременност\\p{L}*|кесарев\\p{L}*') && has('акушер\\p{L}*|роддом|родильн\\p{L}*|перинатальн\\p{L}*\\s+центр')));
+    // Дневной стационар, программный гемодиализ: упомянут как место лечения, а не как рекомендация на будущее
+    out.dayHospital = !!find('дневн\\p{L}*\\s+стационар\\p{L}*|стационарозамещающ\\p{L}*|күндізгі\\s+стационар\\p{L}*').find(x => !/(?:направ|рекоменд|переве|продолж|показан|ранее|перевод|в\s+условия)\p{L}*[^.\n]{0,50}$/iu.test(text.slice(M.lineStart(x.s), x.s)) && !['recom', 'morbi', 'vitae'].includes((M.fieldAt(x.s) || {}).name)) || find('сеанс\\p{L}*\\s+(?:программн\\p{L}*\\s+)?(?:гемо)?диализ\\p{L}*').length >= 3 && has('программн\\p{L}*\\s+(?:гемо)?диализ\\p{L}*|(?:3|2|три|два)\\s*раза?\\s*в\\s+неделю') && !has('реанимац\\p{L}*|ОРИТ|ОАРИТ');
     out.lethal = F.death.some(d => !d.mother && !d.anam) || R.some(r => r.type === 'deathEpi');
     // Переливание: протокол или утвердительная запись о проведённой трансфузии
-    const tr = R.find(r => r.type === 'transf') || null;
+    const NOTDONE = /^[\s:–—-]*(?:не\s+(?:провод|требов|показан|выполн|было)|нет(?!\p{L})|отрица|жүргізілме|жоқ|в\s+(?:19|20)\d\d|ранее|(?:19|20)\d\d\s*(?:г|ж))/iu, done = r => { const a = text.slice(r.start, r.end).replace(/^[^:\n]{0,60}?(?=[:–—]|\s+не\s|\s+в\s+(?:19|20)\d\d)/u, ''); return !NOTDONE.test(a); };
+    const tr = R.find(r => r.type === 'transf' && done(r)) || null;
     const tm = tr ? null : find('(?:перелит\\p{L}*|проведен\\p{L}*\\s+(?:гемо)?трансфузи\\p{L}*|(?:гемо)?трансфузи\\p{L}*\\s+(?:эр\\p{L}*|СЗП|тромбо\\p{L}*|свежезаморож\\p{L}*|плазм\\p{L}*)|переливани\\p{L}*\\s+(?:эр\\p{L}*|СЗП|тромбо\\p{L}*|свежезаморож\\p{L}*|плазм\\p{L}*|компонент\\p{L}*)|құйылды|қан\\s+құю\\s+жүргізілді)')
-      .find(x => !ctx.T.negated(text, x.s, x.e) && !M.isMother(x.s) && !/(?:планир|показан|решен|при\s+(?:сниж|необход)|нужда|вопрос|согласи|в\s+анамнезе|ранее|готов|порог)/iu.test(text.slice(...ctx.T.clauseBounds(text, x.s, x.e))) && !['recom', 'morbi', 'vitae', 'planTreat', 'planBoth'].includes((M.fieldAt(x.s) || {}).name)) || null;
+      .find(x => !ctx.T.negated(text, x.s, x.e) && !M.isMother(x.s) && !/(?:планир|показан|решен|при\s+(?:сниж|необход)|нужда|вопрос|согласи|в\s+анамнезе|ранее|готов|порог|кристаллоид|коллоид|физраствор|физ\.?\s?р|раствор|глюкоз|Рингер|NaCl|натри|в\s+(?:19|20)\d\d\s*(?:г|$)|не\s+провод)/iu.test(text.slice(...ctx.T.clauseBounds(text, x.s, x.e))) && !['recom', 'morbi', 'vitae', 'planTreat', 'planBoth'].includes((M.fieldAt(x.s) || {}).name)) || null;
     out.transfusion = tr ? { rec: tr } : tm ? { at: tm } : null;
     // Операция в эту госпитализацию
     const op = R.find(r => r.type === 'op') || null;
@@ -132,6 +136,8 @@
     if (!F.adm) n.push('Дата поступления не найдена: сроки осмотров и диагноза не проверялись.');
     if (!F.dis && !F.dea) n.push('Дата выписки не найдена: проверка идёт до последней датированной записи.');
     if (F.adm && (!ctx.recs('adm').length || !ctx.recs('epi', 'deathEpi').length || ctx.recs('diary').length < 2)) n.push('Похоже, загружена не вся карта. Замечания «Отсутствие данных» означают только, что записи нет в этом тексте.');
+    if (ctx.dayHospital) n.push('Похоже на дневной стационар или программный гемодиализ: сроки ежедневных записей, диагноза и осмотра заведующего не проверялись.');
+    if (F.dis || F.dea) n.push('Если данные карты уже подтверждены при выписке, исправлять их нельзя (примечание к форме № 001/у): оформляется письменное пояснение, порядок — в службе внутренней экспертизы. Варианты исправления относятся к карте, которая ещё не закрыта.');
     if (!ctx.recs('diary', 'adm', 'head').length) n.push('Врачебные осмотры и дневники в тексте не распознаны: проверка записей неполная.');
     return n;
   }

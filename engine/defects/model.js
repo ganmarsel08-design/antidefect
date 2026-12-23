@@ -157,6 +157,8 @@
       if (!type && d && (DIARY_SECTION.has(section) || STATE.test(rest.slice(0, 160))) && !['labs', 'orders', 'epi', 'mother', 'obs'].includes(section)) type = 'diary';
       if (!type && d && ['labs', 'orders'].includes(section) && (/^(?:состояни|сост\.|жалоб|дневник|самочувств|осмотр|в\s+сознании|жағдай|шағым)/iu.test(rest) || ((section === 'labs' || t) && examLike(rest.slice(0, 250))))) type = 'diary';
       if (!type && !d && t && section === 'diary' && STATE.test(rest.slice(0, 160)) && seenDay) type = 'diary';
+      if (type === 'head' && !d && !t && cur && cur.type !== 'passport' && /^\s*(?:осмотрен\p{L}*\s+(?:совместно|с\s+зав)|совместн\p{L}*\s+(?:осмотр|обход)|(?:осмотр|обход)\s+совместн)/iu.test(rest)) continue;
+      if (['cons', 'transf'].includes(type) && !d && /^[^:\n]{0,40}[:–—-]?\s*(?:не\s+(?:провод|требов|показан|назнач)|жүргізілме|в\s+(?:19|20)\d\d)/iu.test(rest)) continue;
       if (!type) continue;
       open({ type, start: ln.start + (raw.length - raw.trimStart().length), headEnd, date: d || null, time: t || null, end: null });
       section = type; if (d) seenDay = true;
@@ -239,16 +241,16 @@
         const s = m.index, e = s + m[0].length, end = Math.min(M.lineEnd(e), e + 70);
         // между меткой и датой не должно быть другой метки события
         let d = M.datesIn(e, Math.min(text.length, end + 1))[0] || (/^\s*:?\s*$/.test(text.slice(e, M.lineEnd(e))) ? M.datesIn(e, Math.min(text.length, e + 40))[0] : null);
-        if (d && new RegExp(Object.entries(EVENTS).filter(([x]) => x !== k).map(([, v]) => v).join('|') + '|анализ|посев|операци|планир|прошл|предыдущ|ранее|туберкул|следующ', 'iu').test(text.slice(e, d.start))) d = null;
+        if (d && new RegExp(Object.entries(EVENTS).filter(([x]) => x !== k).map(([, v]) => v).join('|') + '|анализ|посев|операци|планир|прошл|предыдущ|ранее|туберкул|следующ|мат(?:ери|ь)(?!\\p{L})|отц|отец|реб[её]нк|плода|супруг|муж', 'iu').test(text.slice(e, d.start))) d = null;
         const tm = d ? M.times.find(t => t.start >= d.end && t.start - d.end <= 22 && !/[\n;]/.test(text.slice(d.end, t.start)) && !/(?:осмотр|выписк|поступ)/iu.test(text.slice(d.end, t.start))) || M.times.find(t => t.start >= e && t.end <= d.start) : M.times.find(t => t.start >= e && t.start - e <= 24 && !/[\n;.]/.test(text.slice(e, t.start)));
         if (!d && k !== 'death') continue; if (!d && !tm) continue;
         if (T.negated(text, s, e) && k !== 'birth') continue;
         const before = text.slice(Math.max(M.lineStart(s), s - 60), s);
-        if (k === 'admission' && (/(?:ранее|предыдущ|прошл\p{L}*|повторно\s+в|до\s+этого|предшеств|в\s+анамнезе|бұрын)[^.;]*$/iu.test(before) || /^(?:[^\n]{0,60})(?:ранее|в\s+роддом)/iu.test(text.slice(e, d ? d.start : e)))) continue;
-        if (k === 'discharge' && /(?:планир|после|предыдущ|прошл|ранее|при\s+предыдущ|до\s+)[^.;]*$/iu.test(before)) continue;
+        if (k === 'admission' && (/(?:ранее|предыдущ|прошл\p{L}*|повторно\s+в|до\s+этого|предшеств|в\s+анамнезе|бұрын)[^.;]{0,60}[.;:]?\s*(?:дата\s+)?$|(?:прошл|предыдущ|предшеств)\p{L}*\s+госпитализ[^\n]*$/iu.test(text.slice(M.lineStart(s), s)) || /^\s*(?:в|во)\s+[^\n\d]{0,40}отделение/iu.test(text.slice(e, e + 60)) || /^(?:[^\n]{0,60})(?:ранее|в\s+роддом)/iu.test(text.slice(e, d ? d.start : e)))) continue;
+        if (k === 'discharge' && /(?:планир|после|предыдущ|прошл|ранее|при\s+предыдущ|до\s+)[^.;]*$/iu.test(before) || /(?:прошл|предыдущ|предшеств)\p{L}*\s+госпитализ[^\n]*$/iu.test(text.slice(M.lineStart(s), s))) continue;
         const f = M.fieldAt(s), anam = f && ['morbi', 'vitae'].includes(f.name);
         if (d && !d.valid) { out[k].push({ start: s, end: d.end, date: d, day: null, time: tm || null, invalid: true, mother: M.isMother(s) }); continue; }
-        const mother = M.isMother(s) || (k === 'birth' && /(?:мат|ана)/iu.test(before) && T.MOTHER.test(before));
+        const mother = M.isMother(s) || (k === 'birth' && /^[^\n]{0,30}(?:отца|матери|реб[её]нка|супруг|мужа|плода|новорожд)/iu.test(text.slice(s, d ? d.start : e)) && !/реб[её]нка|новорожд|плода/iu.test(text.slice(0, 200))) || (k === 'birth' && /(?:мат|ана)/iu.test(before) && T.MOTHER.test(before));
         out[k].push({ start: s, end: tm && tm.start > (d ? d.end : 0) ? tm.end : (d ? d.end : tm.end), date: d || null, day: d ? d.day : null, time: tm || null, mother, anam });
       }
     }

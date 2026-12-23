@@ -10,7 +10,7 @@ const apply = c => c.edits.reduce((t, e) => { assert.ok(t.includes(e.find), c.id
 const rules = t => E.run(t).findings.map(f => f.rule);
 
 test('каталог и источники целы: у каждого правила есть обработчик, акт, пункт, цитата, редакция и подсказка', () => {
-  assert.equal(Cat.RULES.length, 68); assert.equal(new Set(Cat.RULES.map(r => r.id)).size, 68);
+  assert.equal(Cat.RULES.length, 78); assert.equal(new Set(Cat.RULES.map(r => r.id)).size, 78);
   for (const r of Cat.RULES) {
     assert.equal(typeof E.REG[r.id], 'function', r.id); assert.ok(Cat.CLASSES[r.cls] && Cat.SEVERITIES[r.severity] && Cat.MODULES[r.module], r.id);
     for (const k of ['title', 'applies', 'basis', 'not', 'fix']) assert.ok(r[k] && r[k].length > 5, r.id + '.' + k);

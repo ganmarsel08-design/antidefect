@@ -8,8 +8,8 @@
   const N = '(\\d{1,3}(?:[ \\u00a0]\\d{3})+|\\d+(?:[.,]\\d+)?)', U = '(мг|мкг|г(?:р|рамм\\p{L}*)?|ЕД|МЕ|ХБ|млн\\s*ЕД|тыс\\.?\\s*ЕД|ммоль)(?!\\p{L})';
   const F = { мг: 1, мкг: 0.001, г: 1000, гр: 1000 };
   const fam = u => { u = u.toLowerCase().replace(/\s/g, ''); if (/^гр?/.test(u) && !/^г\//.test(u)) return ['мг', 1000]; if (F[u]) return ['мг', F[u]]; if (/^млн/.test(u)) return ['ед', 1e6]; if (/^тыс/.test(u)) return ['ед', 1e3]; if (u === 'ед' || u === 'ме' || u === 'хб') return ['ед', 1]; return [u, 1]; };
-  const ROUTE = /(?:в\s*\/\s*в|в\s*\/\s*м|п\s*\/\s*к|в\s*\/\s*к|п\s*\/\s*о|per\s*os|p\.?\s?o\.?(?!\p{L})|внутрь|перорал|внутривенн|внутримыш|подкожн|эндотрах|интратрах|ингал|небулай|ректал|свеч|сублингв|местно|энтерал|зонд|интраназ|в\s+нос|под\s+язык|спрей|тіл\s+астына|наружно|накожно|к\s*\/\s*т|т\s*\/\s*а|б\s*\/\s*[іе]|т\s*\/\s*[іе]|ішке|бұлшықет|тамыр|тері\s+астына|капельно|микроструйно|инфузомат|титров|\bтабл|капс|эпидурал|спинал|через\s+рот|көк\s+тамыр|через\s+небул)/iu;
-  const FREQ = /(?:\d+\s*(?:раз\p{L}*|р\.?|х|x|×)\s*(?:\/|в|р|д)|[хx×]\s?\d+\s*(?:р|раз|в|\/|сут|$|[,;.\s])|кажд\p{L}*\s+\d*|однократ|разово|болюс|постоянн|непрерывн|круглосут|титр|по\s+требов|при\s+(?:бол|необход|температ|t|повыш|рвот|судорог)|1\s*раз|утром|вечер|на\s+ночь|скорост|\d\s*рет|күніне|күнделікті|сағат\s+сайын|\d-\d-\d|через\s+\d+\s*ч|q\s?\d+|\/\s*(?:сут|ч(?:ас)?(?!\p{L})|мин|день|тәул)|ежедневн|раз\s+в\s+день|в\s+\d{1,2}[:.]\d{2}|(?<!\d)\d{1,2}[:.]\d{2}(?!\d)|в\s+\d+\s+(?:приём|прием|введ)|на\s+(?:при[её]м|введение|\d+\s+час)|за\s+\d+\s*(?:мин|ч)|до\s+операции|интраоперац|стат|cito|ежечасн|қажет|асқанда|үздіксіз|бір\s+рет|мл\s*\/\s*ч|дважды|трижды)/iu;
+  const ROUTE = /(?:в\s*\/\s*в|в\s*\/\s*м|п\s*\/\s*к|в\s*\/\s*к|п\s*\/\s*о|per\s*os|p\.?\s?o\.?(?!\p{L})|внутрь|перорал|внутривенн|внутримыш|подкожн|эндотрах|интратрах|ингал|небулай|ректал|свеч|сублингв|местно|энтерал|зонд|интраназ|в\s+нос|под\s+язык|спрей|тіл\s+астына|наружно|накожно|к\s*\/\s*т|т\s*\/\s*а|б\s*\/\s*[іе]|т\s*\/\s*[іе]|ішке|бұлшықет|тамыр|тері\s+астына|капельно|микроструйно|инфузомат|титров|\bтабл|капс|эпидурал|спинал|через\s+рот|көк\s+тамыр|через\s+(?:небул|спейсер)|вагинал|интравагин|в\s+(?:оба|правый|левый|каждый)\s+(?:глаз|ух)|в\s+(?:глаз|ух)|конъюнктив|аэрозол|анестези|\d\s*(?:вдох|ингаляц)|мазь|крем|гель|пластыр|трансдерм|қынап|көзге|жергілікті|ингаляция)/iu;
+  const FREQ = /(?:\d+\s*(?:раз\p{L}*|р\.?|х|x|×)\s*(?:\/|в|р|д)|[хx×]\s?\d+\s*(?:р|раз|в|\/|сут|$|[,;.\s])|кажд\p{L}*\s+\d*|однократ|разово|болюс|постоянн|непрерывн|круглосут|титр|по\s+требов|при\s+(?:бол|необход|температ|t|повыш|рвот|судорог)|1\s*раз|утром|вечер|на\s+ночь|скорост|\d\s*рет|күніне|күнделікті|сағат\s+сайын|\d-\d-\d|через\s+\d+\s*ч|q\s?\d+|\/\s*(?:сут|ч(?:ас)?(?!\p{L})|мин|день|тәул)|ежедневн|раз\s+в\s+день|в\s+\d{1,2}[:.]\d{2}|(?<!\d)\d{1,2}[:.]\d{2}(?!\d)|в\s+\d+\s+(?:приём|прием|введ)|на\s+(?:при[её]м|введение|\d+\s+час)|за\s+\d+\s*(?:мин|ч)|до\s+операции|интраоперац|стат|cito|ежечасн|қажет|асқанда|үздіксіз|бір\s+рет|таңертең|түсте|түскі|кешке|кешкі|түнге|көтерілгенде|ауырғанда|днём|в\s+обед|мл\s*\/\s*ч|дважды|трижды)/iu;
   const CANCEL = '(?:отмен[её]н\\p{L}*|отмена|отменить|отменяется|отм\\.|прекращ[её]н\\p{L}*|завершен\\p{L}*\\s+(?:курс|приём|прием|введен)\\p{L}*|тоқтатыл\\p{L}*|остановлен\\p{L}*)';
 
   /** Таблица через «;»: «09.09.2026; тромбоциты; 92; 150–400» читается так же, как через «|» (длина строки сохраняется). */
@@ -30,7 +30,7 @@
       const per = new RegExp(N + '\\s*' + U.replace('(?!\\p{L})', '') + '\\s*\\/\\s*кг(?:\\s*(?:\\/|в)\\s*(сут\\p{L}*|день|тәул\\p{L}*|раз|доз\\p{L}*|введ\\p{L}*|час|ч|мин))?', 'iu').exec(cl);
       h.perKg = per ? { v: c.T.num(per[1]), u: per[2], per: (per[3] || '').toLowerCase(), i: per.index, len: per[0].length } : null;
       h.abs = []; for (const m of c.T.all(new RegExp(N + '\\s*' + U + '(?!\\s*\\/\\s*(?:кг|мл|л(?!\\p{L})))', 'giu'), cl)) { if (inDate(m.index)) continue; const [f, k] = fam(m[2]); h.abs.push({ v: c.T.num(m[1]) * k, f, raw: m[0], i: m.index, daily: /^\s*(?:\/|в)\s*(?:сут|день|тәул)/iu.test(cl.slice(m.index + m[0].length)), rate: /^\s*\/\s*(?:ч|мин)/iu.test(cl.slice(m.index + m[0].length)) }); }
-      h.vol = /\d+(?:[.,]\d+)?\s*(?:мл|капс|таб|кап(?!ель)|доз[аыу]|ампул|фл|%|мэкв|инг)/iu.test(cl);
+      h.vol = /\d+(?:[.,]\d+)?\s*(?:мл|капс|таб|кап(?!ель)|доз[аыу]|ампул|фл|%|мэкв|инг|вдох|пакет|саше|(?:ст|ч|дес)\.?\s*(?:л\.|лож)|ложк|капел|тамшы|мерн)|(?<!\p{L})(?:мазь|крем|гель)(?!\p{L})/iu.test(cl) || /^\p{L}*\s*(?:мазь|крем|гель)/iu.test(text.slice(h.e)) || /(?:мазь|крем|гель)/iu.test(text.slice(h.s, h.e + 12));
       h.freqN = (() => { const m = /(\d+)\s*(?:раз\p{L}*|р\.?|х|x|рет)\s*(?:\/|в|күн)|[хx×]\s?(\d+)(?!\s*\d)|кажд\p{L}*\s+(\d+)\s*ч|(\d+)\s*сағат\s+сайын|через\s+(\d+)\s*ч/iu.exec(cl); if (!m) return /однократ|1\s*раз|разово/iu.test(cl) ? 1 : 0; if (m[1]) return +m[1]; if (m[2]) return +m[2]; const q = +(m[3] || m[4] || m[5]); return q ? 24 / q : 0; })();
       const [a, b] = c.T.clauseBounds(text, h.s, h.e);
       h.cancelled = new RegExp(CANCEL, 'iu').test(cl) || (new RegExp(CANCEL + '[^.;\\n]{0,40}$', 'iu').test(text.slice(a, h.s)) && !/назначен\p{L}*[^.;\n]{0,40}$/iu.test(text.slice(a, h.s)));
@@ -56,7 +56,7 @@
   reg('DOS-01', c => {
     const ws = weights(c), bw = E.birthWeights(c).map(x => ({ kg: x.g / 1000, s: x.s, e: x.e, day: c.F.born ? c.F.born.day : null })), all = [...ws, ...bw];
     for (const h of own(c)) {
-      const p = h.perKg; if (!p || /^(?:час|ч|мин)/.test(p.per) || h.advice) continue; const [pf, pk] = fam(p.u), dose = p.v * pk;
+      const p = h.perKg; if (!p || /^(?:час|ч|мин)/.test(p.per) || h.advice || /(?:не\s+более|не\s+выше|максимальн\p{L}*|макс\.|max|аспайтын)/iu.test(h.clause)) continue; const [pf, pk] = fam(p.u), dose = p.v * pk;
       const cand = h.abs.filter(a => a.f === pf && !a.rate && !(a.i >= p.i && a.i < p.i + p.len) && Math.abs(a.i - p.i) < 70); if (!cand.length) continue;
       const own1 = /(?:на\s+масс\p{L}*|масса|вес|[×хx*]|на)\s*[:–-]?\s*(\d{1,3}(?:[.,]\d{1,3})?)\s*кг/iu.exec(h.clause.slice(p.i + p.len)) || /(?:масс\p{L}*|вес)[^\d;]{0,12}(\d{1,3}(?:[.,]\d{1,3})?)\s*кг/iu.exec(h.clause);
       const line = c.text.slice(h.s, h.end), list = own1 ? [{ kg: c.T.num(own1[1]), own: true }] : all; if (!list.length) continue;
@@ -69,10 +69,25 @@
       c.add('DOS-01', { ev: [c.ev(h.s, Math.min(h.end, h.s + 200)), near.s !== undefined && c.lab(c.around(near.s, near.e, 120), 'масса')], msg: `${h.d.name}: ${String(p.v).replace('.', ',')} ${p.u}/кг${p.per ? '/' + p.per : ''} × ${String(Math.round(kg * 1000) / 1000).replace('.', ',')} кг${daily && h.freqN > 1 ? ` : ${h.freqN}` : ''} = ${sh(exp)} ${unit}, а записано ${a.raw}${line ? '' : ''}.` });
     }
   });
+  reg('DOS-10', c => {
+    for (const h of own(c)) { const lim = c.D.DOSE_LIMIT[h.d.name]; if (!lim || h.advice) continue;
+      const a = h.abs.find(q => q.f === 'мг' && !q.rate && !q.daily && q.v > lim && !(/\dг$|\sг$/u.test(q.raw.trim()) && q.v >= 3e5) && /* граммы в сотнях — это масса пациента */ !/(?:масс\p{L}*|вес\p{L}*|(?<!\p{L})на|[×хx*])\s*(?:тела)?\s*[:–-]?\s*$/iu.test(h.clause.slice(0, q.i))); if (!a) continue;
+      return c.add('DOS-10', { ev: [c.ev(h.s, Math.min(h.end, h.s + 200))], msg: `${h.d.name}: разовая доза ${a.raw.trim()} неправдоподобно велика. Проверьте единицы и порядок числа.` }); }
+  });
+  /** Срок назначения «с … по …». */
+  const term = (c, h) => { const d = c.M.datesIn(h.e, h.end).filter(q => q.day); return d.length === 2 && d[1].day > d[0].day ? [d[0].day, d[1].day] : null; };
+  const WAY = [/в\/в|внутривен/iu, /в\/м|внутримыш/iu, /п\/к|подкож/iu, /внутрь|per\s*os|табл|ішке/iu, /ингал|небул/iu];
+  reg('DOS-11', c => {
+    const l = own(c).filter(h => inOrders(h) && !h.cancelled && !h.advice && h.abs.length && c.text.slice(c.M.lineStart(h.s), h.s).replace(/^[\s\d.)а-я•*–-]*/u, '').length < 4).map(h => ({ h, t: term(c, h), w: WAY.findIndex(re => re.test(h.clause)) })).filter(x => x.t);
+    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j];
+      if (a.h.d.name !== b.h.d.name || a.w !== b.w || a.w < 0 || Math.min(a.t[1], b.t[1]) - Math.max(a.t[0], b.t[0]) < 2 || /(?:нагруз|болюс|дополн|при\s+(?:бол|темпер|необход)|утр|вечер|ноч)/iu.test(a.h.clause + b.h.clause)) continue;
+      return c.add('DOS-11', { ev: [c.ev(a.h.s, Math.min(a.h.end, a.h.s + 200)), c.ev(b.h.s, Math.min(b.h.end, b.h.s + 200))], msg: `${a.h.d.name} назначен двумя строками на одни и те же дни.` }); }
+  });
   const CHANGE = /(?:увелич|повыш|сниж|уменьш|коррекц|скорректир|измен|титр|пересч|доза\s+до|до\s+дозы|переход\s+на|көтерілді|төмендетілді|өзгерт|нагрузочн|насыщающ|поддержив|затем|далее)/iu;
   reg('DOS-02', c => {
     const by = new Map(); for (const h of own(c)) if (!h.cancelled && !h.advice) { if (!by.has(h.d.name)) by.set(h.d.name, []); by.get(h.d.name).push(h); }
     for (const [name, l] of by) {
+      if (/^(?:норэпинефрин|эпинефрин|допамин|добутамин|фенилэфрин|нитроглицерин|пропофол|инсулин|окситоцин)$/.test(name) && l.some(h => (h.perKg && /^(?:мин|ч)/.test(h.perKg.per)) || h.abs.some(q => q.rate) || /титр|инфузомат|постоянн/iu.test(h.clause))) continue; // скорость меняют по эффекту
       const A = l.filter(h => inOrders(h) && (h.abs.length || h.perKg)), B = l.filter(h => !inOrders(h) && (h.abs.length || h.perKg)); if (!A.length || !B.length) continue;
       // Изменение дозы описано без новой цифры («доза увеличена») — сравнивать не с чем
       if (l.some(h => CHANGE.test(h.sent) && !h.abs.length && !h.perKg)) continue;
@@ -112,16 +127,18 @@
     const l = drugs(c).filter(h => !h.mother), seen = new Set(), bad = [];
     for (const h of l) { if (h.s < er[0] || h.s >= er[1] || h.advice || h.neg || h.past || h.cancelled || seen.has(h.d.name)) continue; seen.add(h.d.name);
       const f = c.M.fieldAt(h.s), ok = (f && f.name === 'treat') || /(?:лечен|терапи|получал|проведен|проводил|введ|ем|алды)/iu.test(h.sent); if (!ok || (f && ['recom', 'morbi', 'vitae', 'complaints', 'allergy', 'labs'].includes(f.name))) continue;
+      if (/наркоз|анестези|премедикац|интраоперац/iu.test(h.sent)) continue;
       if (/(?:продолж|приём|прием)\p{L}*\s+(?:дома|амбулатор)|после\s+выписки|дома/iu.test(h.sent)) continue;
       const out = l.some(q => (q.s < er[0] || q.s >= er[1]) && q.d.name === h.d.name && q.field !== 'allergy' && !q.neg); if (!out) bad.push(h); }
     if (bad.length) c.add('DOS-05', { ev: bad.slice(0, 5).map(h => c.around(h.s, h.e, 180)), msg: `В эпикризе указано лечение, которого нет в назначениях и дневниках: ${bad.map(h => h.d.name).join(', ')}.` });
   });
 
   // ── Антибиотики ──────────────────────────────────────────────────────────────
-  const INDIC = 'инфекц\\p{L}*|сепсис\\p{L}*|пневмони\\p{L}*|менингит\\p{L}*|НЭК|энтероколит\\p{L}*|перитонит\\p{L}*|аппендицит\\p{L}*|холецистит\\p{L}*|пиелонефрит\\p{L}*|цистит\\p{L}*|абсцесс\\p{L}*|флегмон\\p{L}*|гной\\p{L}*|гнойн\\p{L}*|воспал\\p{L}*|хориоамнионит\\p{L}*|эндометрит\\p{L}*|бронхит\\p{L}*|отит\\p{L}*|синусит\\p{L}*|тонзиллит\\p{L}*|рожист\\p{L}*|профилактик\\p{L}*|антибиотикопрофилактик\\p{L}*|безводн\\p{L}*|лихорад\\p{L}*|фебрил\\p{L}*|лейкоцитоз\\p{L}*|бактери(?:еми|ури)\\p{L}*|рост\\s+(?:[A-Z]|кокк|палоч|флор|\\p{L}+\\s+aureus)|жұқпа\\p{L}*|қабыну\\p{L}*|инфицирован\\p{L}*|остеомиелит\\p{L}*|панкреатит\\p{L}*|перфорац\\p{L}*|хеликобактер\\p{L}*|H\\.?\\s?pylori|омфалит\\p{L}*|мастит\\p{L}*|ХОБЛ|обострени\\p{L}*\\s+ХОБЛ';
+  const INDIC = '(?:\\p{L}*(?:эндометрит|дивертикулит|холангит|оофорит|сальпингит|тонзиллит|гайморит|эндокардит|медиастинит|кератит|конъюнктивит|везикулит|простатит|уретрит|эпидидимит|вагиноз|вагинит|цервицит|лимфаденит|лимфангит|блефарит|дакриоцистит|мастоидит|периостит|пародонтит|пульпит))\\p{L}*|уросепсис\\p{L}*|туберкул[её]з\\p{L}*|рожа|бруцелл[её]з\\p{L}*|сифилис\\p{L}*|гоноре\\p{L}*|хламиди\\p{L}*|микоплазм\\p{L}*|ам[её]биаз\\p{L}*|лямблиоз\\p{L}*|сальмонелл[её]з\\p{L}*|дизентери\\p{L}*|шигелл[её]з\\p{L}*|скарлатин\\p{L}*|коклюш\\p{L}*|дифтери\\p{L}*|боррелиоз\\p{L}*|болезн\\p{L}*\\s+Лайма|туляреми\\p{L}*|сибирск\\p{L}*\\s+язв\\p{L}*|нагноени\\p{L}*|фурункул\\p{L}*|карбункул\\p{L}*|панариц\\p{L}*|парапроктит\\p{L}*|эмпием\\p{L}*|гангрен\\p{L}*|септическ\\p{L}*|открыт\\p{L}*\\s+перелом\\p{L}*|(?:укушенн|рван|размозж|загрязн[её]нн|огнестрельн)\\p{L}*\\s+ран\\p{L}*|разрыв\\p{L}*\\s+плодн\\p{L}*\\s+(?:оболоч|пузыр)\\p{L}*|ПРПО|ДРПО|ДИВ|отхождени\\p{L}*\\s+вод|HP|Хеликобактер\\p{L}*|эрадикаци\\p{L}*|печ[её]ночн\\p{L}*\\s+энцефалопати\\p{L}*|муковисцидоз\\p{L}*|бронхоэктаз\\p{L}*|бронхоэктатическ\\p{L}*|акне|розацеа|импетиго|пиодерми\\p{L}*|инфекц\\p{L}*|сепсис\\p{L}*|пневмони\\p{L}*|менингит\\p{L}*|НЭК|энтероколит\\p{L}*|перитонит\\p{L}*|аппендицит\\p{L}*|холецистит\\p{L}*|пиелонефрит\\p{L}*|цистит\\p{L}*|абсцесс\\p{L}*|флегмон\\p{L}*|гной\\p{L}*|гнойн\\p{L}*|воспал\\p{L}*|хориоамнионит\\p{L}*|эндометрит\\p{L}*|бронхит\\p{L}*|отит\\p{L}*|синусит\\p{L}*|тонзиллит\\p{L}*|рожист\\p{L}*|профилактик\\p{L}*|антибиотикопрофилактик\\p{L}*|безводн\\p{L}*|лихорад\\p{L}*|фебрил\\p{L}*|лейкоцитоз\\p{L}*|бактери(?:еми|ури)\\p{L}*|рост\\s+(?:[A-Z]|кокк|палоч|флор|\\p{L}+\\s+aureus)|жұқпа\\p{L}*|қабыну\\p{L}*|инфицирован\\p{L}*|остеомиелит\\p{L}*|панкреатит\\p{L}*|перфорац\\p{L}*|хеликобактер\\p{L}*|H\\.?\\s?pylori|омфалит\\p{L}*|мастит\\p{L}*|ХОБЛ|обострени\\p{L}*\\s+ХОБЛ';
   // При вирусной инфекции сама лихорадка или слово «инфекция» показанием к антибиотику не служат
   const VIRAL = 'ОРВИ|ОРЗ|ЖРВИ|грипп\\p{L}*|(?:остр\\p{L}*\\s+)?(?:респираторн\\p{L}*|вирусн\\p{L}*)\\s+(?:вирусн\\p{L}*\\s+)?инфекци\\p{L}*|инфекци\\p{L}*\\s+верхних\\s+дыхательных';
   const indicated = c => { const viral = !!c.affirmed(VIRAL), a = c.find(INDIC).find(x => !/^\s*(?:\([^)]*\)\s*)?(?:отделен|стационар|больниц|бокс|блок)/iu.test(c.text.slice(x.e, x.e + 40)) && !(viral && /^(?:инфекц|лихорад|фебрил|жұқпа|воспал)/iu.test(x.m[0])) && !c.T.negated(c.text, x.s, x.e) && !(c.newborn && c.M.isMother(x.s) && !/хориоамн|безводн|инфекц|лихорад|инфицир/iu.test(x.m[0])) && !['allergy', 'vitae'].includes((c.M.fieldAt(x.s) || {}).name)); if (a) return true;
+    if (E.diagnoses(c).some(d => d.codes.some(q => /^(?:A|B(?:2[0-4]|3[5-9]|[4-8]|9[56])|G0[0-9]|H66|I33|J1[3-8]|J2[0-2]|J3[69]|J8[56]|K3[5-7]|K57|K6[157]|K81|K83|L0|L97|M0[01]|M86|N1[0-2]|N30|N39|N4[15]|N7|O08|O23|O41|O42|O8[56]|O91|P3[5-9]|P77|S\d1|T79\.3|T81\.4|T8[2-5])/.test(q.code)))) return true;
     return labs(c).some(x => (x.key === 'crp' && x.v >= 10) || (x.key === 'pct' && x.v >= 0.5)); };
   reg('DOS-06', c => {
     const l = own(c).filter(h => h.d.abx && !h.cancelled && !h.advice && (inOrders(h) || h.field === 'treat' || /назнач|начат|получа|терапи|ввод|тағайынд/iu.test(h.sent))); if (!l.length || indicated(c)) return;
@@ -143,13 +160,24 @@
     for (const x of c.find('аллерг\\p{L}*|непереносимост\\p{L}*')) { if (c.newborn && c.M.isMother(x.s)) continue; const e = Math.min(c.M.lineEnd(x.e), x.e + 170), s0 = c.M.lineStart(x.s), seg = c.text.slice(x.e, e).split(/(?<=\p{L}{3})\.\s/u)[0];
       if (/^[^.\n]{0,30}(?:не\s+отягощ|отрица|не\s+отмеч|спокоен|без\s+особ|жоқ|не\s+выяв)/iu.test(seg) && !/кроме|за\s+исключ/iu.test(seg)) continue;
       const span = [s0 < x.s - 80 ? x.s - 80 : s0, x.e + seg.length];
-      for (const d of c.D.DRUGS) for (const m of c.find('(?:' + d.re + ')(?!\\p{L})', span[0], span[1])) if (!c.T.negated(c.text, m.s, m.e)) al.push({ drug: d, group: d.group, s: x.s, e: Math.max(m.e, x.e) });
-      for (const [g, re] of c.D.ALLERGY_GROUPS) for (const m of c.find('(?:' + re + ')(?!\\p{L})', span[0], span[1])) if (!c.T.negated(c.text, m.s, m.e)) al.push({ group: g, s: x.s, e: Math.max(m.e, x.e) }); }
-    if (!al.length) return; const done = new Set();
-    for (const h of own(c)) { if (h.advice || h.cancelled || done.has(h.d.name) || /(?:противопоказ|не\s+назнач|исключить|запрещ|аллерг)/iu.test(h.sent)) continue;
-      const a = al.find(q => (q.drug && q.drug.name === h.d.name) || (q.group && q.group === h.d.group)); if (!a || (h.s >= a.s && h.s <= a.e)) continue; done.add(h.d.name);
+      // «на пенициллин — нет, переносит хорошо», «аллергия исключена аллергологом»; тошнота — непереносимость, а не аллергия
+      if (/(?:исключен|не\s+подтвер|снят[аоы]?(?!\p{L}))\p{L}*/iu.test(c.text.slice(span[0], span[1])) || /[–—-]\s*(?:нет|жоқ)(?!\p{L})|переносит\s+(?:хорошо|удовл)/iu.test(seg)) continue;
+      const mild = /(?:тошнот|рвот|диаре|изжог|головокруж|боль?\s+в\s+(?:желуд|эпиг))/iu.test(seg) && !/(?:сып|отёк|отек|шок|анафил|крапив|зуд|бронхосп|удуш|Лайелл|Стивенс|тромбоцитопен|бөртпе|ісін)/iu.test(seg);
+      const severe = /(?:анафил|шок|отёк\p{L}*\s+Квинке|отек\p{L}*\s+Квинке|ангио|бронхосп|удуш|Лайелл|Стивенс)/iu.test(c.text.slice(span[0], span[1])), rec = c.M.recAt(x.s), inside = !!rec && ['diary', 'head', 'cons'].includes(rec.type);
+      for (const d of c.D.DRUGS) for (const m of c.find('(?:' + d.re + ')(?!\\p{L})', span[0], span[1])) if (!c.T.negated(c.text, m.s, m.e)) al.push({ drug: d, group: mild ? '' : d.group, mild, severe, inside, s: x.s, e: Math.max(m.e, x.e) });
+      for (const [g, re] of c.D.ALLERGY_GROUPS) for (const m of c.find('(?:' + re + ')(?!\\p{L})', span[0], span[1])) if (!c.T.negated(c.text, m.s, m.e)) al.push({ group: g, severe, s: x.s, e: Math.max(m.e, x.e) }); }
+    if (!al.length) return; const done = new Set(), dg = drugs(c); let beta = false;
+    const KIN = { опиоиды: ['опиаты', 'фенилпиперидины'] };
+    for (const h of own(c)) { if (h.cancelled || done.has(h.d.name) || /(?:противопоказ|не\s+назнач|исключить|запрещ|аллерг)/iu.test(h.sent)) continue;
+      const a = al.find(q => (q.drug && q.drug.name === h.d.name) || (q.group && (q.group === h.d.group || (KIN[q.group] || []).includes(h.d.group)))); if (!a) {
+        // Пенициллин → цефалоспорин: не запрет, а повод показать, что риск оценён; только при тяжёлой реакции
+        const p = !beta && !h.advice && h.d.group === 'цефалоспорины' && al.find(q => q.group === 'пенициллины' && q.severe); if (p && !c.has('перекр[её]стн\\p{L}*|аллергопроб\\p{L}*|кожн\\p{L}*\\s+проб\\p{L}*|консультаци\\p{L}*\\s+аллерголог\\p{L}*|осмотр\\p{L}*\\s+аллерголог\\p{L}*')) { beta = true; c.add('DOS-08', { severity: 'medium', ev: [c.lab(c.around(p.s, p.e, 200), 'аллергия'), c.lab(c.around(h.s, Math.min(h.end, h.e + 60), 180), 'назначение')], msg: `Тяжёлая реакция на пенициллины в анамнезе, назначен ${h.d.name}. Оценка риска перекрёстной реакции в тексте не найдена.`, fix: 'Если риск оценён — указать, как: [указать]. Решение о препарате принимает врач.' }); }
+        continue; }
+      // Реакция возникла в стационаре, и препарат отменён: прежнее назначение не ошибка
+      if (a.inside && (h.s < a.s || dg.some(q => q.d.name === h.d.name && q.cancelled && q.s >= a.s - 200))) continue;
+      if ( (h.s >= a.s && h.s <= a.e)) continue; done.add(h.d.name);
       const exact = a.drug && a.drug.name === h.d.name;
-      c.add('DOS-08', { ev: [c.lab(c.around(a.s, a.e, 200), 'аллергия'), c.lab(c.around(h.s, Math.min(h.end, h.e + 60), 180), 'назначение')], msg: exact ? `В анамнезе аллергия на ${h.d.name}, а препарат назначен.` : `В анамнезе аллергия на ${a.drug ? a.drug.name + ' (' + a.group + ')' : a.group}, а назначен ${h.d.name} из той же группы.` }); }
+      c.add('DOS-08', { ev: [c.lab(c.around(a.s, a.e, 200), 'аллергия'), c.lab(c.around(h.s, Math.min(h.end, h.e + 60), 180), 'назначение')], msg: exact ? `В карте указана ${a.mild ? 'непереносимость' : 'аллергия'}: ${h.d.name}, а препарат ${h.advice ? 'рекомендован при выписке' : 'назначен'}.` : `В карте указана аллергия: ${a.drug ? a.drug.name + ' (' + a.group + ')' : a.group}, а ${h.advice ? 'при выписке рекомендован' : 'назначен'} ${h.d.name} из той же группы.` }); }
   });
 
   // ── Анализы ──────────────────────────────────────────────────────────────────
@@ -170,6 +198,7 @@
       // Моча и полуколичественные ответы («глюкоза 2+», «лейкоциты 2 в п/зр») — не показатели крови
       if (/^\s*(?:[-–—]\s*\d+\s*)?(?:\+|в\s+п(?:оле|\/)|п\/з|к\/а)/iu.test(rest)) continue;
       if (lab.key === 'glu' && /(?:инфузи\p{L}*|раствор\p{L}*|р-р\p{L}*|болюс\p{L}*|введен\p{L}*|дотаци\p{L}*|нагрузк\p{L}*)\s*$/iu.test(text.slice(Math.max(0, x.s - 25), x.s))) continue; // «инфузия глюкозы 19–22 июня» — лечение, а не анализ
+      if (/(?:ликвор\p{L}*|СМЖ|мокрот\p{L}*|моч[иае]|плевральн\p{L}*|асцитическ\p{L}*)\s*[:–-]?\s*$/iu.test(gap) || (lab.key === 'glu' && /(?:после\s+(?:еды|нагрузк|завтрак|обед|ужин)|постпрандиал|через\s+\d+\s*ч|перед\s+сном)/iu.test(rest.slice(0, 60)))) continue;
       if (URINE.includes(lab.key)) { const src = [...text.slice(M.lineStart(x.s), x.s).matchAll(/(ОАМ|(?<!\p{L})моч\p{L}*|(?<!\p{L})зәр|ликвор|СМЖ|копрогр)|(ОАК|кров|қан(?!\p{L})|биохим|БАК|ЖҚА|б\/х)/giu)].pop(); if (src && src[1]) continue; }
       const v = c.T.num(m[1]), ref = rf ? (rf[3] ? [0, c.T.num(rf[3])] : [c.T.num(rf[1]), c.T.num(rf[2])]) : null, fl = /^[^\d\n;,]{0,10}(↑|↓|(?<!\p{L})[HL](?!\p{L})|\(?(?:повышен|снижен|выше\s+нормы|ниже\s+нормы)\p{L}*)/u.exec(rest) || /^[^\d\n;,]{0,3}(↑|↓)/u.exec(tail);
       const r = M.recAt(x.s); let day = own1 ? own1.day : null; const ls = M.lineStart(x.s), ve = x.e + m[0].length;
@@ -187,7 +216,8 @@
   reg('LAB-01', c => {
     const plans = []; for (const r of c.R) for (const f of r.fields) if (['planExam', 'planBoth'].includes(f.name)) { let e = f.end; const p = c.text.slice(f.start, e).split(/\n\s*\n|(?<=[.\n])\s*(?:План\s+лечен|Лечение|Врач|Леч\.|Назначен|Консультац\p{L}*\s*:)/u)[0]; e = f.start + p.length; if (/^(?:обследование)/iu.test(f.label) && (/проведен/iu.test(p) || c.M.datesIn(f.labelEnd, e).some(d => d.day))) continue; plans.push([f.labelEnd, e]); }
     for (const x of c.find('(?:назначен\\p{L}*|рекомендован\\p{L}*|показан\\p{L}*|запланирован\\p{L}*)\\s+(?=(?:' + c.D.STUDIES.map(s => '(?:' + s.re + ')').join('|') + '))')) { const r = c.M.recAt(x.s); if (r && ['epi', 'recom'].includes(r.type)) continue; const [, b] = c.T.clauseBounds(c.text, x.s, x.e); plans.push([x.e, b]); }
-    if (!plans.length) return; const bad = [], inPlan = p => plans.some(([s, e]) => p >= s && p < e), seen = new Set();
+    // Пациент ушёл до завершения обследования или отказался от него
+    if (!plans.length || c.has('(?:выписан\\p{L}*|уш[её]л|покинул\\p{L}*)[^.\\n]{0,60}(?:по\\s+(?:собственн|личн|желани|настояни|требовани)|самовольно|под\\s+расписк|отказ)\\p{L}*|отказ\\p{L}*\\s+(?:пациент\\p{L}*\\s+)?от\\s+(?:дальнейш\\p{L}*\\s+)?(?:обследовани|госпитализаци|стационарн|лечени)\\p{L}*')) return; const bad = [], inPlan = p => plans.some(([s, e]) => p >= s && p < e), seen = new Set();
     for (const st of c.D.STUDIES) { if (seen.has(st.name)) continue;
       const hit = plans.map(([s, e]) => c.find('(?:' + st.re + ')', s, e)[0]).find(Boolean); if (!hit) continue; seen.add(st.name);
       if (/(?:при\s+(?:необход|показан|ухудш)|по\s+показани|после\s+выписки|амбулаторно|решить\s+вопрос)/iu.test(c.text.slice(...c.T.clauseBounds(c.text, hit.s, hit.e)).slice(0, 200)) && /(?:при\s+(?:необход|показан|ухудш)|по\s+показани)/iu.test(c.text.slice(hit.e, hit.e + 30))) continue;
@@ -203,6 +233,8 @@
       // Дата у значения в записи не указана: врач мог сослаться на более ранний анализ — это не расхождение
       if (b.implied && A.some(a => a.key === b.key && a.v === b.v)) continue;
       const same = A.filter(a => a.key === b.key && a.day === b.day && (!a.unit || !b.unit || a.unit === b.unit)); if (!same.length) continue;
+      // 14,1 г/дл = 141 г/л; 0,41 = 41 %
+      if (['hb', 'ht', 'tp'].includes(b.key) && same.some(a => [10, 100].some(k => Math.abs(a.v - b.v * k) <= 0.06 * k || Math.abs(b.v - a.v * k) <= 0.06 * k)) && (b.key !== 'hb' || /г\/дл|g\/dl/iu.test(c.text.slice(b.s, b.e + 12) + c.text.slice(same[0].s, same[0].e + 12)))) continue;
       const dec = s => (s.split(/[.,]/)[1] || '').length; if (same.some(a => { const k = Math.min(dec(a.raw), dec(b.raw)); return Math.abs(a.v - b.v) <= Math.pow(10, -k) * 0.51 || Math.abs(a.v - b.v) <= Math.pow(10, -k) && k > 0 && dec(a.raw) !== dec(b.raw); })) continue; done.add(b.key + b.day); bad.push([same[0], b]); }
     for (const [a, b] of bad) c.add('LAB-02', { cls: b.implied ? 'likely' : undefined, ev: [c.lab(c.around(a.s, a.e, 160), 'результат анализа'), c.lab(c.around(b.s, b.e, 160), c.recName(b.rec))], msg: `${cap(a.name)} за ${c.T.fmtDay(a.day)}: в анализе ${a.raw}, в записи «${c.recName(b.rec)}» — ${b.raw}.` });
   });
@@ -228,14 +260,14 @@
   });
   const SYN = { hb: 'анеми|қаназд', wbc: 'лейкоц|лейкопен', plt: 'тромбоцит', crp: 'СРБ|воспал|маркер|С-реакт|острофаз|қабыну', glu: 'гликем|глюкоз|сахар', bil: 'билируб|желтух|сарғаю', cre: 'креатин|почеч', ure: 'мочевин|почеч|азотем', k: 'кали(?:й|ем)|К\\+|электролит', na: 'натри|электролит', ca: 'кальц|электролит', lac: 'лактат|ацидоз', alt: 'АЛТ|трансаминаз|цитолиз|печен', ast: 'АСТ|трансаминаз|цитолиз|печен', esr: 'СОЭ|воспал', rbc: 'эритроц|анеми', ht: 'гематокр|анеми', pct: 'прокальц|ПКТ|воспал|сепсис', fib: 'фибриноген|коагул', inr: 'МНО|коагул|гипокоаг', tp: 'белок|белк|протеин', troponin: 'тропонин|инфаркт' };
   reg('LAB-04', c => {
-    const l = labs(c).filter(x => x.out && x.src && !(c._lab03 && c._lab03.has(x)) && !(c.newborn && c.M.isMother(x.s))), bad = [], seen = new Set();
+    const l = labs(c).filter(x => x.out && x.src && !(x.ref && (x.v < x.ref[0] ? x.ref[0] - x.v : x.v - x.ref[1]) <= 0.03 * (x.v < x.ref[0] ? x.ref[0] : x.ref[1])) && !(c._lab03 && c._lab03.has(x)) && !(c.newborn && c.M.isMother(x.s))), bad = [], seen = new Set();
     for (const x of l) { if (seen.has(x.key)) continue; const own1 = c.D.LABS.find(q => q.key === x.key).re, re = '(?:' + (SYN[x.key] || own1) + '|(?:' + own1 + ')(?!\\p{L})[^.;\\n]{0,45}(?:сниж|повыш|норм|→|↑|↓|динамик|төмен|жоғар|қалып)\\p{L}*)'; if (!c.R.some(r => ['diary', 'head', 'cons', 'consult', 'just', 'epi', 'stageEpi', 'deathEpi', 'pretransf', 'preop'].includes(r.type) && c.find(re, r.start, r.end).some(q => q.s < c.M.lineStart(x.s) || q.s > c.M.lineEnd(x.s))) && !c.has('интерпретац\\p{L}*\\s+(?:анализ|результат)')) { seen.add(x.key); bad.push(x); } }
     if (bad.length) c.add('LAB-04', { ev: bad.slice(0, 5).map(x => c.ev(x.s, x.end)), msg: `Вне указанного референса и без комментария врача: ${bad.slice(0, 5).map(x => `${x.name} ${x.raw}`).join(', ')}.` });
   });
 
   reg('FMT-01', c => {
     const ev = [], { text, M } = c;
-    for (const x of c.T.all(/_{3,}|\[\s*указать[^\]\n]*\]|\[\s*(?:дата|ФИО|значение|диагноз)?\s*\.{3}\s*\]|нужное\s+(?:подчеркнуть|выбрать)|керектісінің\s+астын\s+сыз\p{L}*|(?<![\p{L}\d])[ХXхx]{3,}(?![\p{L}\d])|\{\{[^}\n]*\}\}|<\s*указать[^>\n]*>|\.{6,}|…{3,}/giu, text)) {
+    for (const x of c.T.all(/_{3,}|\[\s*указать[^\]\n]*\]|\[\s*(?:дата|ФИО|значение|диагноз)?\s*\.{3}\s*\]|нужное\s+(?:подчеркнуть|выбрать)|керектісінің\s+астын\s+сыз\p{L}*|(?<![\p{L}\d]|\d,\s?)[ХXхx]{3,}(?![\p{L}\d])|\{\{[^}\n]*\}\}|<\s*указать[^>\n]*>|\.{6,}|…{3,}/giu, text)) {
       const s = x.index, e = s + x[0].length, ls = M.lineStart(s), le = M.lineEnd(e), line = text.slice(ls, le);
       if (!line.replace(/[_\s.…=\-–—]/g, '')) continue; if (/(?:подпис\p{L}*|қолы|м\.?\s?п\.?|ЭЦП|печать)[\s:]*_*$/iu.test(text.slice(ls, s)) || /^\s*\/?\s*(?:\(?подпись|\p{Lu}\p{Ll}+\s+\p{Lu}\.)/u.test(text.slice(e, le))) continue;
       if (ev.some(y => y.start <= s && y.end >= e)) continue; ev.push(c.around(s, e, 140));

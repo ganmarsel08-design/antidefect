@@ -26,9 +26,9 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          node --test --test-reporter=tap engine/test/defects-rules.test.js engine/test/check-core.test.js engine/test/vent-silent-loss.test.js > t.log 2>&1; code=$?
+          node --test --test-reporter=tap engine/test/defects-rules.test.js engine/test/defects-clinical.test.js engine/test/check-core.test.js engine/test/vent-silent-loss.test.js > t.log 2>&1; code=$?
           cat t.log
-          node engine/test/tools/ci-strict.js tap --min-tests 150 --exit-code "$code" < t.log
+          node engine/test/tools/ci-strict.js tap --min-tests 160 --exit-code "$code" < t.log
       - name: Собранные файлы соответствуют исходникам
         run: |
           node engine/test/tools/build-check.js --check
