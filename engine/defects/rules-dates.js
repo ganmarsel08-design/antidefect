@@ -5,7 +5,7 @@
 }(typeof self !== 'undefined' ? self : this, function (E) {
   'use strict';
   const reg = E.register, hm = E.hm;
-  const STAY = ['diary', 'adm', 'head', 'just', 'cons', 'stageEpi', 'pretransf', 'transf', 'op', 'resus'];
+  const STAY = ['diary', 'adm', 'head', 'just', 'cons', 'stageEpi', 'pretransf', 'transf', 'op', 'resus', 'consult'];
 
   reg('CHR-01', c => {
     const ev = [];
@@ -75,8 +75,8 @@
   reg('CHR-08', c => {
     const b = c.F.born; if (!b || c.F.birth.some(x => !x.mother && x.day && x.day !== b.day)) return;
     const seen = [];
-    for (const x of c.find('(\\d{1,3})\\s*[-–]?\\s*(?:е|х|ые|й|я|ші|шы|и)?\\s*(?:сут(?:ки|ок|\\.)?|день|дня|дней|тәулік\\p{L}*|күн\\p{L}*)\\s*(?:жизни|өмір\\p{L}*)|(?:сутки|день)\\s+жизни\\s*[-–:]?\\s*(\\d{1,3})(?!\\d)')) {
-      const n = +(x.m[1] || x.m[2]), r = c.M.recAt(x.s), near = c.text.slice(Math.max(c.M.lineStart(x.s), x.s - 40), x.s);
+    for (const x of c.find('(\\d{1,3})\\s*[-–]?\\s*(?:е|х|ые|й|я|ші|шы|и)?\\s*(?:сут(?:ки|ок|\\.)?|день|дня|дней|тәулік\\p{L}*|күн\\p{L}*)\\s*(?:жизни|өмір\\p{L}*)|(?:сутки|день)\\s+жизни\\s*[-–:]?\\s*(\\d{1,3})(?!\\d)|(\\d{1,3})\\s*[-–]?\\s*(?:е|и|я)?\\s*сут\\.?\\s*ж(?:\\.|(?!\\p{L}))|өмір\\p{L}*\\s+(\\d{1,3})\\s*[-–]?\\s*(?:ші|шы|інші|ыншы)?\\s*(?:тәулі[кг]|күн)\\p{L}*')) {
+      const n = +(x.m[1] || x.m[2] || x.m[3] || x.m[4]), r = c.M.recAt(x.s), near = c.text.slice(Math.max(c.M.lineStart(x.s), x.s - 40), x.s);
       if (!r || !r.day || !['diary', 'adm', 'head', 'cons', 'just'].includes(r.type)) continue;
       if (/(?:\d\s*[-–]\s*$|\bна\s+$|(?<!\p{L})(?:на|до|с|к|первы\p{L}*|в\s+первые)\s+$|ПМВ|постменстр|скорр)/iu.test(near)) continue;
       if (c.F.adm && (r.day < c.F.adm.day || (c.end && c.end.day && r.day > c.end.day))) continue;
@@ -103,8 +103,9 @@
     }
     const ops = c.recs('op').filter(r => r.day); if (ops.length !== 1 || c.has('повторн\\p{L}*\\s+операци\\p{L}*|релапаротоми\\p{L}*')) return;
     for (const r of c.recs('epi', 'stageEpi', 'deathEpi')) for (const x of c.find('операци\\p{L}*|аппендэктоми\\p{L}*|холецистэктоми\\p{L}*|кесарев\\p{L}*\\s+сечени\\p{L}*|грыжесечени\\p{L}*|герниопластик\\p{L}*|ота(?!\\p{L})', r.start, r.end)) {
+      if (/(?<!\p{L})(?:к|до|после|перед|от|для|согласие\s+на)\s+(?:\p{L}+\s+)?$/iu.test(c.text.slice(Math.max(r.start, x.s - 30), x.s))) continue;
       const line = [c.M.lineStart(x.s), c.M.lineEnd(x.e)], d = c.M.datesIn(x.e, Math.min(line[1], x.e + 50)).find(q => q.day) || c.M.datesIn(Math.max(line[0], x.s - 60), x.s).filter(q => q.day && !/[.;]\s/.test(c.text.slice(q.end, x.s))).pop();
-      if (!d || d.day === ops[0].day || (c.F.adm && d.day < c.F.adm.day) || (c.F.dis && d.day === c.F.dis.day) || /(?:анамнез|ранее|сут\p{L}*\s+после|швы|снят)/iu.test(c.text.slice(line[0], line[1]).slice(0, 200))) continue;
+      if (!d || d.day === ops[0].day || (c.F.adm && d.day < c.F.adm.day) || (c.F.dis && d.day === c.F.dis.day) || /(?:анамнез|ранее|сут\p{L}*\s+после|швы|снят)/iu.test(c.text.slice(Math.max(line[0], Math.min(x.s, d.start) - 30), Math.max(x.e, d.end)))) continue;
       c.add('CHR-09', { ev: [c.around(x.s, Math.max(x.e, d.end)), c.lab(c.head(ops[0]), 'протокол операции')], msg: `Дата операции указана по-разному: ${c.T.fmtDay(d.day)} и ${c.T.fmtDay(ops[0].day)}.` }); return;
     }
   });

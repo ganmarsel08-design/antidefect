@@ -75,20 +75,22 @@
     const out = [], dd = dates || findDates(text);
     const inDate = (s, e) => dd.some(d => s < d.end && e > d.start);
     const push = (m, h, mi) => { const s = m.index, e = s + m[0].length; if (inDate(s, e) || out.some(o => s < o.end && e > o.start)) return; out.push({ start: s, end: e, h, mi, valid: h <= 24 && mi <= 59 && !(h === 24 && mi > 0), min: h * 60 + mi }); };
-    for (const m of all(/(?<![\d:.,/])(\d{1,2}):(\d{2})(?::\d{2})?(?![\d:])/gu, text)) {
+    for (const m of all(/(?<![\d:.,/])(\d{1,2}):(\d{2})(?::\d{2})?(?!\d|:\d)/gu, text)) {
       const before = text.slice(Math.max(0, m.index - 14), m.index);
       if (/(?:i\s*:\s*e|и\s*:\s*э|соотношени\p{L}*|титр\p{L}*|развед\p{L}*)[^\n]{0,6}$/iu.test(before)) continue;
       push(m, +m[1], +m[2]);
     }
-    for (const m of all(/(?<![\d.,])(\d{1,2})\s*(?:часов|часа|час|ч\.?|сағат|сағ\.?)\s*(\d{2})\s*(?:минут\p{L}*|мин\p{L}*\.?|м\.?)(?!\p{L})/giu, text)) if (!DUR.test(text.slice(Math.max(0, m.index - 40), m.index))) push(m, +m[1], +m[2]);
-    for (const m of all(/(?<![\d.,/:\-–])(\d{1,2})([.\-])(\d{2})(?![\d.,/\-]|\s*(?:%|мг|мл|г\/|кг|см|мм|л\/|ммоль|мкмоль|сут|нед|лет|ед))/giu, text)) {
+    for (const m of all(/(?<![\d.,])(\d{1,2})\s*(?:часов|часа|час|ч\.?|сағат|сағ\.?)\s*(\d{1,2})\s*(?:минут\p{L}*|мин\p{L}*\.?|м\.?)(?!\p{L})/giu, text)) if (!DUR.test(text.slice(Math.max(0, m.index - 40), m.index))) push(m, +m[1], +m[2]);
+    for (const m of all(/(?<![\d.,/:\-–])(\d{1,2})([.\-])(\d{2})(?!\d|[.,/\-]\d|\s*(?:%|мг|мл|г\/|кг|см|мм|л\/|ммоль|мкмоль|сут|нед|лет|ед))/giu, text)) {
       const h = +m[1], mi = +m[3]; if (h > 24 || mi > 59) continue;
       const s = m.index, before = text.slice(Math.max(0, s - 24), s), after = text.slice(s + m[0].length, s + m[0].length + 8);
       const afterDate = dd.some(d => d.end <= s && s - d.end <= 8 && /^[\s,г.жв|–—-]*$/iu.test(text.slice(d.end, s)));
       const prep = /(?:время|в|с|до|к|на|сағат|уақыты|начал\p{L}*|оконч\p{L}*|начало|окончание)[\s:–-]*$/iu.test(before);
       const unit = /^\s*(?:ч(?:ас\p{L}*)?\.?|сағ\p{L}*)(?!\p{L})/iu.test(after);
-      if ((afterDate && m[1].length === 2) || (prep && unit) || (unit && m[1].length === 2) || (/(?:время|уақыты)[^\n\d]{0,14}$/iu.test(before) && m[1].length === 2)) push(m, h, mi);
+      if (afterDate || (prep && unit) || (unit && m[1].length === 2) || (/(?:время|уақыты)[^\n\d]{0,14}$/iu.test(before) && m[1].length === 2)) push(m, h, mi);
     }
+    // «06.02.2026 г. 9 ч.» — час сразу после даты
+    for (const m of all(/(?<![\d.,])(\d{1,2})\s*(?:часов|часа|час|ч)(?!\p{L}|\s*\d)/giu, text)) if (+m[1] <= 24 && dd.some(d => d.end <= m.index && m.index - d.end <= 6 && /^[\s,г.]*$/iu.test(text.slice(d.end, m.index)))) push(m, +m[1], 0);
     // «в 8 ч», «в 14 часов»
     for (const m of all(/(?<![\p{L}\d])в\s+(\d{1,2})\s*(?:часов|часа|час|ч)(?![\p{L}])/giu, text)) if (+m[1] <= 24) push(m, +m[1], 0);
     return out.sort((a, b) => a.start - b.start);
