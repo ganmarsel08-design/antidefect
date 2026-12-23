@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a5a50"/><stop offset="1" stop-color="#16302b"/>
+    </linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcefe3"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- лист истории за щитом -->
+  <g transform="rotate(-8 256 256)">
+    <rect x="150" y="92" width="212" height="280" rx="18" fill="#e9c46a"/>
+    <rect x="182" y="132" width="120" height="14" rx="7" fill="#b8913a"/>
+    <rect x="182" y="164" width="148" height="14" rx="7" fill="#b8913a"/>
+  </g>
+  <!-- щит -->
+  <path d="M256 150 L366 192 V272 C366 344 318 394 256 420 C194 394 146 344 146 272 V192 Z"
+        fill="url(#sh)" stroke="#16302b" stroke-width="10" stroke-linejoin="round"/>
+  <!-- галочка -->
+  <path d="M202 282 L240 320 L314 238" fill="none" stroke="#1f8a5c" stroke-width="30"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

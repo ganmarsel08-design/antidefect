@@ -1,0 +1,281 @@
+# Антидефект, этап 8 — независимые проверки (проект из docs/stage8/ci-jobs-proposal.md).
+# ДОБАВЛЯЕТСЯ рядом с tests.yml: tests.yml и обязательные проверки НЕ меняются до отдельного ОК ревьюера.
+# Все jobs независимы (без needs): красный legacy-слой не прячет остальные. Только синтетические данные.
+name: stage8-split
+
+on:
+  push:
+    branches: ['stage8/**', 'ci/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LEGACY_SHA: 13a21b3b78832385e8a49be5be95c7cb9addfef6
+
+jobs:
+  legacy-baseline:
+    name: legacy-baseline — замороженные тесты этапа 7 на 13a21b3
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Worktree на замороженном коммите
+        run: git worktree add "$RUNNER_TEMP/legacy" "$LEGACY_SHA"
+      - name: Тесты этапа 7 как есть
+        working-directory: ${{ runner.temp }}/legacy
+        run: |
+          set -uo pipefail
+          node --test --test-reporter=tap engine/test/stage7-*.test.js > "$RUNNER_TEMP/l.log" 2>&1; code=$?
+          cat "$RUNNER_TEMP/l.log"
+          { echo "### legacy-baseline (13a21b3)"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' "$RUNNER_TEMP/l.log" | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node "$GITHUB_WORKSPACE/engine/test/tools/ci-strict.js" tap --min-tests 78 --exit-code "$code" < "$RUNNER_TEMP/l.log"
+
+  legacy-control:
+    name: legacy-control — неизменённые тесты этапа 7 на кандидате (ожидаемые отличия)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Контроль (точный список ожидаемых падений, 246 из 249, коды выхода)
+        run: |
+          set -euo pipefail
+          node engine/test/tools/stage7-control.js --self-test 2>&1 | tee c.log
+          node engine/test/tools/stage7-control.js 2>&1 | tee -a c.log
+          { echo "### legacy-control"; tail -5 c.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+  current-js:
+    name: current-js — текущие тесты + эквивалентность stage8eq
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Генератор эквивалентности совпадает с эталоном
+        run: node engine/test/tools/build-stage8eq.js --check
+      - name: Матрица 249 значений 13a21b3 ↔ кандидат (поэлементно, ноль неожиданных)
+        run: node engine/test/tools/matrix-249.js --check
+      - name: Все тесты, кроме трёх замороженных файлов этапа 7 (их выполняет legacy-control)
+        run: |
+          set -uo pipefail
+          # точный состав: все *.test.js, кроме ровно трёх утверждённых замороженных файлов (проверка и список — tools/ci-strict.js)
+          files=$(node engine/test/tools/ci-strict.js files engine/test --list-current) || { echo "::error::состав файлов нарушен"; exit 1; }
+          node --test --test-reporter=tap $files > js.log 2>&1; code=$?
+          cat js.log
+          { echo "### current-js"; grep -E '^# (tests|pass|fail|skipped|cancelled|todo)' js.log | sed 's/^# /- /'; } >> "$GITHUB_STEP_SUMMARY"
+          node engine/test/tools/ci-strict.js tap --min-tests 557 --exit-code "$code" < js.log
+
+  regression-171:
+    name: regression-171
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: |
+          set -uo pipefail
+          node --test --test-reporter=tap engine/test/regression-171.test.js engine/test/regression-b6b9999.test.js > reg.log 2>&1; code=$?
+          cat reg.log
+          node engine/test/tools/ci-strict.js tap --min-tests 10 --exit-code "$code" < reg.log
+
+  python-build:
+    name: python-build — правила, реестр, детерминированная сборка
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          set -euo pipefail
+          for t in rules/test_rules.py rules/test_build.py registry/test_registry.py; do python -m unittest -v "$t"; done
+          python rules/verify_rules.py rules/pilot-rules.json --registry registry/protocols-registry.json
+          python rules/build/build_rules.py --out "$RUNNER_TEMP/pilot-rules.json"; cmp "$RUNNER_TEMP/pilot-rules.json" rules/pilot-rules.json
+          python rules/build/build_expert_decisions.py --out "$RUNNER_TEMP/expert-decisions.json"; cmp "$RUNNER_TEMP/expert-decisions.json" rules/expert-decisions.json
+          node engine/test/tools/build-stage7-gold.js --check
+          node engine/test/tools/build-expert-data.js --check
+          node engine/test/tools/build-standalone.js --check
+
+  browser-legacy:
+    name: browser-legacy — 51 шаг этапа 7 через контроль
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Playwright 1.65.1 и Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null; npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Контроль UI этапа 7 (точный список шагов и падений)
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/tools/stage7-control.js --ui-only 2>&1 | tee ui.log
+          { echo "### browser-legacy"; tail -6 ui.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Полный 51/51 этапа 7 на замороженном 13a21b3 (исходный сценарий без контроля отличий)
+        run: |
+          set -uo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          git worktree add "$RUNNER_TEMP/legacy" "$LEGACY_SHA"
+          ( cd "$RUNNER_TEMP/legacy" && node engine/test/ui/expert.scenario.js ) > "$RUNNER_TEMP/legacy-ui.log" 2>&1 && code=0 || code=$?
+          tail -8 "$RUNNER_TEMP/legacy-ui.log"
+          node engine/test/tools/ui-steps-check.js --log "$RUNNER_TEMP/legacy-ui.log" --expected engine/test/fixtures/stage8/stage7-control-expected.json --path expected_ui.steps --summary "этап 7, браузер" --exit-code "$code"
+          { echo "- legacy 13a21b3: 51/51"; } >> "$GITHUB_STEP_SUMMARY"
+
+  browser-current:
+    # Сценарии этапа 8 (time-confirm, med-status, tables из #20) — отдельные обязательные шаги: каждый печатает N/N, N>0 и равно ожидаемому минимуму, код выхода 0.
+    name: browser-current — карточки правил (+ сценарии этапа 8 из #20)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Playwright 1.65.1 и Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null; npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Карточки правил (сеть страницы запрещена)
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/rules-card.scenario.js 2>&1 | tee ui.log
+          { echo "### browser-current"; grep -E '^карточек:' ui.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          # ровно 8 карточек, 0 ошибок, без дублей/пропусков (сценарий сам сверяет набор имён с фиксированным списком)
+          grep -qxE 'карточек: 8 показаны верно, 0 с ошибками; ERRORS: \[\]' ui.log
+          [ "$(grep -c '^ok ' ui.log)" = 8 ]
+
+      - name: Этап 8 — подтверждение времени (S8-4), отдельный обязательный шаг
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-time-confirm.scenario.js 2>&1 | tee t.log
+          n=$(sed -nE 's/^этап 8, подтверждение времени в браузере: ([0-9]+)\/\1$/\1/p' t.log); test -n "$n" && [ "$n" -ge 16 ]
+          { echo "- time-confirm: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Этап 8 — статусы препаратов, отдельный обязательный шаг
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-med-status.scenario.js 2>&1 | tee m.log
+          n=$(sed -nE 's/^этап 8, препараты в браузере: ([0-9]+)\/\1$/\1/p' m.log); test -n "$n" && [ "$n" -ge 12 ]
+          { echo "- med-status: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Этап 8 — таблицы (газы, ИВЛ/FiO2, рентген), отдельный обязательный шаг
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-tables.scenario.js 2>&1 | tee tb.log
+          n=$(sed -nE 's/^этап 8, таблицы в браузере: ([0-9]+)\/\1$/\1/p' tb.log); test -n "$n" && [ "$n" -ge 11 ]
+          { echo "- tables: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Этап 8 — события без определённого времени, отдельный обязательный шаг
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-time-warnings.scenario.js 2>&1 | tee tw.log
+          n=$(sed -nE 's/^этап 8, время событий в браузере: ([0-9]+)\/\1$/\1/p' tw.log); test -n "$n" && [ "$n" -ge 4 ]
+          { echo "- time-warnings: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Этап 8 — один файл для врачебной приёмки, отдельный обязательный шаг
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-standalone.scenario.js 2>&1 | tee sa.log
+          n=$(sed -nE 's/^этап 8, один файл для приёмки: ([0-9]+)\/\1$/\1/p' sa.log); test -n "$n" && [ "$n" -ge 5 ]
+          { echo "- standalone: $n/$n"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Этап 8 — полный сценарий эксперта на текущей программе (S8-4, расчёт, правка, пересчёт, выгрузка)
+        run: |
+          set -uo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/stage8-expert.scenario.js > e8.log 2>&1 && code=0 || code=$?
+          cat e8.log
+          node engine/test/tools/ui-steps-check.js --log e8.log --expected engine/test/fixtures/stage8/ui-expert-steps.json --path steps --summary "этап 8, эксперт в браузере" --exit-code "$code" || { echo "::error::журнал сценария не совпал с записанным"; exit 1; }
+          { echo "- expert-ui: $(grep -E '^этап 8, эксперт в браузере' e8.log)"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: "Негатив — сломанная выгрузка после бывшей точки обрыва: сценарий обязан краснеть"
+        run: |
+          set -uo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          neg="$RUNNER_TEMP/neg"; mkdir -p "$neg"; tar --exclude=.git -cf - . | tar -xf - -C "$neg"
+          grep -q "ПРЕДВАРИТЕЛЬНО — черновик, не экспертное заключение" "$neg/engine/expert-report.js"
+          sed -i 's/ПРЕДВАРИТЕЛЬНО — черновик, не экспертное заключение/ГОТОВО — итоговое заключение/' "$neg/engine/expert-report.js"
+          ( cd "$neg" && node engine/test/ui/stage8-expert.scenario.js ) > neg.log 2>&1 && code=0 || code=$?
+          tail -5 neg.log
+          [ "$code" -ne 0 ] || { echo "::error::сценарий не покраснел при сломанной выгрузке"; exit 1; }
+          grep -q '^FAIL выгрузка черновика' neg.log || { echo "::error::нет ожидаемого падения шага выгрузки"; exit 1; }
+          if node engine/test/tools/ui-steps-check.js --log neg.log --expected engine/test/fixtures/stage8/ui-expert-steps.json --path steps --summary "этап 8, эксперт в браузере" --exit-code "$code"; then echo "::error::проверяющий принял сломанный прогон"; exit 1; fi
+          echo "негатив пойман: код $code, шаг выгрузки FAIL"
+
+  mutations:
+    name: mutations
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - env:
+          # замороженные файлы этапа 7 падают на кандидате по согласованным отличиям; их утверждения выполняют stage8eq-* копии
+          MUTATION_EXCLUDE_FROZEN: '1'
+        run: |
+          set -euo pipefail
+          node engine/test/mutation-check.js 2>&1 | tee mut.log
+          { echo "### mutations"; tail -1 mut.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+  scorer:
+    # Оценщик слепого тестирования №1 (вне программы), без изменений; измеряемая программа — замороженный 13a21b3.
+    name: scorer — оценщик blind1 1.4 (технические тесты)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Замороженная программа 13a21b3
+        run: git worktree add "$RUNNER_TEMP/program" "$LEGACY_SHA"
+      - name: Целостность комплекта и программы по манифесту 1.4
+        working-directory: blind1/kit
+        run: |
+          set -euo pipefail
+          sha256sum freeze/blind1-manifest-1.4.json | grep -q '^84c7785d0897e9704cd45ca309f1bc93ab6c9c027e7ea4314ce0380d48a8289e '
+          node -e "const V=require('./scorer/verify.js');const k=V.verifyKit();V.verifyProgram(k.manifest,process.env.RUNNER_TEMP+'/program');console.log('OK')"
+          node tools/build-package.js "$RUNNER_TEMP/program" --check
+      - name: Тесты оценщика (строгий TAP)
+        working-directory: blind1/kit/scorer
+        env:
+          ANTIDEFECT_REPO: ${{ runner.temp }}/program
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          set +e; node --test --test-reporter=tap test/*.test.js > "$RUNNER_TEMP/sc.log" 2>&1; code=$?; set -e
+          cat "$RUNNER_TEMP/sc.log" | tail -12
+          node "$GITHUB_WORKSPACE/engine/test/tools/ci-strict.js" tap --min-tests 1 --exit-code "$code" < "$RUNNER_TEMP/sc.log"

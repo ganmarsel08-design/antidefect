@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Сеть запрещена политикой страницы: текст карты передать некуда. Сборка в один файл: engine/test/tools/build-check.js -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Антидефект — проверка медицинской карты</title>
+<style>
+:root{
+  --bg:#eceef4;--surface:#fff;--surface-2:#f4f5fa;--ink:#171a2b;--muted:#565b73;--line:#d5d8e5;
+  --accent:#3f3aa6;--accent-strong:#2f2b85;--accent-soft:#e8e8f8;
+  --high:#b3261e;--high-soft:#fbe9e7;--medium:#855600;--medium-soft:#fcf0d2;--low:#2a5788;--low-soft:#e3edf8;--ok:#1f6a39;--ok-soft:#e1f1e5;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;--top:56px;--r:10px;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 var(--font);color:var(--ink);background:var(--bg)}
+h1,h2,h3,p{margin:0}h1,h2{text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#sum:focus-visible{outline:none}
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 15px;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--accent)}.btn:disabled{opacity:.55;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.btn.primary:hover{background:var(--accent-strong)}
+.btn.sm{padding:5px 11px;font-size:14px;min-height:34px}
+.lnk{border:0;background:none;padding:4px 2px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit;text-align:left}
+.lnk:hover{color:var(--accent-strong)}
+.muted{color:var(--muted)}.small{font-size:14px}
+header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);min-height:var(--top);display:flex;align-items:center;gap:8px 14px;padding:8px 18px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px}.brand svg{color:var(--accent);flex:none}
+.brand small{font-weight:500;font-size:13px;color:var(--muted)}
+#fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+.tools{display:flex;gap:8px;align-items:center}
+
+/* Начало */
+#start{max-width:760px;margin:0 auto;padding:44px 18px 60px;display:flex;flex-direction:column;gap:18px}
+#start h1{font-size:30px;line-height:1.2;letter-spacing:-.01em}
+#start .lead{font-size:17px;max-width:60ch}
+.drop{background:var(--surface);border:2px dashed #b4b8cf;border-radius:14px;padding:30px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{font-size:18px}
+#paste{width:100%;min-height:132px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);resize:vertical;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.between{justify-content:space-between}
+.err{background:var(--high-soft);color:#7d1610;border-radius:8px;padding:10px 13px}
+.lock{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:14.5px}.lock svg{flex:none;margin-top:3px}
+
+/* Результат */
+#result{display:grid;grid-template-columns:minmax(400px,42%) 1fr;height:calc(100vh - var(--top));height:calc(100dvh - var(--top))}
+.pane{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+#left{padding:16px 16px 60px 18px}
+#right{background:var(--surface);border-left:1px solid var(--line)}
+.sumh{font-size:22px;line-height:1.25}
+.facts{margin-top:4px}
+.notice{background:var(--medium-soft);color:#5b3b00;border-radius:8px;padding:9px 12px;font-size:14.5px;margin-top:10px}
+.notice ul{margin:4px 0 0;padding-left:18px}
+.filters{margin:14px 0 12px;display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;border:0;border-right:1px solid var(--line);background:none;padding:8px 6px;font-size:14px;cursor:pointer;min-height:38px;white-space:nowrap}.seg button:last-child{border:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:600}
+.sel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+select{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:7px 8px;font-size:14px;min-height:38px;width:100%;min-width:0}
+.f{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;scroll-margin:12px}
+.f.sel1{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.f.no:not(.sel1) .ft{color:var(--muted);font-weight:500}.f.no:not(.sel1) .num{filter:grayscale(1)}
+.fh{display:grid;grid-template-columns:30px 1fr;gap:10px;width:100%;border:0;background:none;text-align:left;padding:11px 13px;cursor:pointer;border-radius:var(--r)}
+.num{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.high .num,.num.high{background:var(--high);color:#fff}.medium .num,.num.medium{background:var(--medium-soft);color:var(--medium)}.low .num,.num.low{background:var(--low-soft);color:var(--low)}
+.ft{font-weight:650;font-size:16px;line-height:1.35}
+.fm{font-size:14px;color:var(--muted);margin-top:1px}
+.fs{margin-top:4px;font-size:15px;overflow-wrap:anywhere}
+.f:not(.sel1) .fs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:0 7px;margin-left:6px}.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.no{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.fb{padding:0 13px 13px 53px;display:flex;flex-direction:column;gap:11px}
+.q{display:block;width:100%;text-align:left;border:0;background:var(--surface-2);border-radius:8px;padding:8px 11px;cursor:pointer;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
+.q:hover{background:var(--accent-soft)}.q span{display:block;font-size:13px;color:var(--muted)}
+.q u{text-decoration:none;color:var(--accent)}
+.lab{font-weight:650;font-size:14px}
+.do{background:var(--ok-soft);border-radius:8px;padding:9px 11px;font-size:15px}
+details.src{font-size:14.5px}details.src summary{cursor:pointer;color:var(--accent);padding:2px 0}
+details.src p{margin-top:7px}details.src blockquote{margin:3px 0 0;padding:0 0 0 10px;border-left:2px solid var(--line);color:var(--muted)}
+.url{overflow-wrap:anywhere;user-select:all;color:var(--muted);font-size:13px}
+.cm{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:15px;resize:vertical;min-height:40px;background:var(--surface)}
+.acts .btn{flex:1;min-width:130px}
+.btn.on-ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.on-no{background:var(--muted);border-color:var(--muted);color:#fff}
+.empty{background:var(--surface);border-radius:var(--r);border:1px solid var(--line);padding:18px}
+
+/* Документ */
+.dh{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 14px;min-height:51px}
+#doc{padding:12px 18px 80px 0;font-size:15.5px;line-height:1.6;outline:0}
+.l{display:grid;grid-template-columns:52px minmax(0,1fr);content-visibility:auto;contain-intrinsic-size:auto 25px}
+.l::before{content:attr(data-n);color:#6d7289;font-size:12px;text-align:right;padding:3px 12px 0 0;user-select:none;font-variant-numeric:tabular-nums}
+.l>div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.6em}
+mark{color:inherit;border-radius:3px;padding:1px 0;cursor:pointer;background:var(--low-soft);box-shadow:inset 0 -2px 0 #8fb1d6}
+mark.high{background:var(--high-soft);box-shadow:inset 0 -2px 0 #de8d87}mark.medium{background:var(--medium-soft);box-shadow:inset 0 -2px 0 #ddb45a}
+mark.off{background:none;box-shadow:inset 0 -1px 0 var(--line)}
+mark.cur{background:#ffe86b;box-shadow:inset 0 -2px 0 #a98600}
+#edit{padding:12px 14px;display:flex;flex-direction:column;gap:10px;height:calc(100% - 52px)}
+#edit textarea{flex:1;width:100%;min-height:300px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:15.5px;line-height:1.55;resize:none}
+.tabs{display:none}
+#back{display:none}
+
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100vw - 28px));max-height:calc(100dvh - 40px);color:var(--ink);box-shadow:0 18px 60px rgba(23,26,43,.3)}
+dialog::backdrop{background:rgba(23,26,43,.45)}
+.dl{padding:20px 22px;display:flex;flex-direction:column;gap:14px}.dl h2{font-size:21px}.dl h3{font-size:16px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.chk input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--accent)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}legend{padding:0;font-weight:650;margin-bottom:6px}
+.inp{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-top:4px}
+.rules summary{cursor:pointer;padding:6px 0;font-weight:600}.rules ul{margin:0 0 8px;padding-left:20px;font-size:14.5px}.rules li{margin:5px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:9px;padding:9px 16px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:60;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 28px)}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{border:0;background:none;color:#cfd0ff;text-decoration:underline;cursor:pointer;padding:4px 6px;min-height:34px}
+.busy{padding:60px 18px;text-align:center;font-size:17px}
+@media (max-width:1100px){header.top .long{display:none}}
+@media (max-width:899px){
+  header.top{padding:8px 12px}#fname,body.res #bAbout{display:none}.brand{font-size:17px;flex:1}.brand small{display:none}
+  body.res header.top .brand span{display:none}
+  .tools{gap:6px}.tools .btn{padding:7px 11px;font-size:14px}
+  #start{padding:26px 14px 50px}#start h1{font-size:25px}.drop{padding:22px 14px}
+  #result{display:block;height:auto;padding-bottom:62px}
+  .pane{overflow:visible}#left{padding:14px 12px 24px}#right{border:0;min-height:70vh}
+  #result[data-tab=list] #right,#result[data-tab=doc] #left{display:none}
+  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));gap:8px}
+  .tabs button{flex:1;border:0;background:var(--surface-2);border-radius:8px;padding:10px;font-weight:600;font-size:15px;cursor:pointer}.tabs button[aria-pressed=true]{background:var(--accent);color:#fff}
+  .fb{padding:0 12px 12px}.sel{grid-template-columns:1fr 1fr}.sel select:last-child{grid-column:1/-1}
+  .seg{display:grid;grid-template-columns:1fr 1fr}.seg button:nth-child(2){border-right:0}.seg button:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .dh{top:var(--top)}
+  #doc{padding:8px 10px 40px 0}.l{grid-template-columns:36px minmax(0,1fr)}.l::before{padding-right:7px;font-size:11px}
+  #edit{height:auto}#edit textarea{min-height:58vh;font-size:16px}
+  #toast{bottom:78px}
+  #back:not([hidden]){display:block;width:100%}.dh:has(#back:not([hidden])) .row{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{header.top,.filters,.tabs,#right,.acts,.cm,#toast{display:none!important}#result{display:block;height:auto}.pane{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="15" stroke="currentColor" stroke-width="2.5"/><path d="M10.5 17.5l4.4 4.4 8.6-9.6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Антидефект</span></div>
+  <div id="fname"></div>
+  <div class="tools" id="tools" hidden>
+    <button class="btn primary" id="bReport">Отчёт<span class="long"> в Word</span></button>
+    <button class="btn" id="bSave">Сохранить<span class="long"> работу</span></button>
+    <button class="btn" id="bClose">Другая карта</button>
+  </div>
+  <button class="lnk small" id="bAbout">Правила</button>
+</header>
+
+<main>
+<section id="start">
+  <h1>Проверка карты перед экспертизой</h1>
+  <p class="lead">Программа найдёт возможные дефекты записей, покажет точную цитату и пункт приказа. Решение по каждому замечанию — за врачом.</p>
+  <div class="drop" id="drop">
+    <b>Перетащите карту сюда</b>
+    <button class="btn primary" id="bFile">Выбрать файл</button>
+    <span class="muted small">.docx или .txt, до 10 МБ. Сюда же — ранее сохранённая работа.</span>
+    <input type="file" id="file" hidden accept=".docx,.txt,.json,.html,.htm,.doc,.rtf,.pdf">
+  </div>
+  <div id="err" class="err" role="alert" hidden></div>
+  <div><label for="paste" class="lab">Или вставьте текст карты</label>
+    <textarea id="paste" spellcheck="false"></textarea></div>
+  <div class="row between">
+    <button class="btn primary" id="bPaste" disabled>Проверить текст</button>
+    <span class="small muted">Вымышленные примеры: <button class="lnk" data-sample="0">новорождённый</button>, <button class="lnk" data-sample="1">терапия</button></span>
+  </div>
+  <p class="lock"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Карта остаётся на этом компьютере. Программа работает без сети и ничего не запоминает после закрытия.</span></p>
+</section>
+
+<section id="busy" class="busy" role="status" hidden>Проверяю карту…</section>
+
+<section id="result" data-tab="list" hidden>
+  <div class="pane" id="left">
+    <h1 class="sumh" id="sum" tabindex="-1"></h1>
+    <p class="facts muted small" id="facts"></p>
+    <div id="notices"></div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+    <button class="lnk small" id="bAbout2">Правила и источники</button>
+  </div>
+  <div class="pane" id="right">
+    <div class="dh row between"><div class="row"><b id="dtitle">Документ</b></div><button class="btn sm" id="back" hidden></button>
+      <div class="row" id="dtools"><button class="btn sm" id="bCopy">Копировать текст</button><button class="btn sm" id="bEdit">Изменить текст</button></div></div>
+    <div id="doc" tabindex="-1"></div>
+    <div id="edit" hidden>
+      <div class="row"><button class="btn sm primary" id="bRecheck">Проверить снова</button><button class="btn sm" id="bCancel">Отмена</button><button class="btn sm" id="bZeros" title="Удаляет пустые служебные поля вида «Трансфузия: 0». Диурез и стул не трогает.">Убрать пустые нули</button><button class="btn sm" id="bText">Скачать в Word</button></div>
+      <p class="small muted">Исходный файл не меняется. Решения по замечаниям, которых правка не коснулась, сохранятся.</p>
+      <textarea id="area" spellcheck="false" aria-label="Текст карты"></textarea>
+    </div>
+  </div>
+  <div class="tabs"><button data-tab="list" aria-pressed="true">Замечания</button><button data-tab="doc" aria-pressed="false">Документ</button></div>
+</section>
+</main>
+
+<dialog id="dReport" aria-labelledby="dRt"><form method="dialog" class="dl">
+  <h2 id="dRt">Отчёт в Word</h2>
+  <fieldset><legend>Какие замечания включить</legend>
+    <label class="chk"><input type="radio" name="scope" value="open" checked><span>Подтверждённые и непроверенные <span class="muted" id="nOpen"></span></span></label>
+    <label class="chk"><input type="radio" name="scope" value="ok"><span>Только подтверждённые <span class="muted" id="nOk"></span></span></label>
+    <label class="chk"><input type="radio" name="scope" value="all"><span>Все, включая отклонённые <span class="muted" id="nAll"></span></span></label>
+  </fieldset>
+  <label class="chk"><input type="checkbox" id="mask" checked><span>Скрыть ФИО, ИИН, телефоны, адреса и номер карты<br><span class="muted small">Автоматика может пропустить личные данные — просмотрите отчёт перед передачей. Даты остаются: на них держатся замечания о сроках.</span></span></label>
+  <label>Кто проверил (необязательно)<input class="inp" id="who" maxlength="120" autocomplete="off"></label>
+  <div class="row"><button class="btn primary" value="ok" id="bMake">Скачать .docx</button><button class="btn" value="cancel">Отмена</button></div>
+</form></dialog>
+
+<dialog id="dClose" aria-labelledby="dCt"><form method="dialog" class="dl">
+  <h2 id="dCt">Закрыть карту?</h2><p>Решения и правки не сохранены. После закрытия программа их не помнит.</p>
+  <div class="row"><button class="btn primary" value="save">Сохранить и закрыть</button><button class="btn" value="drop">Закрыть без сохранения</button><button class="btn" value="cancel">Отмена</button></div>
+</form></dialog>
+
+<dialog id="dAbout" aria-labelledby="dAt"><div class="dl">
+  <div class="row between"><h2 id="dAt">Правила и источники</h2><button class="btn sm" id="bAboutX">Закрыть</button></div>
+  <p id="aLead"></p>
+  <p>Программа не ставит диагнозов, не оценивает качество лечения и не заменяет экспертизу ФСМС, КиЛИ и решение врача. Она не видит того, чего нет в загруженном тексте: подписей, штампов, снимков, бумажных вкладышей.</p>
+  <h3>Что проверяется</h3><div id="aRules" class="rules"></div>
+  <h3>Акты, по которым сверены правила</h3><div id="aActs" class="small"></div>
+</div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/jszip/jszip.min.js"></script>
+<script src="extract/docx.js"></script>
+<script src="defects/text.js"></script>
+<script src="defects/dict.js"></script>
+<script src="defects/model.js"></script>
+<script src="defects/catalog.js"></script>
+<script src="defects/sources.js"></script>
+<script src="defects/engine.js"></script>
+<script src="defects/rules-dates.js"></script>
+<script src="defects/rules-records.js"></script>
+<script src="defects/rules-consistency.js"></script>
+<script src="defects/rules-meds.js"></script>
+<script src="check/core.js"></script>
+<script src="check/report.js"></script>
+<script src="check/samples.js"></script>
+<script src="check/app.js"></script>
+</body>
+</html>
