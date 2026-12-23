@@ -72,6 +72,23 @@ const MUTATIONS = [
   ['Т1: подписи показываются у неприменимого правила', [[ENGINE, sub('      if (!ruleApplies && cl.show_when_not_applicable !== true) continue;', '')]]],
 ];
 
+// Тесты отдельного модуля проверки карт (defects-*) не могут поймать поломку производных полей и движка правил протоколов:
+// они их не загружают. Файл пропускается, только если это доказано обходом require: ни прямо, ни через другие файлы
+// мутируемого кода нет. Сами эти тесты выполняются в workflow defects и в общем наборе.
+const MUTABLE = [DERIVE, ENGINE, RULES].map(f => path.basename(f, path.extname(f)));
+function independent(name) {
+  if (!name.startsWith('defects-')) return false;
+  const seen = new Set(), queue = [path.join(ROOT, 'engine', 'test', name)];
+  while (queue.length) {
+    const f = queue.pop(); if (seen.has(f)) continue; seen.add(f);
+    // запуск самого себя (параллельные части) нового кода не добавляет
+    const src = fs.readFileSync(f, 'utf8').replace("const { spawn } = require('child_process');", '').replaceAll('spawn(process.execPath, [__filename', '');
+    if (MUTABLE.some(m => src.includes(m)) || /require\((?!\s*['"])|spawn|execFile/.test(src)) return false;
+    for (const m of src.matchAll(/require\(\s*['"](\.[^'"]+)['"]/g)) queue.push(require.resolve(path.resolve(path.dirname(f), m[1])));
+  }
+  return true;
+}
+
 function runTests(dir) {
   // исключение — ровно три утверждённых замороженных файла этапа 7 (список и его проверка в tools/ci-strict.js); иных исключений нет
   let files = fs.readdirSync(path.join(dir, 'engine', 'test')).filter(f => f.endsWith('.test.js'));
@@ -81,6 +98,7 @@ function runTests(dir) {
     if (!r.ok) { console.error('НЕ СТРОГО (состав файлов): ' + r.errs.join('; ')); process.exit(1); }
     files = files.filter(f => !FROZEN.includes(f));
   }
+  files = files.filter(f => !independent(f));
   files = files.map(f => path.join('engine', 'test', f));
   return spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { cwd: dir, encoding: 'utf8', timeout: 1500000, env: Object.assign({}, process.env, { NODE_TEST_CONTEXT: undefined, ANTIDEFECT_GIT_ROOT: ROOT }) });
 }

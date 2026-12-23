@@ -1,0 +1,65 @@
+# Проверка карты на дефекты документации (engine/defects, engine/check, dist/antidefect.html). Только вымышленные данные.
+# Ничего не публикует: права — только чтение.
+name: defects
+
+on:
+  push:
+    branches: ['claude/**', 'defects/**']
+  pull_request:
+    branches: [feature/stage4-registry]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Правила, точность, сборка
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Тесты правил, экрана и отчёта (fail-closed)
+        shell: bash
+        run: |
+          set -uo pipefail
+          node --test --test-reporter=tap engine/test/defects-rules.test.js engine/test/defects-clinical.test.js engine/test/check-core.test.js engine/test/vent-silent-loss.test.js > t.log 2>&1; code=$?
+          cat t.log
+          node engine/test/tools/ci-strict.js tap --min-tests 160 --exit-code "$code" < t.log
+      - name: Собранные файлы соответствуют исходникам
+        run: |
+          node engine/test/tools/build-check.js --check
+          node engine/test/tools/build-rules-doc.js --check
+          node engine/test/tools/build-standalone.js --check
+      - name: Метрики на вымышленных картах
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in . blind-a blind-b blind-c blind-d; do { echo "### $d"; node engine/test/tools/defects-metrics.js "engine/test/fixtures/defects/$d" | sed 's/^/- /'; } | tee -a "$GITHUB_STEP_SUMMARY"; done
+  browser:
+    name: Полный путь врача в браузере
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Playwright 1.65.1 и Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Сценарий (сеть страницы запрещена)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright"
+          node engine/test/ui/check.scenario.js 2>&1 | tee ui.log
+          tail -1 ui.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"

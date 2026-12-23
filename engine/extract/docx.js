@@ -22,38 +22,50 @@
   const decode = s => s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (m, e) =>
     e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENT[e]);
 
+  // Знаки шрифта Symbol, которые встречаются в картах
+  const SYMBOL = { B0: '°', A3: '≤', B3: '≥', B1: '±', AE: '→', AC: '←', AD: '↑', AF: '↓', B4: '×', B8: '÷', B9: '≠', BB: '≈', A5: '∞', 61: 'α', 62: 'β', 67: 'γ', 44: 'Δ', '6D': 'μ', '2D': '−', '2B': '+', '3C': '<', '3E': '>', '3D': '=', B7: '•' };
+
   /** Разбор word/document.xml в строки текста с сохранением порядка абзацев и таблиц. */
   function documentXmlToText(xml) {
     const lines = [], warnings = [];
-    const unread = { 'w:txbxContent': 'надпись (текстовое поле)', 'w:drawing': 'рисунок', 'w:pict': 'рисунок', 'w:object': 'внедрённый объект' };
+    const unread = { 'w:txbxContent': 'надпись (текстовое поле)', 'w:drawing': 'рисунок', 'w:pict': 'рисунок', 'w:object': 'внедрённый объект', alt: 'вложенный документ' };
     const seen = {};
-    let para = null, cell = null, row = null, tblDepth = 0, inText = false, skip = 0, fallback = 0;
-    const re = /<(\/?)([A-Za-z][\w.-]*:[\w.-]+|[A-Za-z][\w.-]*)((?:\s[^>]*?)?)(\/?)>|([^<]+)/g;
+    // Таблицы бывают вложенными: у каждой своя строка и ячейка, поэтому состояние хранится стопкой
+    const stack = []; let para = null, cell = null, row = null, inText = false, skip = 0, fallback = 0, moved = 0, odd = 0;
+    const emit = s => { if (cell) { cell.l.push(s); } else lines.push(s); };
+    const re = /<(\/?)([A-Za-z][\w.-]*:[\w.-]+|[A-Za-z][\w.-]*)((?:\s[^<>]*?)?)(\/?)>|([^<]+)/g;
     let m;
     while ((m = re.exec(xml))) {
-      if (m[5] !== undefined) { if (inText && !skip && !fallback && para !== null) para += decode(m[5]); continue; }
+      if (m[5] !== undefined) { if (inText && !skip && !fallback && !moved && para !== null) para += decode(m[5]); continue; }
       const close = m[1] === '/', name = m[2], selfClose = m[4] === '/';
       if (name === 'mc:Fallback') { if (!selfClose) fallback += close ? -1 : 1; continue; }
       if (fallback) continue;
+      if (name === 'w:moveFrom') { if (!selfClose) moved = Math.max(0, moved + (close ? -1 : 1)); continue; } // прежнее место перенесённого текста
       if (unread[name] && !close) {
         seen[name] = (seen[name] || 0) + 1;
         if (name === 'w:txbxContent' && !selfClose) skip++;
         continue;
       }
       if (name === 'w:txbxContent' && close) { skip = Math.max(0, skip - 1); continue; }
-      if (skip) continue;
+      if (skip || moved) continue;
       switch (name) {
-        case 'w:p': if (!close && !selfClose) para = ''; else if (close) { if (cell !== null) cell.push(para); else lines.push(para); para = null; } else if (selfClose) { if (cell !== null) cell.push(''); else lines.push(''); } break;
-        case 'w:t': inText = !close && !selfClose; break;
+        case 'w:p': if (!close && !selfClose) para = ''; else if (close) { if (para !== null) emit(para); para = null; } else emit(''); break;
+        case 'w:t': case 'm:t': inText = !close && !selfClose; break;
         case 'w:delText': case 'w:instrText': inText = false; break;
         case 'w:tab': if (!close && para !== null) para += '\t'; break;
         case 'w:br': case 'w:cr': if (!close && para !== null) para += '\n'; break;
-        case 'w:tbl': tblDepth += close ? -1 : 1; break;
-        case 'w:tr': if (!close) row = []; else { if (row) lines.push(row.join(' | ')); row = null; } break;
-        case 'w:tc': if (!close) cell = []; else { if (row) row.push(cell.join(' ').trim()); cell = null; } break;
+        case 'w:noBreakHyphen': if (!close && para !== null) para += '-'; break;
+        case 'w:sym': if (!close && para !== null) { const c = (/w:char="([0-9a-fA-F]{4})"/.exec(m[3]) || [])[1], s = /w:font="Symbol"/i.test(m[3]) && c && SYMBOL[c.slice(-2).toUpperCase()]; if (s) para += s; else { para += '\u25A1'; odd++; } } break;
+        case 'w:altChunk': if (!close) seen.alt = (seen.alt || 0) + 1; break;
+        case 'w:tbl': if (!close) { if (cell) cell.nested = true; stack.push({ cell, row }); cell = null; row = null; } else { const o = stack.pop(); if (o) { cell = o.cell; row = o.row; } } break;
+        case 'w:tr': if (!close) row = []; else { if (row) { // строка таблицы — одна строка текста; ячейка-«страница» (одна на строку или с таблицей внутри) читается построчно
+          if (row.some(c => c.nested) || (row.length === 1 && row[0].l.filter(x => x.trim()).length > 1)) { const outer = stack.length ? stack[stack.length - 1].cell : null; for (const c of row) for (const l of c.l) (outer ? outer.l : lines).push(l); }
+          else { const s = row.map(c => c.l.join(' ').trim()).join(' | '), outer = stack.length ? stack[stack.length - 1].cell : null; (outer ? outer.l : lines).push(s); } } row = null; } break;
+        case 'w:tc': if (!close) cell = { l: [], nested: false }; else { if (row && cell) row.push(cell); cell = null; } break;
         default: break;
       }
     }
+    if (odd) warnings.push(`не прочитано: символ особого шрифта (в тексте отмечен знаком \u25A1) — ${odd} шт.`);
     for (const k of Object.keys(seen)) warnings.push(`не прочитано: ${unread[k]} — ${seen[k]} шт.`);
     return { text: lines.join('\n'), warnings };
   }
@@ -137,7 +149,7 @@
     for (const n of names) {
       if (/^word\/(header|footer)\d*\.xml$/.test(n)) {
         const x = await take(zip.file(n), n);
-        if (/<w:t[\s>][^<]*\S/.test(x)) warnings.push(`не прочитано: колонтитул (${n.slice(5)})`);
+        if ((x.match(/<w:t[\s>][^<]*/g) || []).some(t => /\S/.test(t.replace(/<w:t[^>]*>/, '')))) warnings.push(`не прочитано: колонтитул (${n.slice(5)})`);
       }
       if (/^word\/(footnotes|endnotes|comments)\.xml$/.test(n)) {
         const x = await take(zip.file(n), n);
