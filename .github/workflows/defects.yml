@@ -32,6 +32,7 @@ jobs:
       - name: Собранные файлы соответствуют исходникам
         run: |
           node engine/test/tools/build-check.js --check
+          node engine/test/tools/build-rules-doc.js --check
           node engine/test/tools/build-standalone.js --check
       - name: Метрики на вымышленных картах
         shell: bash
