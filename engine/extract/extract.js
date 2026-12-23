@@ -293,8 +293,8 @@
       emit: (m, c) => nonArterialSample(c.line, m.index, m.index + m[0].length) ? [] : [{ f: 'blood_gases', v: { drawn_at: iso(m, 1, c.tz), ph: num(m[6]), paco2_mmhg: num(m[7]) } }] },
     // #50: десятичный разделитель — запятая или точка; после числа не может идти цифра, разделитель с цифрой или «%»
     // (иначе «до 5.5» давало 5 с обрезанным фрагментом и без предупреждения). Нераспознанное — предупреждение ниже.
-    { re: new RegExp(DT + ' — (PIP|PEEP|FiO2|Частота) (?:снижен[ао]?|повышен[ао]?|уменьшен[ао]?|увеличен[ао]?) с (\\d+(?:[,.]\\d+)?) до (\\d+(?:[,.]\\d+)?)(?![,.]?\\d|\\s*%)', 'g'), list: 'vent_changes',
-      emit: (m, c) => [{ f: 'vent_changes', v: { at: iso(m, 1, c.tz), parameter: m[6], from: num(m[7]), to: num(m[8]) } }] },
+    { re: new RegExp(DT + ' — (PIP|PEEP|ПДКВ|FiO2|Частота) (?:снижен[ао]?|повышен[ао]?|уменьшен[ао]?|увеличен[ао]?) с (\\d+(?:[,.]\\d+)?) до (\\d+(?:[,.]\\d+)?)(?![,.]?\\d|\\s*%)', 'g'), list: 'vent_changes',
+      emit: (m, c) => [{ f: 'vent_changes', v: { at: iso(m, 1, c.tz), parameter: m[6] === 'ПДКВ' ? 'PEEP' : m[6], from: num(m[7]), to: num(m[8]) } }] },
 
     // ── антибактериальная терапия (общие)
     { re: /[Нн]ачата антибактериальная терапия/g, emit: () => [{ f: 'antibiotics_started', v: true }] },
@@ -1177,9 +1177,13 @@
     { let off = 0;
       for (const ln of text.split('\n')) {
         const st = off; off += ln.length + 1;
-        if (!new RegExp('^\\s*' + DT + ' — ').test(ln) || !/(?:^|[^A-Za-zА-Яа-яЁё])(?:PIP|PEEP|FiO2|MAP|Tin|Частота)(?:[^A-Za-zА-Яа-яЁё]|$)/.test(ln)) continue;
+        if (!new RegExp('^\\s*' + DT + ' — ').test(ln) || !/(?:^|[^A-Za-zА-Яа-яЁё])(?:PIP|PEEP|ПДКВ|FiO2|MAP|Tin|Частота)(?:[^A-Za-zА-Яа-яЁё]|$)/.test(ln)) continue;
         if (!/(?:сниж|повыш|уменьш|увелич)[а-яё]*|→|->/i.test(ln)) continue;
-        if (candidates.some(c => c.field === 'vent_changes' && (c.fragments || [c]).some(f => f.start >= st && f.start < st + ln.length))) continue;
+        const got = candidates.filter(c => c.field === 'vent_changes').flatMap(c => c.fragments || [c]).filter(f => f.start >= st && f.start < st + ln.length).length;
+        // запись может содержать несколько изменений («PIP с 22 до 20,5, PEEP с 6 до 5,5»): прочитанное первое не скрывает остальные
+        const all = (ln.match(/(?:^|[^A-Za-zА-Яа-яЁё])(?:PIP|PEEP|ПДКВ|FiO2|MAP|Tin|Частота)(?:\s+(?:сниж|повыш|уменьш|увелич)[а-яё]*)?\s+с\s+\d+(?:[.,]\d+)?\s*%?\s*до\s+\d/g) || []).length;
+        if (got && all <= got) continue;
+        if (got) { gasWarn.push(`изменение параметров ИВЛ в записи «${ln.trim().slice(0, 80)}» прочитано частично: ${got} из ${all}, остальное проверьте вручную`); continue; }
         gasWarn.push(`изменение параметров ИВЛ в записи «${ln.trim().slice(0, 80)}» не распознано — значение не извлечено, проверьте вручную`);
       }
     }
