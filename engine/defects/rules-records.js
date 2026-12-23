@@ -1,0 +1,250 @@
+/* Антидефект — правила: обязательные записи (REC), переливание (TRN), операция (SUR), новорождённый (NEO), роды (OBS), летальный исход (KIL-03). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) factory(require('./engine.js'));
+  else factory(root.DefectEngine);
+}(typeof self !== 'undefined' ? self : this, function (E) {
+  'use strict';
+  const reg = E.register, hm = E.hm;
+  const DOC_REC = ['diary', 'adm', 'head', 'cons', 'consult', 'just', 'stageEpi', 'anesth', 'preop', 'pretransf', 'resus', 'transf', 'op'];
+  const HEAD_RE = 'зав(?:едующ\\p{L}*|\\.)(?!\\p{L})|и\\.?\\s?о\\.?\\s+зав\\p{L}*|меңгеруші\\p{L}*';
+  const on = (c, day, types) => c.R.filter(r => r.day === day && (types || DOC_REC).includes(r.type));
+  const listDays = (c, l, n = 12) => l.slice(0, n).map(c.T.fmtDay).join(', ') + (l.length > n ? ` и ещё ${l.length - n}` : '');
+  /** Последняя дата, до которой должны идти записи. */
+  const lastDay = c => c.end && c.end.day ? c.end.day : Math.max(...c.doctorRecs.filter(r => r.day).map(r => r.day), c.F.adm ? c.F.adm.day : 0);
+
+  reg('REC-01', c => {
+    const a = c.F.adm; if (!a) return;
+    if (on(c, a.day, [...DOC_REC, 'newborn']).length) return;
+    const adm = c.recs('adm'); if (adm.some(r => !r.day)) return;
+    if (a.time && a.time.min >= 1200 && on(c, a.day + 1).length) return;
+    const first = c.doctorRecs.filter(r => r.day && r.day >= a.day && r.type !== 'epi').sort((x, y) => x.day - y.day)[0];
+    c.add('REC-01', { ev: [c.around(a.start, a.end), first && c.lab(c.head(first), 'первая найденная запись')], msg: `Поступление ${c.T.fmtDay(a.day)}. Осмотра с этой датой в тексте нет${first ? `, первая врачебная запись — ${c.T.fmtDay(first.day)}` : ''}.` });
+  });
+
+  /** Дата установления клинического диагноза и доказательство. */
+  function clinical(c) {
+    const cand = [];
+    for (const r of c.recs('just')) if (r.day) cand.push({ day: r.day, ev: c.head(r) });
+    for (const x of c.find('(?:клиническ\\p{L}*\\s+диагноз\\p{L}*|диагноз\\p{L}*\\s+клиническ\\p{L}*|клиникалық\\s+диагноз\\p{L}*|дата\\s+установления(?:\\s+(?:клиническ\\p{L}*\\s+)?диагноза)?|дата\\s+его\\s+установления)')) {
+      const le = c.M.lineEnd(x.e), d = c.M.datesIn(x.e, Math.min(le, x.e + 60)).find(q => q.day && /(?:установлен|выставлен|от|дата|қойылған|күні|^[\s:(–—-]*$)/iu.test(c.text.slice(x.s, q.start)) && !/(?:поступ|рожден|выписк)/iu.test(c.text.slice(x.e, q.start)));
+      const r = c.M.recAt(x.s);
+      if (d) cand.push({ day: d.day, ev: c.around(x.s, d.end) });
+      else if (r && r.day && ['diary', 'head', 'cons', 'adm'].includes(r.type) && !c.T.negated(c.text, x.s, x.e) && !/(?:не\s+установ|будет|после|для\s+(?:уточн|установ))/iu.test(c.around(x.s, x.e).quote)) cand.push({ day: r.day, ev: c.around(x.s, x.e) });
+    }
+    return cand.filter(x => !c.F.adm || x.day >= c.F.adm.day).sort((p, q) => p.day - q.day)[0] || null;
+  }
+  const JUST = 'обосновани\\p{L}*\\s+(?:(?:заключительн|клиническ|предварительн)\\p{L}*\\s+)*диагноз\\p{L}*|диагноз\\p{L}*(?:\\s+\\p{L}+){0,5}\\s+на\\s+основании|на\\s+основании\\s+(?:\\p{L}+[\\s,]+){0,14}(?:выставлен|установлен|сформулирован|поставлен)\\p{L}*|(?:выставлен|установлен|поставлен)\\p{L}*\\s+(?:\\p{L}+\\s+){0,2}диагноз\\p{L}*|диагноз\\p{L}*\\s+негізде\\p{L}*|негізінде\\s+(?:\\p{L}+\\s+){0,4}диагноз\\p{L}*|основанием\\s+для\\s+(?:постановки\\s+)?диагноза|диагноз\\p{L}*\\s+(?:обоснован|подтвержд[её]н)\\p{L}*';
+  const DELAY = 'причин\\p{L}*\\s+(?:задержк|удлинен)\\p{L}*|задержк\\p{L}*\\s+(?:установлен|постановк|верификац)\\p{L}*|(?:диагноз\\p{L}*[^.\\n]{0,80})?(?:ожида\\p{L}*|в\\s+ожидании|после\\s+получения|в\\s+работе)[^.\\n]{0,60}(?:результат|посев|гистолог|исследован|заключен|анализ)\\p{L}*|клиническ\\p{L}*\\s+диагноз[^.\\n]{0,60}(?:не\\s+установлен|отложен|затрудн)|затруднени\\p{L}*[^.\\n]{0,40}(?:диагноз|верификац)|диагноз\\p{L}*[^.\\n]{0,60}(?:себеп|күтілуде|кешікт)';
+  reg('REC-02', c => {
+    const a = c.F.adm; if (!a) return;
+    const limit = c.has('психиатр\\p{L}*\\s+(?:отделени|больниц|стационар)\\p{L}*') ? 10 : 3, due = c.addWorkdays(a.day, limit), cl = clinical(c);
+    if (cl) {
+      if (cl.day <= due) return;
+      const delay = c.affirmed(DELAY) || c.find(DELAY).find(x => /не\s+установлен|отложен/iu.test(c.text.slice(x.s, x.e)));
+      if (delay) return;
+      c.add('REC-02', { ev: [cl.ev, c.lab(c.around(a.start, a.end), 'дата поступления')], msg: `Поступление ${c.T.fmtDay(a.day)}, клинический диагноз — ${c.T.fmtDay(cl.day)}. Срок ${limit} рабочих дней истёк ${c.T.fmtDay(due)}; причина задержки не найдена.` });
+      return;
+    }
+    if (lastDay(c) <= due || c.has(JUST) || c.has('клиническ\\p{L}*\\s+диагноз|диагноз\\p{L}*\\s+(?:заключительн\\p{L}*\\s+)?клиническ|клиникалық\\s+диагноз')) return;
+    if (c.find(DELAY).length) return;
+    c.add('REC-02', { cls: 'missing', ev: [c.around(a.start, a.end)], msg: `Клинический диагноз и его обоснование в тексте не найдены. Срок установления — до ${c.T.fmtDay(due)} (${limit} рабочих дня после поступления).`, title: 'Клинический диагноз не найден' });
+  });
+  reg('REC-03', c => {
+    if (c.recs('just').length || c.affirmed(JUST)) return;
+    const a = c.F.adm, cd = c.affirmed('клиническ\\p{L}*\\s+диагноз|диагноз\\p{L}*\\s+(?:заключительн\\p{L}*\\s+)?клиническ\\p{L}*|клиникалық\\s+диагноз');
+    if (!cd) { // без клинического диагноза вообще сообщает REC-02
+      return; }
+    if (a && lastDay(c) - a.day < 1) return;
+    c.add('REC-03', { ev: [c.around(cd.s, cd.e)], msg: 'Клинический диагноз указан, но запись с его обоснованием в тексте не найдена.' });
+  });
+
+  reg('REC-04', c => {
+    const a = c.F.adm; if (!a || !c.recs('diary').length) return;
+    const last = c.end && c.end.day ? c.end.day - 1 : lastDay(c), have = new Set();
+    for (const r of c.doctorRecs) if (r.day && r.type !== 'epi') have.add(r.day);
+    if (last - a.day > 400 || last <= a.day) return;
+    const miss = []; for (let d = a.day + 1; d <= last; d++) if (!have.has(d)) miss.push(d);
+    if (!miss.length) return;
+    const ev = [], ds = c.recs(...DOC_REC).filter(r => r.day && r.date).sort((x, y) => x.day - y.day);
+    const prev = [...ds].reverse().find(r => r.day < miss[0]), nx = ds.find(r => r.day > miss[0]);
+    if (prev) ev.push(c.lab(c.head(prev), 'запись перед пропуском')); if (nx) ev.push(c.lab(c.head(nx), 'запись после пропуска'));
+    if (!ev.length) ev.push(c.around(a.start, a.end));
+    c.add('REC-04', { ev, msg: `Нет врачебных записей за ${miss.length === 1 ? 'дату' : 'даты'}: ${listDays(c, miss)}.`, title: miss.length === 1 ? 'Пропущена ежедневная запись врача' : undefined });
+  });
+
+  /** Тяжесть состояния в записи: 1 — тяжёлое, 2 — средней тяжести, 3 — удовлетворительное. */
+  const states = (c, r) => {
+    const out = [];
+    for (const x of c.find('состояни\\p{L}*[^.;\\n]{0,60}?(крайне\\s+тяж\\p{L}*|средн\\p{L}*\\s+(?:степени\\s+)?тяжест\\p{L}*|средне-?\\s?тяж\\p{L}*|тяж[её]л\\p{L}*|удовлетворительн\\p{L}*|относительно\\s+удовл\\p{L}*)|жағдай\\p{L}*[^.;\\n]{0,50}?(өте\\s+ауыр|орташа?\\s+ауыр\\p{L}*|ауырлығы\\s+орташа|ауыр|қанағаттанарлық\\p{L}*)', r.start, r.end)) {
+      const w = (x.m[1] || x.m[2]).toLowerCase(), seg = c.text.slice(x.s, x.e);
+      if (/при\s+поступлении|на\s+момент\s+поступл|ранее|было\s|мат(?:ери|ь)|түскен/iu.test(seg + ' ') || c.M.isMother(x.s) || c.T.negated(c.text, x.e - w.length, x.e)) continue;
+      out.push({ s: x.s, e: x.e, k: /средн|орта/iu.test(w) ? 2 : /удовл|қанағ/iu.test(w) ? 3 : 1, stable: /стабильн|тұрақты/iu.test(c.text.slice(x.s, x.e + 30)) });
+    }
+    return out;
+  };
+  E.states = states;
+  reg('REC-05', c => {
+    if (c.recs('obs').length || c.has('лист\\p{L}*\\s+(?:динамическ\\p{L}*\\s+|почасов\\p{L}*\\s+)?наблюдени\\p{L}*|почасов\\p{L}*\\s+(?:лист|наблюден|монитор)\\p{L}*|карт\\p{L}*\\s+интенсивн\\p{L}*\\s+терапи\\p{L}*|бақылау\\s+парағы')) return;
+    const l = c.doctorRecs.filter(r => r.day && r.time && !['epi', 'deathEpi'].includes(r.type)).map(r => ({ r, at: r.day * 1440 + r.time.min })).sort((a, b) => a.at - b.at), gaps = [];
+    const icu = c.profile.includes('icu');
+    for (let i = 0; i + 1 < l.length; i++) {
+      const st = states(c, l[i].r); if (!st.length || st[st.length - 1].k !== 1) continue;
+      const lim = icu && st[st.length - 1].stable ? 360 : 180, g = l[i + 1].at - l[i].at;
+      if (g > lim + 15 && g < 1440 * 4) gaps.push({ a: l[i].r, b: l[i + 1].r, g, lim, st: st[st.length - 1] });
+    }
+    if (!gaps.length) return;
+    const h = g => { const x = Math.floor(g / 60), m = g % 60; return `${x} ч${m ? ` ${m} мин` : ''}`; }, max = gaps.reduce((p, q) => q.g > p.g ? q : p);
+    c.add('REC-05', { ev: [c.lab(c.around(max.st.s, max.st.e), 'тяжёлое состояние'), c.lab(c.head(max.a), 'запись'), c.lab(c.head(max.b), 'следующая запись'), ...gaps.filter(x => x !== max).slice(0, 4).map(x => c.lab(c.head(x.a), 'после этой записи тоже перерыв ' + h(x.g)))],
+      msg: `При тяжёлом состоянии между записями ${c.recName(max.a).replace(/^\D+/, '')} и ${c.recName(max.b).replace(/^\D+/, '')} — ${h(max.g)}. ${gaps.length > 1 ? `Всего таких перерывов: ${gaps.length}. ` : ''}Норма — каждые ${max.lim / 60} ч.` });
+  });
+
+  reg('REC-06', c => {
+    const a = c.F.adm, d = c.F.dis; if (!a) return;
+    const seen = new Set();
+    for (const r of c.R) if (r.day && r.type !== 'epi' && c.affirmed(HEAD_RE, r.start, r.end)) seen.add(r.day);
+    for (const x of c.find(HEAD_RE)) { const s = c.M.lineStart(x.s), e = c.M.lineEnd(x.e); for (const q of c.M.datesIn(s, e)) if (q.day && /осмотр|обход|қара/iu.test(c.text.slice(s, e))) seen.add(q.day); }
+    const miss = [], ev = [];
+    if (c.isWorkday(a.day) && !seen.has(a.day)) {
+      const late = a.time && a.time.min >= 960; let nx = a.day + 1; while (!c.isWorkday(nx)) nx++;
+      if (!(late && seen.has(nx))) { miss.push(`в день поступления ${c.T.fmtDay(a.day)}`); ev.push(c.around(a.start, a.end)); }
+    }
+    if (d && !c.lethal && d.day > a.day) {
+      const epi = c.recs('epi').some(r => c.has && c.affirmed(HEAD_RE, r.start, r.end)); let from = d.day - 1; while (!c.isWorkday(from) && from > a.day) from--;
+      let ok = epi; for (let q = from; q <= d.day; q++) if (seen.has(q)) ok = true;
+      if (!ok) { miss.push(`перед выпиской ${c.T.fmtDay(d.day)}`); ev.push(c.around(d.start, d.end)); }
+    }
+    if (miss.length) c.add('REC-06', { ev, msg: `Не найден осмотр заведующего отделением ${miss.join(' и ')}.` });
+  });
+
+  const CONSENT = 'согласи[еяюи]\\p{L}*|келісім\\p{L}*';
+  reg('REC-07', c => {
+    const l = c.find(CONSENT).filter(x => !/обработк\p{L}*\s+(?:перс|данн)/iu.test(c.text.slice(x.s, x.e + 40)));
+    const bad = [], good = [];
+    for (const x of l) {
+      const [s, e] = c.T.clauseBounds(c.text, x.s, x.e), q = c.text.slice(s, Math.min(c.text.length, e + 60)).split('\n')[0];
+      if (/_{3,}|\[\s*указать/iu.test(q) && !/(?:получен|подписан|оформлен)\p{L}*/iu.test(q)) continue;
+      const neg = /(?:согласи\p{L}*[^.;\n]{0,70}(?:не\s+(?:было\s+)?(?:получ|подпис|оформ|взят|прилож|представ|найден)|отсутств)|(?:нет|без|отсутств\p{L}*)\s+(?:\p{L}+\s+){0,3}(?:согласи|подпис)|подпис\p{L}*[^.;\n]{0,40}(?:отсутств|нет)|келісім\p{L}*[^.;\n]{0,60}(?:алынба|жоқ|қол\s+қойылма|рәсімделме))/iu.test(q);
+      (neg ? bad : good).push(x);
+    }
+    const exempt = c.has('(?:без\\s+согласия|согласие)[^.\\n]{0,120}(?:консилиум|ст\\.?\\s*137|жизненн\\p{L}*\\s+показани)|(?:консилиум|ст\\.?\\s*137|жизненн\\p{L}*\\s+показани)[^.\\n]{0,120}(?:без\\s+(?:\\p{L}+\\s+){0,2}согласия)');
+    if (exempt) return;
+    if (bad.length) c.add('REC-07', { cls: 'confirmed', explicit: true, ev: bad.slice(0, 3).map(x => c.around(x.s, x.e)), title: 'Информированное согласие не получено', msg: 'В карте прямо записано, что согласие не получено или не подписано.' });
+    else if (!good.length) c.add('REC-07', { ev: [l[0] ? c.around(l[0].s, l[0].e) : c.anchor()], msg: 'В тексте нет сведений об информированном согласии пациента или законного представителя.' });
+  });
+
+  /** Текст эпикриза вместе с его подразделами. */
+  function epiRange(c) { const i = c.R.findIndex(r => r.type === 'epi'); if (i < 0) return null; let j = i; while (j + 1 < c.R.length && ['epi', 'labs', 'recom', 'orders', 'consult', 'passport', 'newborn', 'mother'].includes(c.R[j + 1].type)) j++; return [c.R[i].start, c.R[j].end, c.R[i]]; }
+  E.epiRange = epiRange;
+  reg('REC-08', c => {
+    const d = c.F.dis; if (!d || c.lethal) return;
+    const r = epiRange(c);
+    if (!r) { c.add('REC-08', { ev: [c.around(d.start, d.end)], title: 'Нет выписного эпикриза', msg: `Пациент выписан ${c.T.fmtDay(d.day)}, выписной эпикриз в тексте не найден.` }); return; }
+    const t = c.text.slice(r[0], r[1]), miss = [];
+    const chk = (name, re) => { if (!re.test(t)) miss.push(name); };
+    chk('диагноз', /диагноз|д-з|Ds\b/iu); chk('проведённое лечение', /лечен|терапи|получал|операци|(?<!\p{L})ем(?:і|деу|дел)?(?!\p{L})|тағайындал/iu);
+    chk('результаты исследований', /анализ|ОАК|БАК|(?<!\p{L})б\/х|обследован|УЗИ|НСГ|ЭКГ|КТ|рентген|R-гр|лаборатор|зертхан|талдау|гемоглобин|(?<!\p{L})Hb|ЖҚА/iu);
+    chk('динамика или состояние при выписке', /состояни|жағдай|динамик|исход|нәтиже|улучшен|выздоров|удовлетв/iu); chk('рекомендации', /рекоменд|ұсын|наблюдени\p{L}*\s+(?:у\s+)?(?:педиатр|участков|терапевт|невролог|гинеколог|хирург)|явка|диспансерн|кеңес\s+бер/iu);
+    if (miss.length) c.add('REC-08', { ev: [c.head(r[2])], title: 'Выписной эпикриз неполный', msg: `В эпикризе не найдено: ${miss.join(', ')}.`, fix: `Дополнить эпикриз по данным карты: ${miss.map(x => `${x} — [указать]`).join('; ')}.` });
+  });
+
+  /** Всё, что относится к поступлению: паспортная часть, первичный осмотр, записи дня поступления до первых дневников. */
+  function admText(c) {
+    const a = c.F.adm; let s = '';
+    for (const r of c.R) if (['passport', 'adm', 'mother', 'newborn'].includes(r.type) || (a && r.day === a.day && ['diary', 'head', 'consult'].includes(r.type)) || (r.type === 'labs' && c.R.indexOf(r) < c.R.findIndex(x => x.type === 'diary'))) s += '\n' + r.text;
+    return s;
+  }
+  const firstExam = c => c.recs('adm')[0] || (c.F.adm ? c.R.find(r => r.day === c.F.adm.day && ['diary', 'head', 'newborn'].includes(r.type)) : null);
+  reg('REC-09', c => {
+    const r = firstExam(c); if (!r) return; const t = admText(c), miss = [];
+    if (c.newborn) {
+      if (!/беременн|мат(?:ь|ери)|анамнез|роды|родил|жүктілік|ана(?:сы|мнез)/iu.test(t)) miss.push('анамнез матери, течение беременности и родов');
+    } else {
+      if (!/жалоб|шағым/iu.test(t)) miss.push('жалобы');
+      if (!/анамнез\p{L}*\s+(?:болезни|заболев|настоящ|morbi)|an\.?\s*morbi|болен|больн(?:а|ой)\s+(?:с|в\s+течение)|заболел|считает\s+себя|ауру\p{L}*\s+(?:тарихы|анамнез)|ауырғанына|анамнез\p{L}*\s*[:.–-]|в\s+течение\s+\d|дней\s+назад|накануне|с\s+утра/iu.test(t)) miss.push('анамнез заболевания');
+      if (!/анамнез\p{L}*\s+(?:жизни|vitae)|an\.?\s*vitae|перенес[её]н|наследственн|вредн\p{L}*\s+привыч|рос(?:ла)?\s+и\s+разв|өмір|хронич\p{L}*\s+заболев|туберкул|акушерск\p{L}*\s+анамнез|беременность\s+\d|паритет/iu.test(t)) miss.push('анамнез жизни');
+    }
+    if (!/объектив|praesens|состояни|жағдай|(?<!\p{L})ЧСС|(?<!\p{L})АД(?!\p{L})/iu.test(t)) miss.push('объективный статус');
+    if (miss.length) c.add('REC-09', { ev: [c.head(r)], msg: `В осмотре при поступлении не найдено: ${miss.join(', ')}.`, fix: `Дополнить осмотр: ${miss.map(x => x + ' — [указать]').join('; ')}.` });
+  });
+  reg('REC-10', c => { const r = firstExam(c); if (!r || c.newborn || c.has('аллерг\\p{L}*|непереносимост\\p{L}*')) return; c.add('REC-10', { ev: [c.head(r)], msg: 'В осмотре при поступлении нет сведений об аллергии и непереносимости препаратов.' }); });
+  reg('REC-11', c => {
+    const r = firstExam(c); if (!r) return; const miss = [], both = c.has('план\\p{L}*\\s+(?:ведения|обследования\\s+и\\s+лечения|лечебно-диагностич\\p{L}*)|тексеру\\s+(?:және|мен)\\s+ем\\p{L}*\\s+жоспар\\p{L}*');
+    if (!both && !c.has('план\\p{L}*\\s+(?:до)?обследовани\\p{L}*|план\\p{L}*\\s+диагност\\p{L}*|обследование\\s*:|(?:назначен\\p{L}*|рекомендован\\p{L}*|показан\\p{L}*|запланирован\\p{L}*)\\s+(?:до)?обследовани\\p{L}*|тексеру\\s+жоспар\\p{L}*|зерттеу\\s+жоспар\\p{L}*|план\\s*:')) miss.push('план обследования');
+    if (!both && !c.has('план\\p{L}*\\s+(?:лечени|терапи)\\p{L}*|лист\\p{L}*\\s+(?:врачебн\\p{L}*\\s+)?назначени\\p{L}*|назначени\\p{L}*|назначен\\p{L}*|лечение\\s*:|ем\\p{L}*\\s+жоспар\\p{L}*|тағайында\\p{L}*|план\\s*:')) miss.push('план лечения');
+    if (miss.length) c.add('REC-11', { ev: [c.head(r)], msg: `Не найден ${miss.join(' и ')}.`, fix: `Дополнить осмотр: ${miss.map(x => x + ' — [указать]').join('; ')}.` });
+  });
+  reg('REC-12', c => {
+    const l = c.recs('diary').filter(r => r.date && !r.time && r.text.length > r.headEnd - r.start + 8); if (!l.length) return;
+    c.add('REC-12', { ev: l.slice(0, 5).map(r => c.head(r, 90)), msg: `Без времени осмотра: ${l.length} из ${c.recs('diary').filter(r => r.date).length} дневниковых записей.` });
+  });
+  const NAME = '\\p{Lu}[\\p{Ll}-]+\\s+\\p{Lu}\\.\\s?(?:\\p{Lu}\\.)?|\\p{Lu}\\.\\s?(?:\\p{Lu}\\.\\s?)?\\p{Lu}\\p{Ll}{2,}';
+  const SIGN = new RegExp(`(?:врач|дәрігер|леч|деж|зав|неонатолог|реаниматолог|хирург|педиатр|терапевт|гинеколог|кардиолог|подпис|қолы|ФИО|меңгеруші)[^\\n:]{0,40}[:\\s–—-]\\s*(?:${NAME}|\\[[^\\]\\n]+\\]|ID\\s*[№:]?\\s*\\d|\\p{Lu}[\\p{Ll}]{2,}(?=\\s*(?:$|\\n|[,;.]))|подпись)|(?:${NAME})|подпись\\s+\\p{L}|\\[(?:ФИО|ВРАЧ|врач)[^\\]\\n]*\\]|ID\\s*[№:]?\\s*\\d{2,}`, 'u');
+  const signed = (c, r) => { const t = c.text.slice(r.start, r.end); return SIGN.test(t) || /(?:[Вв]рач|[Дд]әрігер|[Пп]одпись|[Ққ]олы|[Зз]ав|[Хх]ирург)\p{L}*[^\n]{0,20}[:–—-]\s*\p{Lu}\p{Ll}+/u.test(t); };
+  reg('REC-13', c => {
+    const l = c.recs('diary', 'adm', 'head', 'just', 'epi', 'cons').filter(r => r.text.length > 60); if (!l.length) return;
+    // Подпись может стоять один раз под несколькими записями одного дня.
+    const bad = l.filter(r => !signed(c, r) && !l.some(q => q.day && q.day === r.day && q.start > r.start && signed(c, q) && q.type === r.type)); if (!bad.length) return;
+    c.add('REC-13', { ev: bad.slice(0, 5).map(r => c.head(r, 100)), msg: `Врач не указан в ${bad.length} из ${l.length} записей.`, severity: bad.length === l.length || bad.length > 2 ? 'medium' : 'low' });
+  });
+  reg('REC-14', c => {
+    const pat = (/(?:[Фф]\.?\s?[Ии]\.?\s?[Оо]\.?|[Пп]ациент\p{L}*|[Бб]ольн(?:ой|ая)|[Нн]ауқас\p{L}*|[Аа]ты-жөні)[^\n:]{0,20}[:\s]\s*(\p{Lu}\p{Ll}+)/u.exec(c.text) || [])[1];
+    for (const r of c.recs('cons')) {
+      const t = c.text.slice(r.start, r.end), first = /(?:в\s+составе|состав\p{L}*|участник\p{L}*|участвовал\p{L}*|присутств\p{L}*|құрам\p{L}*|қатысқан\p{L}*)[\s:–—-]*/iu.exec(t);
+      const names = new Set(); for (const m of c.T.all(new RegExp(NAME, 'gu'), t)) { const n = m[0].replace(/\p{Lu}\.\s?/gu, '').trim().toLowerCase().slice(0, 5); if (!(pat && pat.toLowerCase().slice(0, 5) === n)) names.add(n); }
+      let roles = 0, s = r.start, e = r.start;
+      if (first) {
+        const part = t.slice(first.index + first[0].length).split(/(?:\n\s*\n|\.\s+(?=\p{Lu}\p{Ll}{3,})|(?:[Жж]алоб|[Сс]остояни|[Дд]иагноз|[Зз]аключени|[Рр]ешени|[Аа]намнез|[Пп]роведен|[Оо]смотрен|[Шш]ешім)\p{L}*)/u)[0];
+        roles = part.split(/[,;\n]|\s+и\s+|\s+және\s+/iu).filter(x => /(?:врач|зав|главн|неонатолог|реаниматолог|хирург|кардиолог|невролог|анестезиолог|терапевт|акушер|гинеколог|педиатр|профессор|доцент|нефролог|гематолог|трансфузиолог|дәрігер|меңгеруші|инфекционист|окулист|офтальмолог|онколог|пульмонолог|эндокринолог|уролог)/iu.test(x)).length;
+        s = r.start + first.index; e = Math.min(r.end, s + first[0].length + part.trimEnd().length);
+      }
+      const num = /(?:в\s+составе\s+)?(\d+|тр[её]х|четыр[её]х|пяти|двух)\s+(?:врач|специалист)/iu.exec(t), said = num ? { двух: 2, трех: 3, трёх: 3, четырех: 4, четырёх: 4, пяти: 5 }[num[1].toLowerCase()] || +num[1] : 0;
+      const n = Math.max(names.size, roles, said || 0);
+      if (n >= 3) continue;
+      if (n === 0) c.add('REC-14', { cls: 'missing', severity: 'medium', ev: [c.head(r)], title: 'Не указан состав консилиума', msg: 'В записи консилиума не перечислены участники.' });
+      else c.add('REC-14', { ev: [c.head(r), first && c.ev(s, Math.min(e, s + 200), 'участники')], msg: `В записи консилиума указано участников: ${n}. Нужно не менее трёх врачей.` });
+    }
+  });
+  const OBJ = /(?:ЧСС|ЧДД|(?<!\p{L})АД(?!\p{L})|пульс|PS|температур|(?<!\p{L})[tT]\s*[°º:–=-]?\s*(?:тела\s*)?\d|SpO|сатурац|живот|дыхани|хрип|тон\p{L}*\s+серд|кож|диурез|мочеисп|стул|масс\p{L}*|(?<!\p{L})вес(?!\p{L})|аускульт|лимфоуз|язык|зев|рефлекс|тонус|рана|повязк|лохи|матк|молочн|сознани|°|жүрек|тыныс|(?<!\p{L})іш|қан\s+қысым|тері|дене\s+қызуы|жөтел|кашель|отёк|отек|перистальт|менинг|родничок|FiO|PEEP|ИВЛ|ТШЖ|ЖСЖ)/iu;
+  reg('REC-15', c => {
+    const l = c.recs('diary').filter(r => r.day && r.text.length > r.headEnd - r.start + 5 && !OBJ.test(c.text.slice(r.headEnd, r.end))); if (!l.length) return;
+    c.add('REC-15', { ev: l.slice(0, 5).map(r => c.ev(r.start, Math.min(r.end, r.start + 200))), msg: `Нет ни одного показателя осмотра в записях: ${l.slice(0, 5).map(r => c.recName(r).replace(/^\D+/, '')).join(', ')}${l.length > 5 ? ` и ещё ${l.length - 5}` : ''}.`, severity: l.length > 2 ? 'medium' : 'low' });
+  });
+
+  // ── Переливание ──────────────────────────────────────────────────────────────
+  const trAnchor = c => c.transfusion.rec ? c.head(c.transfusion.rec) : c.around(c.transfusion.at.s, c.transfusion.at.e);
+  reg('TRN-01', c => { if (!c.transfusion) return;
+    const T0 = '(?:перелив|трансфуз|гемотранс|компонент\\p{L}*\\s+крови|құю)'; const l = c.find(CONSENT).filter(x => { const q = c.text.slice(Math.max(c.M.lineStart(x.s), x.s - 120), Math.min(c.M.lineEnd(x.e), x.e + 160)); return new RegExp(T0, 'iu').test(q) && !c.T.negated(c.text, x.s, x.e) && !/не\s+(?:получ|подпис|оформ)/iu.test(q); });
+    if (!l.length && !c.has('консилиум[^.\\n]{0,200}(?:перелив|трансфуз)\\p{L}*[^.\\n]{0,120}(?:без\\s+согласи|жизненн)')) c.add('TRN-01', { ev: [trAnchor(c)], msg: 'Переливание проведено, согласие именно на переливание в тексте не найдено.' }); });
+  reg('TRN-02', c => { if (!c.transfusion || c.recs('pretransf').length || c.affirmed('пред-?трансфузионн\\p{L}*\\s+(?:эпикриз|осмотр)\\p{L}*|показани\\p{L}*\\s+(?:к|для)\\s+(?:гемо)?(?:трансфузи|переливани)\\p{L}*|обосновани\\p{L}*\\s+(?:гемо)?(?:трансфузи|переливани)\\p{L}*|құю\\s+алдындағы')) return; c.add('TRN-02', { ev: [trAnchor(c)], msg: 'Переливание проведено, предтрансфузионный эпикриз в тексте не найден.' }); });
+  reg('TRN-03', c => { if (!c.transfusion || c.affirmed('биологическ\\p{L}*\\s+проб\\p{L}*|биопроб\\p{L}*|проб\\p{L}*\\s+(?:на\\s+)?биологическ\\p{L}*|биологиялық\\s+сын\\p{L}*') || c.find('биологическ\\p{L}*\\s+проб\\p{L}*|биопроб\\p{L}*').some(x => /отриц|теріс/iu.test(c.text.slice(x.e, x.e + 40)))) return; const neg = c.find('биологическ\\p{L}*\\s+проб\\p{L}*|биопроб\\p{L}*')[0]; c.add('TRN-03', { ev: [trAnchor(c), neg && c.around(neg.s, neg.e)], msg: 'В протоколе переливания нет результата биологической пробы.' }); });
+  reg('TRN-04', c => { if (!c.transfusion) return;
+    const hours = new Set(); for (const x of c.find('(?:через|после|спустя|кейін)?\\s*(\\d|один|два|три|бір|екі|үш)(?:\\s*-?\\s*(?:й|ый|ой))?\\s*(?:ч(?:ас\\p{L}*)?|сағ\\p{L}*)(?!\\p{L})(?:\\s+(?:после|кейін))?')) { const near = c.text.slice(Math.max(0, x.s - 140), x.e + 80); if (/(?:трансфуз|перелив|через|после|құю|кейін)/iu.test(near)) hours.add(x.m[1]); }
+    if (hours.size >= 2 || c.has('через\\s+1\\s*[,;]\\s*2|(?:трижды|тр[её]хкратн\\p{L}*|ежечасн\\p{L}*|кажд\\p{L}*\\s+час)|лист\\p{L}*\\s+наблюдени\\p{L}*\\s+(?:за\\s+)?(?:реципиент|после)|1\\s*-?\\s*2\\s*-?\\s*3\\s*ч')) return;
+    c.add('TRN-04', { ev: [trAnchor(c)], msg: 'После переливания не найдены трёхкратные измерения температуры, АД и пульса с интервалом 1 час.' }); });
+
+  // ── Операция ─────────────────────────────────────────────────────────────────
+  reg('SUR-01', c => { if (!c.operation || c.operation.rec) return; c.add('SUR-01', { ev: [c.around(c.operation.at.s, c.operation.at.e)], msg: 'Операция упомянута как выполненная, протокол операции в тексте не найден.' }); });
+  reg('SUR-02', c => { for (const r of c.recs('op')) {
+    const t = r.text, miss = [], times = c.M.timesIn(r.start, r.end).length;
+    if (times < 2 && !/(?:длительност|продолжительност|ұзақтығы)\p{L}*[^\n]{0,30}\d/iu.test(t)) miss.push('время начала и окончания');
+    if (!/кровопотер|крови\s+потеря|қан\s+(?:жоғалту|кету)/iu.test(t)) miss.push('кровопотеря');
+    if (!/бригад|ассистент|хирург|оператор|операционн\p{L}*\s+(?:сестр|м\/с)|ота\s+жасаған/iu.test(t)) miss.push('состав бригады');
+    if (miss.length) c.add('SUR-02', { ev: [c.head(r)], msg: `В протоколе операции не найдено: ${miss.join(', ')}.`, fix: `Дополнить протокол: ${miss.map(x => x + ' — [указать]').join('; ')}.` });
+  } });
+  reg('SUR-03', c => { if (!c.operation) return;
+    const an = c.affirmed('наркоз\\p{L}*|эндотрахеальн\\p{L}*|ЭТН|ТВА|спинальн\\p{L}*|спинномозгов\\p{L}*|эпидуральн\\p{L}*|перидуральн\\p{L}*|регионарн\\p{L}*|общ\\p{L}*\\s+анест\\p{L}*|СМА(?=\\s|\\.|,)|комбинированн\\p{L}*\\s+анест\\p{L}*|жалпы\\s+анестезия|жұлын\\p{L}*\\s+анестези\\p{L}*'); if (!an) return;
+    if (c.recs('anesth').length || c.has('(?:осмотр\\p{L}*|осмотрен\\p{L}*|консультаци\\p{L}*|заключени\\p{L}*)[^.\\n]{0,40}анестезиолог\\p{L}*|анестезиолог\\p{L}*[^.\\n]{0,60}(?:осмотр|ASA|риск|согласован|қара)\\p{L}*|(?:риск\\p{L}*\\s+(?:по\\s+)?)?ASA|премедикаци\\p{L}*[^.\\n]{0,60}анестезиолог')) return;
+    c.add('SUR-03', { ev: [c.around(an.s, an.e)], msg: 'Операция под анестезией, осмотр анестезиолога до операции в тексте не найден.' }); });
+
+  // ── Новорождённый, роды, смерть ──────────────────────────────────────────────
+  reg('NEO-01', c => { if (!c.newborn || c.has('апгар\\p{L}*|apgar') || c.has('роды\\s+(?:на\\s+дому|вне|домашн)\\p{L}*|домашние\\s+роды')) return; const r = firstExam(c) || c.R[0]; c.add('NEO-01', { ev: [r ? c.head(r) : c.anchor()], msg: 'В карте новорождённого нет оценки по шкале Апгар.' }); });
+  reg('NEO-02', c => { if (!c.newborn || c.lethal || !c.F.dis || !c.F.born || c.F.dis.day - c.F.born.day <= 3) return;
+    if (c.has('(?:неонатальн\\p{L}*\\s+|наследственн\\p{L}*[^.\\n]{0,40})скрининг\\p{L}*|скрининг\\p{L}*(?!\\s*(?:слух|ауди|НСГ|УЗ|сердц|пульсокс|ВПС))|ФКУ|фенилкетонури\\p{L}*|врожд[её]нн\\p{L}*\\s+гипотиреоз\\p{L}*|пят\\p{L}*\\s+(?:тест|кров)|сухо\\p{L}*\\s+пятн\\p{L}*')) return;
+    c.add('NEO-02', { ev: [c.around(c.F.dis.start, c.F.dis.end)], msg: 'Нет даты скрининга на наследственную патологию или причины, почему он отложен.' }); });
+  reg('OBS-01', c => { if (!c.motherChart || c.has('партограмм\\p{L}*')) return;
+    const lb = c.affirmed('(?:период|биомеханизм)\\s+родов|раскрыти\\p{L}*\\s+(?:шейки\\s+матки|маточного\\s+зева)|потуг\\p{L}*|(?:срочн|преждевременн|самопроизвольн|физиологическ)\\p{L}*\\s+роды|роды\\s+(?:через\\s+естественн|самопроизв|срочн|в\\s+головном)\\p{L}*|(?:родил\\p{L}*|родоразрешен\\p{L}*)\\s+(?:через\\s+)?(?:естественн\\p{L}*|самостоятельно)|босану'); if (!lb) return;
+    c.add('OBS-01', { ev: [c.around(lb.s, lb.e)], msg: 'Роды через естественные родовые пути, партограмма в тексте не найдена.' }); });
+  reg('KIL-03', c => { if (!c.lethal || c.recs('deathEpi').length || c.affirmed('посмертн\\p{L}*\\s+эпикриз\\p{L}*|өлім\\p{L}*\\s+(?:\\p{L}+\\s+)?эпикриз\\p{L}*')) return;
+    if (c.recs('epi').some(r => /смерт|умер|летальн|скончал|қайтыс|өлім/iu.test(r.text))) return;
+    const d = c.F.dea || c.F.deaTime; c.add('KIL-03', { ev: [d ? c.around(d.start, d.end) : c.anchor()], msg: 'Зафиксирован летальный исход, посмертный эпикриз в тексте не найден.' }); });
+}));
