@@ -76,7 +76,7 @@ const res = []; const step = (n, ok, extra) => { res.push(!!ok); console.log((ok
     await p.evaluate(() => { const F = (t, name, ms) => { const x = new File([t], name); if (ms) x.arrayBuffer = () => new Promise(r => setTimeout(() => r(new TextEncoder().encode(t).buffer), ms)); return x; }, drop = x => { const e = new Event('drop', { bubbles: true, cancelable: true }); e.dataTransfer = { files: [x] }; window.dispatchEvent(e); }; drop(F('Дата поступления: 01.01.2026 МЕДЛЕННАЯ', 'a.txt', 700)); setTimeout(() => drop(F('Дата поступления: 02.01.2026 БЫСТРАЯ', 'b.txt')), 60); });
     await p.waitForSelector('#result:not([hidden])'); await p.waitForTimeout(900); step('поздно прочитанный файл не заменяет открытую карту', /БЫСТРАЯ/.test(await txt(p, '#doc')) && !/МЕДЛЕННАЯ/.test(await txt(p, '#doc')));
     await p.click('#bReport'); step('скрытие личных данных включено заново для каждой карты', await p.isChecked('#mask')); await p.keyboard.press('Escape');
-    await p.click('#bAbout'); step('справка: правила и акты с редакциями', /68 правил/.test(await txt(p, '#dAbout')) && (await get(p, '#aActs p')).length >= 9); await p.keyboard.press('Escape');
+    await p.click('#bAbout'); step('справка: правила и акты с редакциями', /78 правил/.test(await txt(p, '#dAbout')) && (await get(p, '#aActs p')).length >= 9); await p.keyboard.press('Escape');
 
     const m = await open({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }), wide = () => m.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     step('телефон: начальный экран без горизонтальной прокрутки', await wide() <= 0, await wide()); await m.tap('[data-sample="0"]'); await m.waitForSelector('#result:not([hidden])');
