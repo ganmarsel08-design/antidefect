@@ -57,11 +57,11 @@
       while (b > e && /\s/.test(text[b - 1])) b--;
       return ctx.ev(a, b);
     };
-    ctx.ev = (s, e, label) => { while (s < e && /\s/.test(text[s])) s++; while (e > s && /\s/.test(text[e - 1])) e--; return { start: s, end: e, quote: text.slice(s, e), ...(label ? { label } : {}) }; };
-    ctx.head = (r, max = 140) => { const nl = text.indexOf('\n', Math.max(r.headEnd || r.start, r.start)); return ctx.ev(r.start, Math.min(r.end, nl < 0 ? r.end : nl, r.start + max)); };
+    ctx.ev = (s, e, label) => { while (s < e && /\s/.test(text[s])) s++; while (e > s && /\s/.test(text[e - 1])) e--; e = Math.min(e, text.length); return { start: s, end: e, quote: text.slice(s, e), ...(label ? { label } : {}) }; };
+    ctx.head = (r, max = 140) => { let a = r.start; while (a < r.end - 1 && /\s/.test(text[a])) a++; const nl = text.indexOf('\n', Math.max(r.headEnd || a, a)); return ctx.ev(a, Math.min(r.end, nl < 0 ? r.end : nl, a + max)); };
     ctx.lab = (e, label) => ({ ...e, label });
     /** Место, к которому привязывается замечание об отсутствии записи. */
-    ctx.anchor = () => (F.adm ? ctx.around(F.adm.start, F.adm.end) : R.length ? ctx.head(R[0]) : ctx.ev(0, Math.min(80, text.length)));
+    ctx.anchor = () => (F.adm ? ctx.around(F.adm.start, F.adm.end) : R.length ? ctx.head(R[0]) : ctx.ev(text.search(/\S/), text.search(/\S/) + 80));
     ctx.add = (rule, o) => {
       const c = Catalog.byId[rule]; let cls = o.cls || c.cls;
       if (cls === 'confirmed' && c.cls !== 'confirmed' && !o.explicit) cls = c.cls;
@@ -115,7 +115,7 @@
     const seen = new Set(), out = [];
     for (const f of ctx.findings) {
       const ev = []; for (const x of f.evidence) if (!ev.some(y => y.start === x.start && y.end === x.end)) ev.push(x);
-      for (const x of ev) if (x.quote !== text.slice(x.start, x.end) || !x.quote) throw new Error('цитата не совпадает с текстом: ' + f.rule);
+      if (!ev.length || ev.some(x => !x.quote || x.quote !== text.slice(x.start, x.end))) { errors.push({ rule: f.rule, message: 'цитата не совпадает с текстом' }); continue; } // замечание без точной цитаты не показывается
       const key = f.rule + '|' + ev.map(x => x.start).join(','); if (seen.has(key)) continue; seen.add(key);
       const rec = ctx.M.recAt(ev[0].start), lc = lineCol(text, ev[0].start);
       out.push({ ...f, id: f.rule + '-' + hash(f.rule + ev.map(x => x.quote).join('|') + '#' + ev[0].start), evidence: ev.map(x => ({ ...x, place: ctx.recName(ctx.M.recAt(x.start)), line: lineCol(text, x.start).line })),

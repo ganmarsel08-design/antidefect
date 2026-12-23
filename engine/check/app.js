@@ -166,9 +166,10 @@
 
   // ── Сохранение, копирование, отчёт ───────────────────────────────────────────
   const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return { file: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, ru: `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}` }; };
+  // Имена файлов — латиницей: кириллицу Chromium при открытии страницы с диска заменяет на «download» без расширения.
   function download(data, name, type) { const u = URL.createObjectURL(new Blob([data], { type })), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
   const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  function save() { download(C.pack({ ...S, engine: E.VERSION, saved: today().ru }), `Проверка_карты_${today().file}.json`, 'application/json'); S.dirty = false; toast('Файл работы сохранён. В нём полный текст карты — храните его как саму карту'); }
+  function save() { download(C.pack({ ...S, engine: E.VERSION, saved: today().ru }), `antidefect-rabota-${today().file}.json`, 'application/json'); S.dirty = false; toast('Файл работы сохранён. В нём полный текст карты — храните его как саму карту'); }
   async function copy(t) {
     try { await navigator.clipboard.writeText(t); } catch (e) { const a = h('textarea', { value: t, style: 'position:fixed;opacity:0' }); document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { ok = false; } a.remove(); if (!ok) return toast('Не удалось скопировать: выделите текст и нажмите Ctrl+C'); }
     toast('Скопировано');
@@ -187,7 +188,7 @@
   function askReport() { const c = C.counts(S.items); $('nOpen').textContent = `(${c.ok + c.todo})`; $('nOk').textContent = `(${c.ok})`; $('nAll').textContent = `(${c.total})`; $('dReport').returnValue = ''; $('dReport').showModal(); }
   async function makeReport() {
     const d = reportData({ scope: document.querySelector('input[name=scope]:checked').value, mask: $('mask').checked, who: $('who').value.trim() });
-    try { download(await R.build(d, window.JSZip), `Отчёт_проверки_${today().file}.docx`, DOCX); toast('Отчёт сохранён в загрузки'); } catch (e) { toast('Не удалось собрать отчёт'); }
+    try { download(await R.build(d, window.JSZip), `antidefect-otchet-${today().file}.docx`, DOCX); toast('Отчёт сохранён в загрузки'); } catch (e) { toast('Не удалось собрать отчёт'); }
   }
   function close() { S = null; for (const id of ['doc', 'list', 'filters', 'notices']) $(id).replaceChildren(); for (const id of ['fname', 'sum', 'facts']) $(id).textContent = ''; $('area').value = ''; $('who').value = ''; $('file').value = ''; fail(''); screen('start'); window.scrollTo(0, 0); }
   function askClose() { if (!S.dirty) return close(); $('dClose').returnValue = ''; $('dClose').showModal(); }
@@ -217,7 +218,7 @@
   $('dClose').addEventListener('close', () => { const v = $('dClose').returnValue; if (v === 'save') { save(); close(); } else if (v === 'drop') close(); });
   $('bEdit').onclick = () => editMode(true); $('bCancel').onclick = () => editMode(false); $('bRecheck').onclick = recheck; $('bCopy').onclick = () => copy(S.text);
   $('bZeros').onclick = () => { const r = C.cleanZeros($('area').value); if (r.n) $('area').value = r.text; toast(r.n ? `Удалено пустых полей: ${r.n}` : 'Пустых служебных полей нет'); };
-  $('bText').onclick = async () => { try { download(await R.textDoc(C.normalize($('area').value), window.JSZip), `Текст_карты_${today().file}.docx`, DOCX); } catch (e) { toast('Не удалось собрать файл'); } };
+  $('bText').onclick = async () => { try { download(await R.textDoc(C.normalize($('area').value), window.JSZip), `antidefect-karta-${today().file}.docx`, DOCX); } catch (e) { toast('Не удалось собрать файл'); } };
   document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => tab(b.dataset.tab); });
   window.addEventListener('beforeunload', e => { if (S && (S.dirty || (!$('edit').hidden && $('area').value !== S.text))) { e.preventDefault(); e.returnValue = ''; } });
 })();
