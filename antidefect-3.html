@@ -361,7 +361,7 @@ function renderFindings() {
         <button class="btn sm" data-act="done" data-id="${esc(f.id)}">${f.done ? "Вернуть" : "Отметить решённым"}</button>
       </div>
     </article>`;
-  }).join("") : `<p class="hint">Формальных замечаний нет. Это не гарантирует качество истории: проверьте её вручную или запустите проверку ИИ.</p>`;
+  }).join("") : `<p class="hint">Формальных замечаний нет. Это не гарантирует качество истории: проверьте её вручную или в новой программе dist/antidefect.html.</p>`;
 
   const open = list.filter(x=>!x.done);
   const crit = open.filter(x=>x.sev==="crit").length;
@@ -369,7 +369,7 @@ function renderFindings() {
   $("#score").textContent = score;
   $("#stamp").className = "stamp " + (crit ? "r" : score >= 80 ? "g" : "y");
   $("#verdict").textContent = crit ? `Открыто критичных замечаний: ${crit}` : open.length ? `Открыто замечаний: ${open.length}` : "Открытых замечаний нет";
-  $("#verdictSub").textContent = S.aiRan ? "Формальная проверка и проверка ИИ. Балл условный." : "Пока только формальная проверка по ключевым словам. Глубокая проверка ИИ не проводилась. Балл условный.";
+  $("#verdictSub").textContent = S.aiRan ? "Формальная проверка и проверка ИИ. Балл условный." : "Только формальная проверка по ключевым словам. Балл условный.";
   const c = {crit:0,warn:0,tip:0}; open.forEach(x=>c[x.sev]++);
   $("#counts").innerHTML = ["crit","warn","tip"].map(k=>`<span class="pill ${k}">${SEV[k].label}: ${c[k]}</span>`).join("");
   $("#fixBar").style.width = (list.filter(x=>x.done).length / (list.length||1) * 100) + "%";
@@ -580,6 +580,8 @@ $("#formatDocs").onclick = () => {
 };
 
 /* ================= Настройки ================= */
+// Внешний ИИ отключён, но ключ, введённый раньше, остаётся в браузере: об этом сказано, удаляет его сам пользователь
+if (LS.get("ad_aiKey","")) { const d = document.createElement("div"), b = document.createElement("button"); d.className = "note warnn"; d.textContent = "В этом браузере остался ключ внешнего ИИ, введённый в прежней версии. Он больше не используется. "; b.className = "btn"; b.textContent = "Удалить ключ"; b.onclick = () => { try { localStorage.removeItem("ad_aiKey"); } catch (e) {} d.textContent = "Ключ удалён из браузера. Отзовите его и в личном кабинете поставщика ИИ."; }; d.append(b); const w = document.querySelector(".note.warnn"); if (w) w.after(d); }
 $("#aiKey").value = LS.get("ad_aiKey","");
 $("#aiKey").onchange = e => { LS.set("ad_aiKey", e.target.value.trim()); $("#aiModel").value = AI.model(); };
 $("#aiModel").value = AI.model();

@@ -14,24 +14,30 @@
   function screen(name) { for (const n of ['start', 'busy', 'result']) $(n).hidden = n !== name; $('tools').hidden = name !== 'result'; document.body.classList.toggle('res', name === 'result'); }
   function fail(msg) { $('err').textContent = msg; $('err').hidden = !msg; if (msg) $('err').scrollIntoView({ block: 'nearest' }); }
   let toastT;
-  function toast(msg, undo) { const t = $('toast'); t.replaceChildren(msg, ...(undo ? [h('button', { onclick: () => { t.classList.remove('show'); undo(); } }, 'Отменить')] : [])); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 5000 : 2600); }
+  function hideToast() { clearTimeout(toastT); $('toast').classList.remove('show'); $('toast').replaceChildren(); }
+  /** Кнопка в сообщении действует только на ту карту, для которой оно показано. */
+  function toast(msg, undo, label) { const t = $('toast'), own = S; t.replaceChildren(msg, ...(undo ? [h('button', { onclick: () => { hideToast(); if (S && S === own) undo(); } }, label || 'Отменить')] : [])); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 5000 : 2600); }
   const nextFrame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 120); });
 
   // ── Загрузка ─────────────────────────────────────────────────────────────────
   const htmlToText = html => { const d = new DOMParser().parseFromString(html, 'text/html'); d.querySelectorAll('script,style,head').forEach(n => n.remove());
     d.querySelectorAll('br').forEach(n => n.replaceWith('\n')); d.querySelectorAll('td,th').forEach(n => { if (n.nextElementSibling) n.append(' | '); }); d.querySelectorAll('p,div,tr,li,h1,h2,h3,h4,h5,h6,table').forEach(n => n.append('\n')); return (d.body ? d.body.textContent : '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n'); };
+  let loading = 0; // номер последней загрузки: результат более ранней не должен заменить открытую карту
   async function openFile(file) {
-    fail('');
+    fail(''); const my = ++loading;
     if (file.size > C.LIMIT.workBytes) return fail('Файл слишком большой.');
-    let bytes; try { bytes = new Uint8Array(await file.arrayBuffer()); } catch (e) { return fail('Не удалось прочитать файл. Если он открыт в другой программе, закройте его и попробуйте снова.'); }
+    screen('busy'); await nextFrame(); if (my !== loading) return;
+    let bytes; try { bytes = new Uint8Array(await file.arrayBuffer()); } catch (e) { if (my !== loading) return; screen('start'); return fail('Не удалось прочитать файл. Если он открыт в другой программе, закройте его и попробуйте снова.'); }
+    if (my !== loading) return;
     try {
-      if (/\.json$/i.test(file.name) || (bytes[0] === 0x7B && bytes[1] !== 0x5C)) { const w = C.unpack(C.decodeText(bytes)); return await openText(w.text, w.name, w.warnings, w.decisions, true); }
+      if (/\.json$/i.test(file.name) || (bytes[0] === 0x7B && bytes[1] !== 0x5C)) { const w = C.unpack(C.decodeText(bytes)); return await openText(w.text, w.name, w.warnings, w.decisions, true, my); }
       const r = await C.readFile(bytes, { readDocx: window.AntidefectDocx.readDocx, JSZip: window.JSZip, htmlToText });
-      await openText(r.text, file.name, r.warnings);
-    } catch (e) { screen('start'); fail(e instanceof C.CheckError ? e.message : 'Не удалось прочитать файл.'); }
+      if (my !== loading) return;
+      await openText(r.text, file.name, r.warnings, null, false, my);
+    } catch (e) { if (my !== loading) return; screen('start'); fail(e instanceof C.CheckError ? e.message : 'Не удалось прочитать файл.'); }
   }
-  async function openText(text, name, warnings, decisions, saved) {
-    screen('busy'); await nextFrame();
+  async function openText(text, name, warnings, decisions, saved, load) {
+    const my = load || ++loading; hideToast(); screen('busy'); await nextFrame(); if (my !== loading) return;
     S = { text, name: name || '', warnings: warnings || [], decisions: decisions || Object.create(null), filter: { status: 'all' }, sel: null, dirty: !saved, items: [], gone: [], marks: new Map() };
     try { analyse(); } catch (e) { S = null; screen('start'); return fail('Проверка не выполнена из-за ошибки программы. Текст карты не изменён и никуда не передан.'); }
     $('fname').textContent = S.name; $('paste').value = ''; $('bPaste').disabled = true; screen('result'); editMode(false); tab('list');
@@ -50,13 +56,13 @@
     const c = C.counts(S.items), s = S.r.summary;
     $('sum').textContent = c.total ? `${c.total} ${C.plural(c.total, 'замечание', 'замечания', 'замечаний')}: ${[c.high && `${c.high} ${C.plural(c.high, 'существенное', 'существенных', 'существенных')}`, c.medium && `${c.medium} ${C.plural(c.medium, 'среднее', 'средних', 'средних')}`, c.low && `${c.low} ${C.plural(c.low, 'незначительное', 'незначительных', 'незначительных')}`].filter(Boolean).join(', ')}` : 'Замечаний не найдено';
     $('facts').textContent = ['Программа распознала: ' + [s.birth && 'рождение ' + s.birth, s.admission && 'поступление ' + s.admission, s.discharge && 'выписка ' + s.discharge, s.death && 'смерть ' + s.death, `${s.records} ${C.plural(s.records, 'запись', 'записи', 'записей')}, из них дневников ${s.diaries}`].filter(Boolean).join(', ') + '.'].join('');
-    const n = [...S.r.notices, ...S.warnings.map(w => 'Файл Word: ' + w + '.')];
+    const n = [...S.r.notices, ...S.warnings.map(w => w + '.')];
     if (S.r.errors.length) n.push('Не сработали правила: ' + S.r.errors.map(e => e.rule).join(', ') + '. Проверка неполная.');
-    if (S.gone.length) n.push(`После правки не находятся ${S.gone.length} ${C.plural(S.gone.length, 'замечание', 'замечания', 'замечаний')} с вашими решениями. Они войдут в отчёт отдельным списком.`);
+    if (S.gone.length) n.push(`В нынешнем тексте не ${S.gone.length === 1 ? 'находится' : 'находятся'} ${S.gone.length} ${C.plural(S.gone.length, 'замечание', 'замечания', 'замечаний')} с вашими решениями или комментариями. Подтверждённые войдут в отчёт отдельным списком, остальные — при выборе «Все, включая отклонённые».`);
     $('notices').replaceChildren(...(n.length ? [h('div', { class: 'notice' }, n.length === 1 ? n[0] : h('ul', {}, n.map(x => h('li', {}, x))))] : []));
   }
   function drawFilters() {
-    const c = C.counts(S.items), f = S.filter;
+    const c = C.counts(S.items), f = S.filter, was = $('filters').contains(document.activeElement) ? document.activeElement : null, find = was && (was.dataset.status ? `[data-status="${was.dataset.status}"]` : `[aria-label="${was.getAttribute('aria-label')}"]`);
     if (!c.total) return $('filters').replaceChildren();
     const seg = [['all', 'Все', c.total], ['todo', 'Не проверены', c.todo], ['ok', 'Подтверждены', c.ok], ['no', 'Отклонены', c.no]];
     const opt = (all, pairs, key) => h('select', { 'aria-label': all, onchange: e => { f[key] = e.target.value; S.sel = null; drawList(); } }, h('option', { value: '' }, all), pairs.map(([v, t, k]) => h('option', { value: v, selected: f[key] === v }, `${t} (${k})`)));
@@ -66,6 +72,7 @@
         opt('Любая значимость', Object.entries(Cat.SEVERITIES).filter(([k]) => c[k]).map(([k, t]) => [k, t, c[k]]), 'severity'),
         opt('Любой вид', Object.entries(Cat.CLASSES).filter(([k]) => c.cls[k]).map(([k, t]) => [k, t, c.cls[k]]), 'cls'),
         opt('Любой раздел', Object.entries(c.group).map(([k, n]) => [k, k, n]), 'group')));
+    if (find) { const n = $('filters').querySelector(find); if (n) n.focus({ preventScroll: true }); }
   }
 
   // ── Список замечаний ─────────────────────────────────────────────────────────
@@ -140,7 +147,7 @@
     S.rank = RANK; $('doc').replaceChildren(frag);
   }
   function paintMarks() {
-    for (const list of S.marks.values()) for (const m of list) {
+    for (const m of new Set([...S.marks.values()].flat())) {
       const live = m._on.filter(x => x.it.status !== 'no'), top = live.sort((a, b) => S.rank[b.it.f.severity] - S.rank[a.it.f.severity])[0];
       m.className = [top ? top.it.f.severity : 'off', S.sel && m._on.some(x => x.it === S.sel) ? 'cur' : ''].join(' ').trim();
       m.title = m._on.map(x => `${x.it.n}. ${x.it.f.title}`).filter((x, i, a) => a.indexOf(x) === i).join('\n');
@@ -148,7 +155,7 @@
   }
   function scrollDoc(it, i) { const m = S.marks.get(it.n + ':' + i); if (!m || $('doc').hidden) return; m[0].scrollIntoView({ block: 'center' }); }
   function jump(it, i) {
-    if (!$('edit').hidden) { const a = $('area'), q = it.f.evidence[i], p = a.value.indexOf(q.quote); if (p < 0) return toast('Этот фрагмент уже изменён'); if (mobile()) tab('doc'); a.focus(); a.setSelectionRange(p, p + q.quote.length); return; }
+    if (!$('edit').hidden) { const a = $('area'), q = it.f.evidence[i]; let p = -1; for (let k = a.value.indexOf(q.quote); k >= 0; k = a.value.indexOf(q.quote, k + 1)) if (p < 0 || Math.abs(k - q.start) < Math.abs(p - q.start)) p = k; /* ближайшее к месту замечания */ if (p < 0) return toast('Этот фрагмент уже изменён'); if (mobile()) tab('doc'); a.focus(); a.setSelectionRange(p, p + q.quote.length); return; }
     if (mobile()) { tab('doc'); $('back').textContent = `К замечанию ${it.n}`; $('back').hidden = false; $('back').onclick = () => { tab('list'); reveal(it, true); }; }
     scrollDoc(it, i);
   }
@@ -156,7 +163,11 @@
 
   // ── Правка текста ────────────────────────────────────────────────────────────
   function editMode(on) { $('edit').hidden = !on; $('doc').hidden = on; $('dtools').hidden = on; $('dtitle').textContent = on ? 'Правка текста' : 'Документ'; if (on) { $('area').value = S.text; $('right').scrollTop = 0; $('area').focus({ preventScroll: true }); $('area').setSelectionRange(0, 0); $('area').scrollTop = 0; } }
-  async function recheck() {
+  const unsaved = () => !!S && !$('edit').hidden && $('area').value !== S.text;
+  /** Незавершённая правка применяется до сохранения и отчёта: иначе в файл попал бы прежний текст. Возвращает false, если текст применить нельзя. */
+  const settle = () => { if (!unsaved()) return true; const t = S.text; recheck(); return S.text !== t || !unsaved(); };
+  function cancelEdit() { const v = $('area').value, lost = unsaved(); editMode(false); if (lost) toast('Правка отброшена', () => { editMode(true); $('area').value = v; }, 'Вернуть'); }
+  function recheck() {
     let t; try { t = C.checkText($('area').value); } catch (e) { return toast(e.message); }
     if (t === S.text) { editMode(false); return toast('Текст не изменился'); }
     const before = S.items.length, old = S.text; S.text = t;
@@ -169,29 +180,28 @@
   // Имена файлов — латиницей: кириллицу Chromium при открытии страницы с диска заменяет на «download» без расширения.
   function download(data, name, type) { const u = URL.createObjectURL(new Blob([data], { type })), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
   const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  function save() { download(C.pack({ ...S, engine: E.VERSION, saved: today().ru }), `antidefect-rabota-${today().file}.json`, 'application/json'); S.dirty = false; toast('Файл работы сохранён. В нём полный текст карты — храните его как саму карту'); }
+  function save() { if (!settle()) return false; download(C.pack({ ...S, engine: E.VERSION, saved: today().ru }), `antidefect-rabota-${today().file}.json`, 'application/json'); S.dirty = false; toast('Файл работы сохранён. В нём полный текст карты — храните его как саму карту'); return true; }
   async function copy(t) {
     try { await navigator.clipboard.writeText(t); } catch (e) { const a = h('textarea', { value: t, style: 'position:fixed;opacity:0' }); document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { ok = false; } a.remove(); if (!ok) return toast('Не удалось скопировать: выделите текст и нажмите Ctrl+C'); }
     toast('Скопировано');
   }
   /** Данные отчёта; маскирование применяется к цитатам, текстам замечаний, комментариям и имени файла. */
   function reportData(o) {
-    const spans = o.mask ? C.maskSpans(S.text) : [], any = s => { if (!o.mask || !s) return s || ''; s = C.maskLoose(s, S.text, spans); return C.maskRange(s, C.maskSpans(s), 0, s.length); };
+    const spans = o.mask ? C.maskSpans(S.text) : [], any = s => { if (!o.mask || !s) return s || ''; s = C.maskLoose(s, S.text, spans); return C.maskRange(s, C.maskSpans(s, spans.known), 0, s.length); };
     const items = S.items.filter(i => o.scope === 'all' || (o.scope === 'ok' ? i.status === 'ok' : i.status !== 'no')), hidden = S.items.length - items.length, sm = S.r.summary, seen = new Set(), acts = [];
     for (const i of items) for (const s of i.f.sources) if (!seen.has(s.number)) { seen.add(s.number); acts.push(s); }
     return { date: today().ru, version: E.VERSION, name: o.mask ? '' : S.name, reviewer: o.who || '', masked: o.mask, scope: hidden ? `Не вошли в отчёт по выбору врача: ${hidden}.` : '',
       summary: [['Поступление — выписка', [sm.admission || 'не найдено', sm.death ? sm.death + ' (летальный исход)' : sm.discharge || 'не найдено'].join(' — ')]],
-      notices: [...S.r.notices, ...S.warnings.map(w => 'Файл Word: ' + w + '.'), ...(S.r.errors.length ? ['Не сработали правила: ' + S.r.errors.map(e => e.rule).join(', ') + '.'] : [])],
+      notices: [...S.r.notices, ...S.warnings.map(w => w + '.'), ...(S.r.errors.length ? ['Не сработали правила: ' + S.r.errors.map(e => e.rule).join(', ') + '.'] : [])],
       items: items.map((i, k) => ({ n: k + 1, title: i.f.title, cls: i.f.clsName, severity: i.f.severityName, sevKey: i.f.severity, place: i.f.place.section, line: i.f.place.line, message: any(i.f.message), quotes: i.f.evidence.map(q => ({ ...q, quote: o.mask ? C.maskRange(S.text, spans, q.start, q.end) : q.quote })), fix: i.f.fix, basis: i.f.basis, sources: i.f.sources, limits: i.f.limits, status: i.status, comment: any(i.comment) })),
-      gone: S.gone.filter(g => g.status && (o.scope === 'all' || g.status === 'ok')).map(g => ({ title: g.title, quote: any(g.quote), status: g.status, comment: any(g.comment) })), acts };
+      gone: S.gone.filter(g => o.scope === 'all' ? g.status || g.comment : g.status === 'ok').map(g => ({ title: g.title, quote: any(g.quote), status: g.status, comment: any(g.comment) })), acts };
   }
-  function askReport() { const c = C.counts(S.items); $('nOpen').textContent = `(${c.ok + c.todo})`; $('nOk').textContent = `(${c.ok})`; $('nAll').textContent = `(${c.total})`; $('dReport').returnValue = ''; $('dReport').showModal(); }
+  function askReport() { if (!settle()) return; const c = C.counts(S.items); $('nOpen').textContent = `(${c.ok + c.todo})`; $('nOk').textContent = `(${c.ok})`; $('nAll').textContent = `(${c.total})`; $('dReport').returnValue = ''; $('dReport').showModal(); }
   async function makeReport() {
-    const d = reportData({ scope: document.querySelector('input[name=scope]:checked').value, mask: $('mask').checked, who: $('who').value.trim() });
-    try { download(await R.build(d, window.JSZip), `antidefect-otchet-${today().file}.docx`, DOCX); toast('Отчёт сохранён в загрузки'); } catch (e) { toast('Не удалось собрать отчёт'); }
+    try { const d = reportData({ scope: document.querySelector('input[name=scope]:checked').value, mask: $('mask').checked, who: $('who').value.trim() }); download(await R.build(d, window.JSZip), `antidefect-otchet-${today().file}.docx`, DOCX); toast('Отчёт сохранён в загрузки'); } catch (e) { toast('Не удалось собрать отчёт'); }
   }
-  function close() { S = null; for (const id of ['doc', 'list', 'filters', 'notices']) $(id).replaceChildren(); for (const id of ['fname', 'sum', 'facts']) $(id).textContent = ''; $('area').value = ''; $('who').value = ''; $('file').value = ''; fail(''); screen('start'); window.scrollTo(0, 0); }
-  function askClose() { if (!S.dirty) return close(); $('dClose').returnValue = ''; $('dClose').showModal(); }
+  function close() { S = null; loading++; hideToast(); $('mask').checked = true; document.querySelector('input[name=scope]').checked = true; for (const id of ['doc', 'list', 'filters', 'notices']) $(id).replaceChildren(); for (const id of ['fname', 'sum', 'facts']) $(id).textContent = ''; $('area').value = ''; $('who').value = ''; $('file').value = ''; fail(''); screen('start'); window.scrollTo(0, 0); }
+  function askClose() { if (!S.dirty && !unsaved()) return close(); $('dClose').returnValue = ''; $('dClose').showModal(); }
 
   // ── Справка ──────────────────────────────────────────────────────────────────
   function about() {
@@ -212,13 +222,13 @@
   document.querySelectorAll('[data-sample]').forEach(b => { b.onclick = () => { const s = window.CheckSamples[+b.dataset.sample]; openText(C.checkText(s.text), s.name, [], null, true); }; });
   window.addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.toggle('over', !$('start').hidden); });
   window.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
-  window.addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; if (S) return toast('Сначала закройте текущую карту'); openFile(f); });
+  window.addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); const l = e.dataTransfer ? [...e.dataTransfer.files] : []; if (!l.length) return; if (S) return toast('Сначала закройте текущую карту'); if (l.length > 1) return fail(`Выбрано файлов: ${l.length}. Карты проверяются по одной — перетащите один файл.`); openFile(l[0]); });
   $('bReport').onclick = askReport; $('bSave').onclick = save; $('bClose').onclick = askClose; $('bAbout').onclick = $('bAbout2').onclick = about; $('bAboutX').onclick = () => $('dAbout').close();
   $('dReport').addEventListener('close', () => { if ($('dReport').returnValue === 'ok') makeReport(); });
-  $('dClose').addEventListener('close', () => { const v = $('dClose').returnValue; if (v === 'save') { save(); close(); } else if (v === 'drop') close(); });
-  $('bEdit').onclick = () => editMode(true); $('bCancel').onclick = () => editMode(false); $('bRecheck').onclick = recheck; $('bCopy').onclick = () => copy(S.text);
+  $('dClose').addEventListener('close', () => { const v = $('dClose').returnValue; if (v === 'save') { if (save()) close(); } else if (v === 'drop') close(); });
+  $('bEdit').onclick = () => editMode(true); $('bCancel').onclick = cancelEdit; $('bRecheck').onclick = recheck; $('bCopy').onclick = () => copy(S.text);
   $('bZeros').onclick = () => { const r = C.cleanZeros($('area').value); if (r.n) $('area').value = r.text; toast(r.n ? `Удалено пустых полей: ${r.n}` : 'Пустых служебных полей нет'); };
   $('bText').onclick = async () => { try { download(await R.textDoc(C.normalize($('area').value), window.JSZip), `antidefect-karta-${today().file}.docx`, DOCX); } catch (e) { toast('Не удалось собрать файл'); } };
   document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => tab(b.dataset.tab); });
-  window.addEventListener('beforeunload', e => { if (S && (S.dirty || (!$('edit').hidden && $('area').value !== S.text))) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (S && (S.dirty || unsaved())) { e.preventDefault(); e.returnValue = ''; } });
 })();

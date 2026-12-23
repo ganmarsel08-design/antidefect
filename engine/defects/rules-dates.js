@@ -42,6 +42,8 @@
     const max = Math.max(e.day, ...c.F[e === c.F.dea ? 'death' : 'discharge'].filter(x => !x.mother && x.day).map(x => x.day));
     const bad = dated(c).filter(x => !(e === c.F.dea && ['resus', 'cons'].includes(x.rec.type)) && !/(?:контрол|явк|рекоменд|планов|посев|гистолог|вскрыт|после\s+выписки)/iu.test(c.text.slice(c.M.lineStart(x.s), c.M.lineEnd(x.e)).slice(0, 160)))
       .filter(x => x.day > max || (e === c.F.dea && x.day === e.day && e.time && x.time && x.rec.type === 'diary' && x.time.min > e.time.min + 5));
+    // Много записей после выписки — это одна ошибочная дата, а не десятки дефектов
+    if (group(bad).length > 3) { const l = group(bad); c.add('CHR-04', { ev: [c.lab(c.around(e.start, e.end), e === c.F.dea ? 'дата смерти' : 'дата выписки'), ...l.slice(0, 4).map(g => c.lab(c.around(g[0].s, g[0].e), 'запись'))], msg: `После ${e === c.F.dea ? 'смерти' : 'выписки'} (${c.T.fmtDay(e.day)}) датированы записи за ${l.length} дн.: с ${c.T.fmtDay(l[0][0].day)} по ${c.T.fmtDay(Math.max(...l.map(g => g[0].day)))}. Проверьте прежде всего саму дату ${e === c.F.dea ? 'смерти' : 'выписки'}.` }); return; }
     for (const g of group(bad)) c.add('CHR-04', { ev: [c.lab(c.around(g[0].s, g[0].e), 'запись'), c.lab(c.around(e.start, e.end), e === c.F.dea ? 'дата смерти' : 'дата выписки')], msg: `${g[0].rec.type === 'orders' ? 'Назначение датировано' : 'Запись датирована'} ${c.T.fmtDay(g[0].day)}${g[0].day === max && g[0].time ? ' ' + hm(g[0].time) : ''}, а ${e === c.F.dea ? 'смерть наступила' : 'выписка была'} ${c.T.fmtDay(e.day)}${e === c.F.dea && e.time ? ' в ' + hm(e.time) : ''}.` });
   });
   reg('CHR-05', c => {
@@ -50,7 +52,7 @@
     if (down > up) return; // весь блок ведётся в обратном порядке
     const lo = c.F.adm ? c.F.adm.day : -Infinity, hi = c.end && c.end.day ? c.end.day : Infinity, done = new Set();
     for (let i = 1; i < l.length; i++) {
-      const a = l[i - 1], b = l[i]; if (a.type !== b.type && (a.type === 'head' || b.type === 'head')) continue;
+      const a = l[i - 1], b = l[i]; if (c.R.some(r => r.start > a.start && r.start < b.start && ['adm', 'epi', 'deathEpi', 'passport'].includes(r.type))) continue; /* другой раздел карты: порядок разделов произвольный */ if (a.type !== b.type && (a.type === 'head' || b.type === 'head')) continue;
       const back = b.day < a.day || (b.day === a.day && a.time && b.time && a.type === 'diary' && b.type === 'diary' && b.time.min < a.time.min - 1);
       if (!back) continue;
       const next = l[i + 1], prev = l[i - 2];
@@ -63,7 +65,7 @@
   reg('CHR-06', c => { const { adm: a, dis: d } = c.F; if (a && d && d.day < a.day) c.add('CHR-06', { ev: [c.lab(c.around(a.start, a.end), 'поступление'), c.lab(c.around(d.start, d.end), 'выписка')], msg: `Поступление — ${c.T.fmtDay(a.day)}, выписка — ${c.T.fmtDay(d.day)}.` }); });
   reg('CHR-07', c => {
     const { adm: a } = c.F, d = c.end; if (!a || !d || !d.day || d.day < a.day) return;
-    for (const x of c.find('(\\d{1,3})\\s*(?:к\\/д(?!\\p{L})|койко-?\\s?дн\\p{L}*)|(?:к\\/д|койко-?\\s?дн\\p{L}*)\\s*[-–—:|]*\\s*(\\d{1,3})(?!\\d|[.,/]\\d)|төсек[\\s-]*күн\\p{L}*\\s*[-–—:|]*\\s*(\\d{1,3})(?!\\d)|(\\d{1,3})\\s*төсек')) {
+    for (const x of c.find('(?<![\\d.,/-])(\\d{1,3})[ \\t]*(?:к\\/д(?!\\p{L})|койко-?\\s?дн\\p{L}*)|(?:к\\/д|койко-?\\s?дн\\p{L}*)\\s*[-–—:|]*\\s*(\\d{1,3})(?!\\d|[.,/]\\d)|төсек[\\s-]*күн\\p{L}*\\s*[-–—:|]*\\s*(\\d{1,3})(?!\\d)|(?<![\\d.,/-])(\\d{1,3})[ \\t]*төсек')) {
       const n = +(x.m[1] || x.m[2] || x.m[3] || x.m[4]), near = c.text.slice(Math.max(0, x.s - 70), x.e + 30).split('\n').pop() + '';
       const ctxLine = c.text.slice(Math.max(c.M.lineStart(x.s), x.s - 60), Math.min(c.M.lineEnd(x.e), x.e + 40));
       if (/(?:ОРИТ|ОАРИТ|реанимац|в\s+отделени|ПИТ|из\s+них|нормат|средн)/iu.test(ctxLine) || !n || !near) continue;
@@ -75,8 +77,8 @@
   reg('CHR-08', c => {
     const b = c.F.born; if (!b || c.F.birth.some(x => !x.mother && x.day && x.day !== b.day)) return;
     const seen = [];
-    for (const x of c.find('(\\d{1,3})\\s*[-–]?\\s*(?:е|х|ые|й|я|ші|шы|и)?\\s*(?:сут(?:ки|ок|\\.)?|день|дня|дней|тәулік\\p{L}*|күн\\p{L}*)\\s*(?:жизни|өмір\\p{L}*)|(?:сутки|день)\\s+жизни\\s*[-–:]?\\s*(\\d{1,3})(?!\\d)|(\\d{1,3})\\s*[-–]?\\s*(?:е|и|я)?\\s*сут\\.?\\s*ж(?:\\.|(?!\\p{L}))|өмір\\p{L}*\\s+(\\d{1,3})\\s*[-–]?\\s*(?:ші|шы|інші|ыншы)?\\s*(?:тәулі[кг]|күн)\\p{L}*')) {
-      const n = +(x.m[1] || x.m[2] || x.m[3] || x.m[4]), r = c.M.recAt(x.s), near = c.text.slice(Math.max(c.M.lineStart(x.s), x.s - 40), x.s);
+    for (const x of c.find('(\\d{1,3})\\s*[-–]?\\s*(?:е|х|ые|й|я|ші|шы|и)?\\s*(?:сут(?:ки|ок|\\.)?|день|дня|дней|тәулік\\p{L}*|күн\\p{L}*)\\s*(?:жизни|өмір\\p{L}*)|(?:сутки|день)\\s+жизни\\s*[-–:]?\\s*(\\d{1,3})(?!\\d)|(\\d{1,3})\\s*[-–]?\\s*(?:е|и|я)?\\s*сут\\.?\\s*ж(?:\\.|(?!\\p{L}))|(\\d{1,3})\\s*(?:-?(?:е|и|я))?\\s*с\\s?[./]\\s?ж(?:\\.|(?!\\p{L}))|өмір\\p{L}*\\s+(\\d{1,3})\\s*[-–]?\\s*(?:ші|шы|інші|ыншы)?\\s*(?:тәулі[кг]|күн)\\p{L}*')) {
+      const n = +(x.m[1] || x.m[2] || x.m[3] || x.m[4] || x.m[5]), r = c.M.recAt(x.s), near = c.text.slice(Math.max(c.M.lineStart(x.s), x.s - 40), x.s);
       if (!r || !r.day || !['diary', 'adm', 'head', 'cons', 'just'].includes(r.type)) continue;
       if (/(?:\d\s*[-–]\s*$|\bна\s+$|(?<!\p{L})(?:на|до|с|к|первы\p{L}*|в\s+первые)\s+$|ПМВ|постменстр|скорр)/iu.test(near)) continue;
       if (c.F.adm && (r.day < c.F.adm.day || (c.end && c.end.day && r.day > c.end.day))) continue;
@@ -96,7 +98,7 @@
     for (const [k, name] of [['birth', 'рождения'], ['admission', 'поступления'], ['discharge', 'выписки']]) {
       if (k === 'birth' && twins) continue;
       let l = c.F[k].filter(x => !x.mother && x.day && !x.anam);
-      if (k !== 'birth') l = l.filter(x => !/(?:ОРИТ|ОАРИТ|реанимац|ПИТ|из\s+(?:роддом|ЦРБ|РБ|перинат)|переведен|другую|повторн|ранее|в\s+роддом)/iu.test(c.text.slice(c.M.lineStart(x.start), c.M.lineEnd(x.end)).slice(0, 220)) || /дата\s+(?:поступ|госпит|выписк)|күні/iu.test(c.text.slice(x.start, x.end)));
+      if (k !== 'birth') l = l.filter(x => !/(?<!\p{L})(?:ОРИТ|ОАРИТ|реанимац\p{L}*|ПИТ(?!\p{L})|из\s+(?:роддом|ЦРБ|РБ|перинат)|переведен|другую|повторн|ранее|в\s+роддом)/iu.test(c.text.slice(c.M.lineStart(x.start), c.M.lineEnd(x.end)).slice(0, 220)) || /дата\s+(?:поступ|госпит|выписк)|күні/iu.test(c.text.slice(x.start, x.end)));
       const days = [...new Set(l.map(x => x.day))]; if (days.length < 2) continue;
       const ev = days.map(d => { const x = l.find(q => q.day === d); return c.around(x.start, x.end); });
       c.add('CHR-09', { ev: ev.slice(0, 4), msg: `Дата ${name} указана по-разному: ${days.map(c.T.fmtDay).join(' и ')}.` });

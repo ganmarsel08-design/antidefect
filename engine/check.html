@@ -61,7 +61,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bot
 select{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:7px 8px;font-size:14px;min-height:38px;width:100%;min-width:0}
 .f{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;scroll-margin:12px}
 .f.sel1{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.f.no:not(.sel1){opacity:.62}
+.f.no:not(.sel1) .ft{color:var(--muted);font-weight:500}.f.no:not(.sel1) .num{filter:grayscale(1)}
 .fh{display:grid;grid-template-columns:30px 1fr;gap:10px;width:100%;border:0;background:none;text-align:left;padding:11px 13px;cursor:pointer;border-radius:var(--r)}
 .num{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .high .num,.num.high{background:var(--high);color:#fff}.medium .num,.num.medium{background:var(--medium-soft);color:var(--medium)}.low .num,.num.low{background:var(--low-soft);color:var(--low)}

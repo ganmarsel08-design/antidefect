@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for d in . blind-a blind-b; do { echo "### $d"; node engine/test/tools/defects-metrics.js "engine/test/fixtures/defects/$d" | sed 's/^/- /'; } | tee -a "$GITHUB_STEP_SUMMARY"; done
+          for d in . blind-a blind-b blind-c; do { echo "### $d"; node engine/test/tools/defects-metrics.js "engine/test/fixtures/defects/$d" | sed 's/^/- /'; } | tee -a "$GITHUB_STEP_SUMMARY"; done
   browser:
     name: Полный путь врача в браузере
     runs-on: ubuntu-latest

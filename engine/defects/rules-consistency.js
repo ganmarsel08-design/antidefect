@@ -9,7 +9,7 @@
   const uniqBy = (l, k) => { const s = new Map(); for (const x of l) if (!s.has(k(x))) s.set(k(x), x); return [...s.values()]; };
 
   // ── Масса, срок, пол, Апгар ──────────────────────────────────────────────────
-  const BW = '(?:масс\\p{L}*(?:\\s+тела)?|вес|m)\\s*(?:реб[её]нка\\s*)?(?:при\\s+рождении)|(?:туған(?:дағы|\\s+кездегі)|туылғандағы)\\s+(?:дене\\s+)?(?:салмағы|массасы)|(?:родил\\p{L}*|извлеч[её]н\\p{L}*)[^.\\n]{0,90}?(?:масс\\p{L}*(?:\\s+тела)?|вес\\p{L}*)|(?:дене\\s+)?салмағы\\s+туған\\p{L}*';
+  const BW = '(?:масс\\p{L}*(?:\\s+тела)?|вес|m)\\s*(?:реб[её]нка\\s*)?(?:при\\s+рожд(?:ении|\\.))|(?:туған(?:дағы|\\s+кездегі)|туылғандағы)\\s+(?:дене\\s+)?(?:салмағы|массасы)|(?:родил\\p{L}*|извлеч[её]н\\p{L}*)[^.\\n]{0,90}?(?:масс\\p{L}*(?:\\s+тела)?|вес\\p{L}*)|(?:дене\\s+)?салмағы\\s+туған\\p{L}*';
   function birthWeights(c) {
     const out = [];
     for (const x of c.find(BW)) {
@@ -108,9 +108,11 @@
   const VENT = '(?:на|продолжает\\p{L}*|проводится|получает)\\s+ИВЛ|(?:ИВЛ|ӨЖЖ|ӨЖЖЖ)\\s+(?:в\\s+режиме|с\\s+параметр|продолж|режим|парам|жалғас)\\p{L}*|интубирован\\p{L}*|дышит\\s+с\\s+аппарат\\p{L}*|аппаратн\\p{L}*\\s+дыхани\\p{L}*|(?:ӨЖЖ|ИВЛ)(?:-?\\s?(?:да|де|дағы))';
   const SELF = 'дыхани\\p{L}*\\s+(?:самостоятельн|спонтанн|адекватн\\p{L}*\\s+самостоятельн)\\p{L}*|(?:дышит\\s+)самостоятельно|самостоятельн\\p{L}*\\s+дыхани\\p{L}*|без\\s+(?:дополнительн\\p{L}*\\s+)?(?:кислородн|респираторн|дыхательн)\\p{L}*\\s+(?:поддержк|дотац)\\p{L}*|(?:өздігінен|өз\\s+бетінше)\\s+(?:тыныс|дем)\\p{L}*|тыныс\\p{L}*\\s+(?:өздігінен|өз\\s+бетінше)';
   reg('CON-08', c => {
-    for (const r of c.recs('diary', 'head', 'adm', 'cons', 'consult', 'stageEpi')) {
+    // Почасовые строки внутри одной записи («04-20 …», «07:10 …») сравниваются по отдельности
+    const parts = r => { const out = []; let s = r.start; for (const m of c.text.slice(r.start, r.end).matchAll(/\n(?=\s*\d{1,2}\s?[:.-]\s?\d{2}(?![\d.]))/gu)) { const p = r.start + m.index + 1; out.push({ ...r, start: s, end: p }); s = p; } out.push({ ...r, start: s, end: r.end }); return out; };
+    for (const r of c.recs('diary', 'head', 'adm', 'cons', 'consult', 'stageEpi').flatMap(parts)) {
       const v = c.find(VENT, r.start, r.end).find(x => !c.T.negated(c.text, x.s, x.e)), s = c.find(SELF, r.start, r.end).find(x => !c.T.negated(c.text, x.s, x.e)); if (!v || !s) continue;
-      const t = c.text.slice(r.start, r.end);
+      const t = c.text.slice(r.start, r.end).replace(/эффективн\p{L}*/iu, ' ');
       if (/(?:экстуб|переведен|перев[её]л|снят|отлуч|попытк|единичн|собственн|эпизод|синхрониз|после\s+ИВЛ|с\s+ИВЛ|ранее|до\s+\d|в\s+течение\s+\d|интубац\p{L}*\s+в|в\s+\d{1,2}[:.]\d{2}\s+(?:интуб|переве|экстуб)|тест|восстанов|нерегулярн|неэффективн|слаб|поверхностн|отсутств\p{L}*\s+самост|экстубация|ажыратыл)/iu.test(t)) continue;
       c.add('CON-08', { ev: [c.around(v.s, v.e, 160), c.around(s.s, s.e, 160)], msg: `В одной записи (${c.recName(r)}) указана и ИВЛ, и самостоятельное дыхание без поддержки.` });
     }
@@ -151,16 +153,19 @@
     const ADJ = '(?:основн|сопутств|предв|клин|заключ|оконч|посмерт|направит|выписн|патолого-?анатомическ|патоморфологическ|судебно-медицинск|негізгі|қорытынды|клиникалық|соңғы|алдын\\s+ала|болжам)\\p{L}*\\.?';
     for (const x of c.find('(?:' + ADJ + '\\s+){0,4}(?:диагноз\\p{L}*|Ds(?!\\p{L})\\.?|Д-з)(?:\\s+(?:' + ADJ + '|при\\s+(?:поступлении|выписке)|направившей\\s+организации|приемного\\s+отделения|при[её]много\\s+\\p{L}+))*(?:\\s*\\([^)\\n]{0,60}\\))?')) {
       const le = M.lineEnd(x.e); let after = text.slice(x.e, le), p = x.e, label = text.slice(x.s, x.e);
-      const sep = /^\s*[:–—-]+\s*/u.exec(after);
+      const sep = /^\s*[:–—\-|]+\s*(?!\d{1,4}[./-]\d)|^\s*\.\s+(?=(?:Основн|Осложн|Негізгі)\p{L}*[^\n:]{0,30}:)/u.exec(after);
       if (sep) p += sep[0].length;
       else { // «диагноз установлен 11.02.2026: …», «диагноз қойылды: …» — содержание после двоеточия; связный текст без двоеточия не разбираем
-        const say = /^[\s,]*(?:\p{L}|\(|\d)[^:\n;]{0,70}:\s*/u.exec(after), prose = /^\s*(?:\p{Ll}|,|\.|\))/u.test(after);
+        const say = /^[\s,]*(?:\p{L}|\(|\d)(?:[^:\n;]|:(?=\d{2}(?!\d))){0,80}:(?!\d{2}(?!\d))\s*/u.exec(after), prose = /^\s*(?:\p{Ll}|,|\.|\))/u.test(after);
         if (/^\s*(?:негізде|обоснован)/iu.test(after)) continue;
         if (say && (prose || /^\s*[\d(]/.test(after))) { if (!/(?:установлен|выставлен|поставлен|сформулирован|қойылды|анықталды|от\s|\d{2}\.\d{2}|дата)/iu.test(say[0]) || /(?:врач|жалоб|анамнез)/iu.test(say[0])) continue; label += say[0]; p += say[0].length; }
         else if (prose) continue;
         else p += /^\s*/.exec(after)[0].length; }
       if (/(?:расхожд|совпад|сличен)/iu.test(text.slice(M.lineStart(x.s), x.s).slice(-60))) continue;
-      let e = le; if (!text.slice(p, le).replace(/[_\s.]/g, '')) { p = le + 1; e = p >= text.length ? text.length : M.lineEnd(p); if (!text.slice(p, e).trim()) continue; }
+      // Заголовок с датой, временем и подписью без самого диагноза: диагноз — на следующей строке; у «обоснования» дальше идёт обоснование
+      const only = M.datesIn(p, le).reduceRight((q, d) => q.slice(0, d.start - p) + ' ' + q.slice(d.end - p), text.slice(p, le)).replace(/\d{1,4}[./-]\d{1,2}[./-]\d{2,4}|\d{1,2}\s*(?:[:.-]|ч\.?)\s*\d{2}/gu, ' ').replace(/\p{Lu}[\p{Ll}-]+\s+\p{Lu}\.\s?(?:\p{Lu}\.)?/gu, ' ').replace(/(?<!\p{L})(?:г|ж|ч|мин|в|от|күні|время|дата|врач\p{L}*|дәрігер\p{L}*)(?!\p{L})/giu, ' ');
+      const empty = !/\p{L}{2}|\d/u.test(only); if (empty && /(?:обоснов|негізде)\p{L}*\.?\s+(?:\p{L}+\.?\s+){0,2}$/iu.test(text.slice(M.lineStart(x.s), x.s))) continue;
+      let e = le; if (empty || !text.slice(p, le).replace(/[_\s.]/g, '')) { p = le + 1; e = p >= text.length ? text.length : M.lineEnd(p); if (!text.slice(p, e).trim()) continue; }
       // продолжение на следующих строках: «Осложнение: …», «Сопутствующий: …», строки с кодом
       for (let k = 0; k < 8 && e + 1 < text.length; k++) { const ne = M.lineEnd(e + 1), ln = text.slice(e + 1, ne); if (!ln.trim() || !(PARTS.test(ln) || /^\s*(?:\d[.)]|[•\-–])\s*\p{L}/u.test(ln)) || /диагноз|врач|дата|объектив|план/iu.test(ln.replace(/код[^:]*диагноза/iu, ''))) break; e = ne; }
       // конец диагноза в сплошном тексте

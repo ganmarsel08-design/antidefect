@@ -29,14 +29,14 @@
   function findDates(text) {
     const out = [];
     const push = (m, y, mo, d, partial) => {
-      if (y < 100) y += y <= 79 ? 2000 : 1900;
+      if (y < 100) y += y <= 35 ? 2000 : 1900; // «12.05.61» — год рождения, а не будущее
       const s = m.index, e = s + m[0].length;
       if (out.some(o => s < o.end && e > o.start)) return;
       const ok = validDate(y || 2024, mo, d);
       out.push({ start: s, end: e, y, m: mo, d, partial: !!partial, valid: ok, day: ok && y ? dayNo(y, mo, d) : null });
     };
     for (const m of all(/(?<![\d.,/\-])(\d{4})-(\d{2})-(\d{2})(?![\d-])/gu, text)) push(m, +m[1], +m[2], +m[3]);
-    for (const m of all(new RegExp('(?<!\\d)(\\d{4})\\s*(?:ж(?:\\.|ыл\\p{L}*)?)?\\s*[«"]?(\\d{1,2})[»"]?\\s+(' + KZ_M + ')\\p{L}*', 'giu'), text)) push(m, +m[1], monthOf(m[3]), +m[2]);
+    for (const m of all(new RegExp('(?<!\\d)(\\d{4})[ \\t]*(?:ж(?:\\.|ыл\\p{L}*)?)?[ \\t]*[«"]?(\\d{1,2})[»"]?\\s+(' + KZ_M + ')\\p{L}*', 'giu'), text)) push(m, +m[1], monthOf(m[3]), +m[2]);
     for (const m of all(new RegExp('(?<![\\d.,])[«"]?(\\d{1,2})[»"]?\\s+(' + RU_M + '|' + KZ_M + ')\\p{L}*\\s+(\\d{4})(?!\\d)', 'giu'), text)) push(m, +m[3], monthOf(m[2]), +m[1]);
     for (const m of all(/(?<![\d.,/\-])(\d{1,2})([./\-])(\d{1,2})\2(\d{4}|\d{2})(?![\d])(?![.,/\-]\d)/gu, text)) {
       const d = +m[1], mo = +m[3];
