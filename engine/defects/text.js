@@ -111,7 +111,7 @@
     const pre = NEG_BEFORE.exec(before);
     if (pre && !/не\s+исключ\p{L}*[^,;]*$/iu.test(before) && !/,\s*(?:но|а|однако)\s/iu.test(pre[0])) return true;
     const cut = after.split(/,\s*(?:но|а|однако|при\s+этом)\s/iu)[0];
-    return NEG_AFTER.test(cut);
+    return NEG_AFTER.test(cut) && !/^[^,;]{0,25}не\s+исключ/iu.test(cut);
   }
   const UNSURE = /(?:подозр\p{L}*|вероятн\p{L}*|возможн\p{L}*|риск\p{L}*|угроз\p{L}*|угрожа\p{L}*|не\s+исключ\p{L}*|исключить|под\s+вопросом|дифференц\p{L}*|дифдиагноз\p{L}*|д\/д|наблюдение\s+по|профилактик\p{L}*|с\s+целью|скрининг\p{L}*|күдік\p{L}*|қауіп\p{L}*|мүмкін)/iu;
   const unsure = (text, s, e) => { const [a, b] = clauseBounds(text, s, e, 60); return UNSURE.test(text.slice(a, s)) || /^[^,;\n]{0,25}\?/u.test(text.slice(e, b + 1)) || /^[^,;\n]{0,30}(?:под\s+вопросом|күдік|не\s+исключ|исключить)/iu.test(text.slice(e, b)); };
