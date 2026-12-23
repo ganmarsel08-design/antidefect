@@ -53,7 +53,7 @@
       if (!m[3] && UNIT_AFTER.test(after)) continue;
       const lineStart = /(?:^|\n)[ \t|•*\-–]*$/u.test(before), dot = !!m[3] && !/^\d/.test(after);
       const prep = /(?:^|[^\p{L}])(?:от|за|с|со|по|до|на|дата|дни|күні|бастап)\s*$/iu.test(before);
-      const time = /^\s*(?:г\.?,?\s*)?(?:в\s+)?\d{1,2}[:.\-]\d{2}(?!\d)/u.test(after);
+      const time = /^\s*(?:г\.?,?\s*)?(?:в\s+)?\d{1,2}(?:[:.\-]|\s*ч\.?\s*)\d{2}(?!\d)/u.test(after);
       const sep = /^\s*(?:[|–—\t-]|г\.)/u.test(after);
       if ((lineStart && (dot || time || sep || /^\s+\p{L}/u.test(after))) || (time && m[1].length === 2) || (prep && (dot || m[1].length === 2) && !/^\s*(?:ч|мин|час|сағ)/u.test(after))) push(m, 0, mo, d, true);
     }

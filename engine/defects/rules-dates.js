@@ -26,9 +26,10 @@
   reg('CHR-02', c => {
     const b = c.F.born; if (!b) return;
     const bad = dated(c).filter(x => x.day < b.day && !c.M.isMother(x.s));
+    if (c.newborn) for (const r of c.recs('labs')) for (const d of c.M.datesIn(r.start, r.end)) { const ln = c.text.slice(c.M.lineStart(d.start), c.M.lineEnd(d.end)); if (d.day && d.day < b.day && b.day - d.day < 60 && !c.M.isMother(d.start) && !/(?:мат(?:ь|ери)|беремен|плод|акушер|роды|пренат|антенат|ана(?:сы|ның))/iu.test(ln)) bad.push({ day: d.day, s: d.start, e: d.end, rec: r }); }
     if (c.F.adm && c.F.adm.day < b.day) bad.unshift({ day: c.F.adm.day, s: c.F.adm.start, e: c.F.adm.end });
     if (!bad.length || c.F.birth.filter(x => !x.mother && x.day && x.day !== b.day).length) return;
-    c.add('CHR-02', { ev: [c.lab(c.around(b.start, b.end), 'дата рождения'), ...bad.slice(0, 4).map(x => c.around(x.s, x.e))], msg: `Дата рождения — ${c.T.fmtDay(b.day)}, а запись датирована ${[...new Set(bad.map(x => c.T.fmtDay(x.day)))].join(', ')}.` });
+    c.add('CHR-02', { ev: [c.lab(c.around(b.start, b.end), 'дата рождения'), ...bad.slice(0, 4).map(x => c.around(x.s, x.e))], msg: `Дата рождения — ${c.T.fmtDay(b.day)}, а ${bad[0].rec && bad[0].rec.type === 'labs' ? 'анализ датирован' : 'запись датирована'} ${[...new Set(bad.map(x => c.T.fmtDay(x.day)))].join(', ')}.` });
   });
   reg('CHR-03', c => {
     const a = c.F.adm; if (!a) return;

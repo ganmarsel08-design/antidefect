@@ -26,7 +26,7 @@ for (const c of cards) test(`${c.id}: ${c.expect.length ? 'дефект найд
   for (const x of c.expect) assert.ok(got.includes(x), `${c.id}: нет ${x}, есть ${got}`);
   assert.deepEqual(got.filter(x => !c.expect.includes(x) && !(c.allow || []).includes(x)), [], c.id + ': лишние');
 });
-test('каждое правило проверено хотя бы одной картой с дефектом', () => { const s = new Set(cards.flatMap(c => c.expect)); for (const d of ['blind-a', 'blind-b', 'blind-c']) for (const f of fs.readdirSync(path.join(FIX, d)).filter(x => x.endsWith('.json'))) for (const x of [].concat(JSON.parse(read(d + '/' + f)).expected || [])) s.add(x.rule); assert.deepEqual(Cat.RULES.map(r => r.id).filter(x => !s.has(x)), []); });
+test('каждое правило проверено хотя бы одной картой с дефектом', () => { const s = new Set(cards.flatMap(c => c.expect)); for (const d of ['blind-a', 'blind-b', 'blind-c', 'blind-d']) for (const f of fs.readdirSync(path.join(FIX, d)).filter(x => x.endsWith('.json'))) for (const x of [].concat(JSON.parse(read(d + '/' + f)).expected || [])) s.add(x.rule); assert.deepEqual(Cat.RULES.map(r => r.id).filter(x => !s.has(x)), []); });
 test('цитаты дословны, место и строка верны, текст карты не меняется', () => {
   for (const c of cards) { const t = apply(c), copy = String(t), r = E.run(t); assert.equal(t, copy); const lines = t.split('\n');
     for (const f of r.findings) for (const e of f.evidence) { assert.equal(e.quote, t.slice(e.start, e.end)); assert.ok(lines[e.line - 1].includes(e.quote.split('\n')[0]), f.rule); } }
@@ -52,7 +52,7 @@ test('отрицания: русские, казахские; «не исклю�
 
 // ── Точность на картах независимых авторов (уже использованы при доработке — это регрессия, а не оценка) ──
 const { load, measure } = require('./tools/defects-metrics.js');
-for (const [dir, min] of [['blind-a', [47, 47, 2]], ['blind-b', [50, 50, 0]], ['blind-c', [33, 33, 1]]]) test(`карты независимого автора ${dir}: не хуже достигнутого`, () => {
+for (const [dir, min] of [['blind-a', [47, 47, 2]], ['blind-b', [50, 50, 0]], ['blind-c', [33, 33, 1]], ['blind-d', [34, 35, 1]]]) test(`карты независимого автора ${dir}: не хуже достигнутого`, () => {
   const m = measure(load(path.join(FIX, dir))); assert.equal(m.expected, min[1]); assert.ok(m.found >= min[0], `найдено ${m.found}`); assert.ok(m.extra <= min[2], `лишних ${m.extra}`); assert.equal(m.cleanSilent, m.clean); assert.equal(m.quotesExact, m.quotes); assert.equal(m.errors, 0);
 });
 test('время проверки растёт без взрыва: длинная карта и строки-ловушки', () => {
