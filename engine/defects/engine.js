@@ -66,7 +66,7 @@
       const c = Catalog.byId[rule]; let cls = o.cls || c.cls;
       if (cls === 'confirmed' && c.cls !== 'confirmed' && !o.explicit) cls = c.cls;
       const ev = (o.ev || []).filter(Boolean).filter(x => x.end > x.start); if (!ev.length) ev.push(ctx.anchor());
-      ctx.findings.push({ rule, cls, severity: o.severity || c.severity, title: o.title || c.title, message: o.msg, evidence: ev, fix: o.fix || c.fix, basis: c.basis, limits: c.not, sources: c.sources });
+      ctx.findings.push({ rule, cls, severity: o.severity || c.severity, title: o.title || c.title, message: String(o.msg).replace(/^[а-яёәіңғүұқөһ]/u, x => x.toUpperCase()), evidence: ev, fix: o.fix || c.fix, basis: c.basis, limits: c.not, sources: c.sources });
     };
     Object.assign(ctx, flags(ctx));
     return ctx;

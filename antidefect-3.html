@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Отправка текста наружу отключена: сеть запрещена политикой страницы. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Антидефект 3.1 Pro — проверка истории, рецензии и КиЛИ</title>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#eceef4; --surface:#ffffff; --surface-2:#f4f5fa; --ink:#171a2b; --muted:#5a5f78; --line:#d5d8e5;
   --accent:#3f3aa6; --accent-strong:#2f2b85; --on-accent:#ffffff; --accent-soft:#e8e8f8;
   --crit:#b3261e; --crit-soft:#fbe9e7; --warn:#855600; --warn-soft:#fcf0d2; --tip:#2a5788; --tip-soft:#e3edf8; --ok:#1f6a39; --ok-soft:#e1f1e5;
   --mark:#fff0a8; --mark-ink:#3d3000; --gold:#c99a45; --gold-soft:#fdf7e7;
-  --font-body:"Golos Text",sans-serif; --font-mono:"IBM Plex Mono",monospace; --r:10px;
+  --font-body:"Golos Text",system-ui,"Segoe UI",Arial,sans-serif; --font-mono:"IBM Plex Mono",Consolas,monospace; --r:10px;
 }
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;font:16px/1.5 var(--font-body);color:var(--ink);background:var(--bg)}
@@ -93,14 +94,10 @@ textarea{resize:vertical}
     <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="15" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="11" stroke="currentColor" stroke-width="1"/><path d="M11.5 17.5l3.8 3.8 7.2-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><div class="name">Антидефект<span class="ver">3.1 Pro</span></div><div class="sub">Проверка документации, рецензии и разборы КиЛИ</div></div>
   </div>
-  <nav class="tabs">
-    <a href="#check" data-v="check" class="on">Проверка и Автозамена</a>
-    <a href="#kili" data-v="kili">Аудит / КиЛИ и Рецензии</a>
-    <a href="#rules" data-v="rules">Настройки ИИ</a>
-  </nav>
 </div></header>
 
 <main class="wrap">
+<div class="note warnn" style="margin:0"><div><b>Это прежняя версия 3.1, она больше не развивается.</b> Полная проверка с цитатами и пунктами приказов — в файле <a href="dist/antidefect.html">dist/antidefect.html</a>. Функции внешнего ИИ отключены: они отправляли текст карты в Google или Anthropic.</div></div>
 <!-- ================= ПРОВЕРКА ================= -->
 <div class="view" id="v-check">
 <section class="card" id="inCard">
@@ -137,11 +134,13 @@ textarea{resize:vertical}
 
 <section class="card" id="aiCard" hidden>
   <div class="step">Шаг 2</div>
-  <div class="row between"><h2 style="margin:0">ИИ-эксперт</h2></div>
+  <div class="row between"><h2 style="margin:0">Замечания</h2></div>
+  <div hidden>
   <div class="note warnn" id="aiWarn" hidden><div>Внимание: не введён ключ API в настройках. Для поиска смысловых дефектов нужен ИИ.</div></div>
   <div class="note warnn"><div>Перед отправкой ИИ программа сама скрывает ИИН, телефоны, ФИО (полные и с инициалами) и номер истории. Остальной текст уходит внешнему сервису (Google или Anthropic) как есть. До проверки требований РК к медицинским данным используйте только обезличенные или тестовые истории.</div></div>
   <label class="chk"><input type="checkbox" id="aiConsent"> <span>Понимаю: текст будет отправлен внешнему ИИ-сервису. Выводы ИИ — подсказки, а не экспертное заключение.</span></label>
   <div class="row" style="margin-bottom:12px"><button class="btn primary" id="aiRun">Запустить глубокую проверку ИИ</button> <span id="aiStat" class="hint"></span></div>
+  </div>
   <div id="findings"></div>
 </section>
 </div>
@@ -216,6 +215,7 @@ const PH_RE = /\[(?:указать|уточнить|__)[^\]]*\]/i; // незап
 /* ================= ИИ ================= */
 const MODELS = { gemini:["gemini-flash-latest","gemini-pro-latest"], claude:["claude-sonnet-5-5","claude-haiku-5-5"] };
 const AI = {
+  OFF: true, // включать только по отдельному решению владельца и вместе с изменением CSP страницы
   key: () => LS.get("ad_aiKey",""),
   provider: () => AI.key().startsWith("AIza") ? "gemini" : "claude",
   model: () => {
@@ -223,6 +223,7 @@ const AI = {
     return MODELS[p].includes(m) ? m : MODELS[p][0]; // модель всегда соответствует ключу
   },
   async ask(prompt, system, opts={}) {
+    if(AI.OFF) throw new Error("Внешний ИИ отключён: текст карты не должен покидать компьютер.");
     const k = AI.key();
     if(!k) throw new Error("Ключ API не установлен во вкладке Настройки ИИ.");
     if(AI.provider()==="gemini") {
@@ -598,7 +599,7 @@ $$("#profile button").forEach(b => b.onclick = () => {
 });
 
 window.addEventListener("hashchange", () => {
-  const h = (location.hash || "#check").replace("#","");
+  const h = "check"; // вкладки ИИ и КиЛИ отключены вместе с внешним ИИ
   $$(".view").forEach(v => v.hidden = true);
   $$(".tabs a").forEach(a => a.classList.remove("on"));
   const el = $(`#v-${h}`); if(el) el.hidden = false;
